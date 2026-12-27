@@ -1,0 +1,598 @@
+{
+  "id": "teleion-semantic-color-and-material-swap-v1",
+  "revision": 1,
+  "last_node_id": 12,
+  "last_link_id": 20,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [40, 220],
+      "size": [280, 260],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [1, 2, 3, 6, 13],
+          "slot_index": 0
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "title": "Studio Plate Input",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "studio_garment_plate.png",
+        "image"
+      ]
+    },
+    {
+      "id": 2,
+      "type": "DepthAnythingV2Preprocessor",
+      "pos": [380, 80],
+      "size": [290, 95],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "depth_map",
+          "type": "MASK",
+          "links": [8, 10, 15],
+          "slot_index": 0
+        }
+      ],
+      "title": "Depth-Anything-V2 Metric Depth (Apache 2.0)",
+      "properties": {
+        "Node name for S&R": "DepthAnythingV2Preprocessor"
+      },
+      "widgets_values": [
+        "depth_anything_v2_vitl.safetensors",
+        1024
+      ]
+    },
+    {
+      "id": 3,
+      "type": "Florence2SAM2RegionMask",
+      "pos": [380, 240],
+      "size": [290, 120],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "region_mask",
+          "type": "MASK",
+          "links": [4],
+          "slot_index": 0
+        }
+      ],
+      "title": "Florence-2 + SAM 2.1 Open-Vocab Mask",
+      "properties": {
+        "Node name for S&R": "Florence2SAM2RegionMask"
+      },
+      "widgets_values": [
+        "microsoft/Florence-2-large",
+        "facebook/sam2.1-hiera-large",
+        "woven tailored jacket"
+      ]
+    },
+    {
+      "id": 4,
+      "type": "SemanticEmbeddingRegionSelector",
+      "pos": [730, 200],
+      "size": [340, 270],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 3
+        },
+        {
+          "name": "external_mask",
+          "type": "MASK",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "soft_matte",
+          "type": "MASK",
+          "links": [5, 7, 11],
+          "slot_index": 0
+        },
+        {
+          "name": "matte_overlay",
+          "type": "IMAGE",
+          "links": [17],
+          "slot_index": 1
+        },
+        {
+          "name": "coverage_ratio",
+          "type": "FLOAT",
+          "links": null,
+          "slot_index": 2
+        },
+        {
+          "name": "embedding_metrics_json",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 3
+        }
+      ],
+      "title": "Teleion Semantic Embedding Region Selector (Guided Matte)",
+      "properties": {
+        "Node name for S&R": "SemanticEmbeddingRegionSelector"
+      },
+      "widgets_values": [
+        "garment_weave",
+        0.28,
+        0.12,
+        3,
+        0.008,
+        1
+      ]
+    },
+    {
+      "id": 5,
+      "type": "OKLabLumaLockedRecolorAndMaterialSwap",
+      "pos": [1140, 140],
+      "size": [360, 290],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 6
+        },
+        {
+          "name": "soft_matte",
+          "type": "MASK",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "recolored_image",
+          "type": "IMAGE",
+          "links": [9],
+          "slot_index": 0
+        },
+        {
+          "name": "luma_drift",
+          "type": "FLOAT",
+          "links": null,
+          "slot_index": 1
+        },
+        {
+          "name": "outside_leakage",
+          "type": "FLOAT",
+          "links": null,
+          "slot_index": 2
+        },
+        {
+          "name": "material_metrics_json",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 3
+        }
+      ],
+      "title": "Teleion OKLab Luma-Locked Recolor & Material Swap",
+      "properties": {
+        "Node name for S&R": "OKLabLumaLockedRecolorAndMaterialSwap"
+      },
+      "widgets_values": [
+        32.0,
+        0.11,
+        0.85,
+        0.96,
+        "twill_weave",
+        1.0,
+        0.045
+      ]
+    },
+    {
+      "id": 6,
+      "type": "ICLightHarmonicRelighter",
+      "pos": [1560, 120],
+      "size": [350, 290],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 9
+        },
+        {
+          "name": "subject_matte",
+          "type": "MASK",
+          "link": 7
+        },
+        {
+          "name": "depth_map",
+          "type": "MASK",
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "name": "relit_image",
+          "type": "IMAGE",
+          "links": [12, 14],
+          "slot_index": 0
+        },
+        {
+          "name": "irradiance_preview",
+          "type": "IMAGE",
+          "links": [18],
+          "slot_index": 1
+        },
+        {
+          "name": "harmonic_match_score",
+          "type": "FLOAT",
+          "links": null,
+          "slot_index": 2
+        },
+        {
+          "name": "relight_metrics_json",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 3
+        }
+      ],
+      "title": "Teleion IC-Light Harmonic Irradiance Relighter",
+      "properties": {
+        "Node name for S&R": "ICLightHarmonicRelighter"
+      },
+      "widgets_values": [
+        35.0,
+        38.0,
+        1.15,
+        0.14,
+        0.42,
+        0.48,
+        0.72
+      ]
+    },
+    {
+      "id": 7,
+      "type": "AdaptiveQuadtreePlanner",
+      "pos": [1980, 60],
+      "size": [340, 310],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 12
+        },
+        {
+          "name": "depth_map",
+          "type": "MASK",
+          "link": 10
+        },
+        {
+          "name": "saliency_map",
+          "type": "MASK",
+          "link": 11
+        }
+      ],
+      "outputs": [
+        {
+          "name": "quadtree_plan",
+          "type": "QUADTREE_PLAN",
+          "links": [16],
+          "slot_index": 0
+        },
+        {
+          "name": "overlay_preview",
+          "type": "IMAGE",
+          "links": null,
+          "slot_index": 1
+        },
+        {
+          "name": "stats_json",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 2
+        }
+      ],
+      "title": "Teleion Adaptive Quadtree Planner (2:1 Balanced)",
+      "properties": {
+        "Node name for S&R": "AdaptiveQuadtreePlanner"
+      },
+      "widgets_values": [
+        5,
+        2,
+        0.24,
+        true,
+        0.5,
+        0.5,
+        0.34,
+        0.28,
+        0.24,
+        0.14,
+        0.22
+      ]
+    },
+    {
+      "id": 8,
+      "type": "LaplacianResidualInjector",
+      "pos": [2380, 100],
+      "size": [340, 270],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "base_image",
+          "type": "IMAGE",
+          "link": 14
+        },
+        {
+          "name": "reference_detail",
+          "type": "IMAGE",
+          "link": 13
+        },
+        {
+          "name": "quadtree_plan",
+          "type": "QUADTREE_PLAN",
+          "link": 16
+        }
+      ],
+      "outputs": [
+        {
+          "name": "final_image",
+          "type": "IMAGE",
+          "links": [19],
+          "slot_index": 0
+        },
+        {
+          "name": "hf_retention",
+          "type": "FLOAT",
+          "links": null,
+          "slot_index": 1
+        },
+        {
+          "name": "dc_drift",
+          "type": "FLOAT",
+          "links": null,
+          "slot_index": 2
+        },
+        {
+          "name": "report_json",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 3
+        }
+      ],
+      "title": "Teleion Laplacian/Haar Residual Injector",
+      "properties": {
+        "Node name for S&R": "LaplacianResidualInjector"
+      },
+      "widgets_values": [
+        1.0,
+        1.0,
+        1.0,
+        0.012,
+        true,
+        false
+      ]
+    },
+    {
+      "id": 9,
+      "type": "OpticsGatedRCASCinemaFinisher",
+      "pos": [2780, 100],
+      "size": [360, 320],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 19
+        },
+        {
+          "name": "depth_map",
+          "type": "MASK",
+          "link": 15
+        }
+      ],
+      "outputs": [
+        {
+          "name": "finished_image",
+          "type": "IMAGE",
+          "links": [20],
+          "slot_index": 0
+        },
+        {
+          "name": "exposure_drift",
+          "type": "FLOAT",
+          "links": null,
+          "slot_index": 1
+        },
+        {
+          "name": "halo_guard_index",
+          "type": "FLOAT",
+          "links": null,
+          "slot_index": 2
+        },
+        {
+          "name": "finisher_metrics_json",
+          "type": "STRING",
+          "links": null,
+          "slot_index": 3
+        }
+      ],
+      "title": "Teleion Optics-Gated RCAS Cinema Finisher",
+      "properties": {
+        "Node name for S&R": "OpticsGatedRCASCinemaFinisher"
+      },
+      "widgets_values": [
+        0.68,
+        0.38,
+        3.5,
+        0.72,
+        0.08,
+        0.88,
+        0.85,
+        0.0025,
+        true
+      ]
+    },
+    {
+      "id": 10,
+      "type": "SaveImage",
+      "pos": [3210, 100],
+      "size": [300, 260],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 20
+        }
+      ],
+      "outputs": [],
+      "title": "Master Recolored & Relit Cinema Output",
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "teleion_semantic_material_swap_cinema"
+      ]
+    },
+    {
+      "id": 11,
+      "type": "PreviewImage",
+      "pos": [1140, 480],
+      "size": [280, 220],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 17
+        }
+      ],
+      "outputs": [],
+      "title": "Semantic Soft Matte Overlay",
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 12,
+      "type": "PreviewImage",
+      "pos": [1980, 440],
+      "size": [280, 220],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 18
+        }
+      ],
+      "outputs": [],
+      "title": "IC-Light Harmonic Irradiance Map",
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": []
+    }
+  ],
+  "links": [
+    [1, 1, 0, 2, 0, "IMAGE"],
+    [2, 1, 0, 3, 0, "IMAGE"],
+    [3, 1, 0, 4, 0, "IMAGE"],
+    [4, 3, 0, 4, 1, "MASK"],
+    [5, 4, 0, 5, 1, "MASK"],
+    [6, 1, 0, 5, 0, "IMAGE"],
+    [7, 4, 0, 6, 1, "MASK"],
+    [8, 2, 0, 6, 2, "MASK"],
+    [9, 5, 0, 6, 0, "IMAGE"],
+    [10, 2, 0, 7, 1, "MASK"],
+    [11, 4, 0, 7, 2, "MASK"],
+    [12, 6, 0, 7, 0, "IMAGE"],
+    [13, 1, 0, 8, 1, "IMAGE"],
+    [14, 6, 0, 8, 0, "IMAGE"],
+    [15, 2, 0, 9, 1, "MASK"],
+    [16, 7, 0, 8, 2, "QUADTREE_PLAN"],
+    [17, 4, 1, 11, 0, "IMAGE"],
+    [18, 6, 1, 12, 0, "IMAGE"],
+    [19, 8, 0, 9, 0, "IMAGE"],
+    [20, 9, 0, 10, 0, "IMAGE"]
+  ],
+  "groups": [
+    {
+      "title": "1. Open-Vocab Perception & Continuous Guided Matte",
+      "bounding": [20, 30, 1070, 690],
+      "color": "#2a486b"
+    },
+    {
+      "title": "2. OKLab Luma-Locked Material Swap & IC-Light Harmonic Relighting",
+      "bounding": [1120, 70, 810, 650],
+      "color": "#3d5a45"
+    },
+    {
+      "title": "3. 2:1 Adaptive Quadtree & Laplacian Detail Preservation",
+      "bounding": [1960, 20, 780, 660],
+      "color": "#5e4630"
+    },
+    {
+      "title": "4. Optics-Gated RCAS Cinema Finishing & ACES ODT",
+      "bounding": [2760, 40, 770, 410],
+      "color": "#4f345a"
+    }
+  ],
+  "config": {},
+  "extra": {
+    "pipeline": "Teleion Semantic Color & Material Swap + Quadtree Cinema Stack",
+    "license_tier": "Commercial-Safe (MIT / Apache 2.0 + Open RAIL-M)",
+    "anti_pattern_guard": "NO_LOWPOLY_OR_OLD_FRACTAL",
+    "color_management": "OKLab Luma-Locked + ACES Filmic"
+  },
+  "version": 0.4
+}

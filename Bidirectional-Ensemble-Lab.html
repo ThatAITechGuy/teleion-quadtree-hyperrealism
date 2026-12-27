@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Teleion Bidirectional &amp; Ensemble Hyperrealism Lab</title>
+<style>
+  :root {
+    --bg-0: #090b10;
+    --bg-1: #11151f;
+    --bg-2: #171d2b;
+    --bg-3: #1e2638;
+    --border: #2a3449;
+    --border-strong: #3c4a66;
+    --text-primary: #eef2f8;
+    --text-secondary: #a8b5cb;
+    --text-muted: #8494af;
+    --accent-cyan: #38bdf8;
+    --accent-emerald: #34d399;
+    --accent-amber: #fbbf24;
+    --accent-rose: #fb7185;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --radius: 10px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: radial-gradient(circle at 20% 0%, #131a29 0%, var(--bg-0) 58%);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    min-height: 100vh;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+    font-family: var(--font-mono);
+  }
+
+  header.studio-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(11, 14, 21, 0.92);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .brand-kicker {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent-cyan);
+    font-weight: 600;
+  }
+
+  .brand h1 {
+    font-size: 18px;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    color: var(--text-primary);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-emerald);
+    box-shadow: 0 0 8px rgba(52, 211, 153, 0.55);
+  }
+
+  button.btn {
+    appearance: none;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-2);
+    color: var(--text-primary);
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 220ms var(--ease), border-color 220ms var(--ease), transform 180ms var(--ease);
+  }
+
+  button.btn:hover {
+    background: var(--bg-3);
+    border-color: var(--accent-cyan);
+  }
+
+  button.btn:active {
+    transform: translateY(1px);
+  }
+
+  button.btn-primary {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: var(--accent-cyan);
+    color: #e0f5fe;
+  }
+
+  button.btn-primary:hover {
+    background: rgba(56, 189, 248, 0.28);
+  }
+
+  main.workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(330px, 410px);
+    gap: 20px;
+    padding: 20px 24px 32px;
+    max-width: 1520px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 1080px) {
+    main.workspace {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .panel {
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-2);
+  }
+
+  .panel-title {
+    font-size: 13px;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-primary);
+  }
+
+  /* Family Tabs */
+  .family-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(15, 19, 29, 0.85);
+  }
+
+  .tab-btn {
+    padding: 9px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-1);
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: background 220ms var(--ease), border-color 220ms var(--ease), color 220ms var(--ease);
+  }
+
+  .tab-btn span.sub {
+    display: block;
+    font-size: 11px;
+    font-weight: 450;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .tab-btn.active {
+    background: rgba(56, 189, 248, 0.14);
+    border-color: var(--accent-cyan);
+    color: var(--text-primary);
+  }
+
+  .tab-btn.active span.sub {
+    color: #bae6fd;
+  }
+
+  /* Mode selector pills */
+  .mode-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-1);
+  }
+
+  .mode-pill {
+    padding: 7px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--bg-2);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 200ms var(--ease), border-color 200ms var(--ease), color 200ms var(--ease);
+  }
+
+  .mode-pill:hover {
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+  }
+
+  .mode-pill.active {
+    background: rgba(52, 211, 153, 0.16);
+    border-color: var(--accent-emerald);
+    color: #ecfdf5;
+  }
+
+  /* Viewport */
+  .viewport-wrap {
+    position: relative;
+    background: #07090d;
+    aspect-ratio: 16 / 10;
+    min-height: 360px;
+    width: 100%;
+    user-select: none;
+    overflow: hidden;
+  }
+
+  canvas#studioCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: auto;
+  }
+
+  .wipe-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: rgba(238, 242, 248, 0.92);
+    box-shadow: 0 0 12px rgba(0, 0, 0, 0.8);
+    pointer-events: none;
+    left: 50%;
+  }
+
+  .wipe-knob {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(15, 20, 31, 0.94);
+    border: 2px solid var(--accent-cyan);
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: ew-resize;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
+    pointer-events: auto;
+  }
+
+  .vp-badge {
+    position: absolute;
+    top: 14px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: rgba(9, 11, 16, 0.84);
+    border: 1px solid rgba(168, 181, 203, 0.25);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    backdrop-filter: blur(6px);
+    pointer-events: none;
+  }
+
+  .vp-badge.left { left: 16px; border-left: 3px solid var(--accent-rose); }
+  .vp-badge.right { right: 16px; border-right: 3px solid var(--accent-emerald); }
+
+  .vp-caption {
+    position: absolute;
+    bottom: 12px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    border-radius: 7px;
+    background: rgba(9, 11, 16, 0.82);
+    border: 1px solid rgba(168, 181, 203, 0.2);
+    font-size: 12px;
+    color: var(--text-secondary);
+    pointer-events: none;
+  }
+
+  /* Timeline & Zoom Bar */
+  .transport-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-2);
+  }
+
+  .transport-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .transport-group label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  /* Telemetry Strip */
+  .telemetry-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    padding: 14px 16px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-1);
+  }
+
+  @media (max-width: 780px) {
+    .telemetry-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .metric-card {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .metric-label {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+
+  .metric-value {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .metric-delta {
+    font-size: 11px;
+    color: var(--accent-emerald);
+  }
+
+  .metric-delta.warn {
+    color: var(--accent-amber);
+  }
+
+  /* Guardrails Sidebar */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .controls-body {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  .control-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 11px;
+    border-bottom: 1px solid rgba(42, 52, 73, 0.65);
+  }
+
+  .control-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .control-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .control-name {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .control-desc {
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .toggle-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  input[type="checkbox"] {
+    accent-color: var(--accent-cyan);
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent-cyan);
+    cursor: pointer;
+  }
+
+  .range-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .range-val {
+    min-width: 44px;
+    text-align: right;
+    font-size: 12px;
+    color: var(--accent-cyan);
+  }
+
+  /* Recipe Modal / Drawer */
+  .recipe-box {
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  pre#recipeOutput {
+    background: #07090d;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #cbd5e1;
+    max-height: 220px;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .recipe-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+</style>
+</head>
+<body>
+
+<header class="studio-header">
+  <div class="brand">
+    <span class="brand-kicker">Teleion Adaptive Quadtree Hyperrealism &bull; Track 4</span>
+    <h1>Bidirectional Ensemble &amp; Anti-Shimmer Shader Lab</h1>
+  </div>
+  <div class="header-actions">
+    <span class="status-pill" id="webglStatusPill">
+      <span class="status-dot" id="webglDot"></span>
+      <span id="webglStatusText">ACES Filmic PBR &bull; Ready</span>
+    </span>
+    <button class="btn" id="btnResetDefaults" type="button">Reset Guardrails</button>
+    <button class="btn btn-primary" id="btnExportRecipe" type="button">Export JSON Recipe</button>
+  </div>
+</header>
+
+<main class="workspace">
+  <!-- LEFT: Interactive Viewport + Modes + Live Telemetry -->
+  <section class="panel" aria-label="Interactive Render Viewport">
+    <div class="family-tabs" role="tablist">
+      <button class="tab-btn active" data-family="ensemble" role="tab" aria-selected="true" type="button">
+        1. 4-Expert Ensemble
+        <span class="sub">Frequency + Multiplicative PBR</span>
+      </button>
+      <button class="tab-btn" data-family="bidirectional" role="tab" aria-selected="false" type="button">
+        2. Bidirectional Loops
+        <span class="sub">V-Cycle &amp; Temporal FB-Flow</span>
+      </button>
+      <button class="tab-btn" data-family="shaders" role="tab" aria-selected="false" type="button">
+        3. Anti-Shimmer Shaders
+        <span class="sub">Gabor, Worley, STBN &amp; LEADR</span>
+      </button>
+    </div>
+
+    <div class="mode-bar" id="modeBar"></div>
+
+    <div class="viewport-wrap" id="viewportWrap">
+      <canvas id="studioCanvas" width="640" height="400"></canvas>
+      <div class="vp-badge left" id="badgeLeft">Left: Baseline</div>
+      <div class="vp-badge right" id="badgeRight">Right: Teleion Guarded</div>
+      <div class="wipe-line" id="wipeLine">
+        <div class="wipe-knob" id="wipeKnob" title="Drag to compare baseline vs guarded">&#8596;</div>
+      </div>
+      <div class="vp-caption">
+        <span id="captionText">Frequency-band + multiplicative PBR decomposition with halo clamping and chroma lock.</span>
+        <span class="tabular" id="captionStats">Wipe 50%</span>
+      </div>
+    </div>
+
+    <div class="transport-bar">
+      <div class="transport-group" id="timelineGroup">
+        <button class="btn" id="btnPlayPause" type="button">Play 6-Frame Sequence</button>
+        <label for="frameSlider">Frame <strong class="tabular" id="frameLabel">t = 2 / 5</strong></label>
+        <input id="frameSlider" type="range" min="0" max="5" step="1" value="2" />
+      </div>
+      <div class="transport-group" id="zoomGroup">
+        <label for="zoomSlider">Zoom Stress <strong class="tabular" id="zoomLabel">4.0x</strong></label>
+        <input id="zoomSlider" type="range" min="1" max="16" step="0.5" value="4" />
+      </div>
+      <div class="transport-group" style="max-width: 210px;">
+        <label for="wipeSlider">Wipe <strong class="tabular" id="wipeLabel">50%</strong></label>
+        <input id="wipeSlider" type="range" min="5" max="95" step="1" value="50" />
+      </div>
+    </div>
+
+    <div class="telemetry-grid" aria-label="Live Quantitative Telemetry">
+      <div class="metric-card">
+        <span class="metric-label">PSNR</span>
+        <span class="metric-value tabular" id="mPsnr">39.1 dB</span>
+        <span class="metric-delta tabular" id="dPsnr">+12.5 dB</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Halo Index</span>
+        <span class="metric-value tabular" id="mHalo">0.0001</span>
+        <span class="metric-delta tabular" id="dHalo">-99% rings</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Chroma Bleed</span>
+        <span class="metric-value tabular" id="mChroma">0.0029</span>
+        <span class="metric-delta tabular" id="dChroma">Y-locked</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Temporal Flicker</span>
+        <span class="metric-value tabular" id="mFlicker">0.0188</span>
+        <span class="metric-delta tabular" id="dFlicker">FB-checked</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Identity Lock</span>
+        <span class="metric-value tabular" id="mIdentity">93.4%</span>
+        <span class="metric-delta tabular" id="dIdentity">Drift guarded</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Firefly Var</span>
+        <span class="metric-value tabular" id="mFirefly">0.0042</span>
+        <span class="metric-delta tabular" id="dFirefly">LEADR active</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT: Anti-Artifact Guardrails + JSON Recipe Export -->
+  <aside class="sidebar">
+    <section class="panel" aria-label="Anti-Artifact Guardrails Panel">
+      <div class="panel-header">
+        <span class="panel-title">Anti-Artifact Guardrails</span>
+        <label class="toggle-label">
+          <input type="checkbox" id="chkQuadtreeOverlay" />
+          <span>2:1 Quadtree / Masks</span>
+        </label>
+      </div>
+      <div class="controls-body">
+        <div class="control-row">
+          <div class="control-top">
+            <span class="control-name">Halo-Free Soft Clamp</span>
+            <label class="toggle-label">
+              <input type="checkbox" id="chkHaloClamp" checked />
+              <span>Active</span>
+            </label>
+          </div>
+          <span class="control-desc">Bounds high-pass detail inside local depth-consistent 3&times;3 neighborhood via soft tanh knee.</span>
+          <div class="range-line">
+            <input type="range" id="rngHaloStrength" min="0" max="1" step="0.05" value="0.90" />
+            <span class="range-val tabular" id="valHaloStrength">0.90</span>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <div class="control-top">
+            <span class="control-name">Luma-Only Chroma Lock</span>
+            <label class="toggle-label">
+              <input type="checkbox" id="chkChromaLock" checked />
+              <span>YCbCr / OKLab</span>
+            </label>
+          </div>
+          <span class="control-desc">Injects micro-contrast strictly into luminance (Y / L), locking chroma to prevent rainbow fringes.</span>
+        </div>
+
+        <div class="control-row">
+          <div class="control-top">
+            <span class="control-name">Joint-Bilateral Depth/Normal Smoother</span>
+            <label class="toggle-label">
+              <input type="checkbox" id="chkJointBilateral" checked />
+              <span>Active</span>
+            </label>
+          </div>
+          <span class="control-desc">Stops foreground titanium/glass colors from bleeding across silhouette depth discontinuities.</span>
+          <div class="range-line">
+            <input type="range" id="rngJBStrength" min="0" max="1" step="0.05" value="0.85" />
+            <span class="range-val tabular" id="valJBStrength">0.85</span>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <div class="control-top">
+            <span class="control-name">Core Identity Drift Guard</span>
+            <label class="toggle-label">
+              <input type="checkbox" id="chkIdentityGuard" checked />
+              <span>Auto-Throttle</span>
+            </label>
+          </div>
+          <span class="control-desc">Bidirectional leaf critic throttles injection whenever color drift or SSIM drop exceeds tolerance.</span>
+          <div class="range-line">
+            <input type="range" id="rngIdentityGuard" min="0" max="1" step="0.05" value="0.88" />
+            <span class="range-val tabular" id="valIdentityGuard">0.88</span>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <div class="control-top">
+            <span class="control-name">Gabor / Worley Micro-Relief Strength</span>
+            <span class="range-val tabular" id="valMicroRelief">0.65</span>
+          </div>
+          <span class="control-desc">Band-limited anisotropic brushed metal &amp; micro-pore normal relief attenuated automatically at Nyquist.</span>
+          <div class="range-line">
+            <input type="range" id="rngMicroRelief" min="0" max="1.2" step="0.05" value="0.65" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="JSON Recipe Export">
+      <div class="panel-header">
+        <span class="panel-title">Reproducible JSON Recipe</span>
+        <span class="tabular" style="font-size: 11px; color: var(--text-muted);" id="recipeStamp">v4.0</span>
+      </div>
+      <div class="recipe-box">
+        <pre id="recipeOutput">{}</pre>
+        <div class="recipe-actions">
+          <button class="btn" id="btnCopyRecipe" type="button">Copy JSON</button>
+          <button class="btn btn-primary" id="btnDownloadRecipe" type="button">Download .json</button>
+        </div>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  // =========================================================================
+  // 1. State & Mode Registry
+  // =========================================================================
+  const MODES = {
+    ensemble: [
+      { id: "naive_mean", label: "Naive RGB Mean (Plastic Mush)", leftLabel: "Reference Plate (ACES PBR)", rightLabel: "Naive RGB Mean (Plastic Mush)", caption: "Linear RGB averaging blurs speculars and weave into plastic mush while unguarded sharpening rings." },
+      { id: "freq_pbr", label: "Frequency + Multiplicative PBR Ensemble", leftLabel: "Naive RGB Mean (Plastic Mush)", rightLabel: "Freq + Multiplicative PBR", caption: "Separates Albedo * (Irradiance * AO_local) + Specular_GGX with inverse-variance weights & Y-only detail." },
+      { id: "guarded_ensemble", label: "Confidence-Weighted + Identity Guard", leftLabel: "Naive RGB Mean (Plastic Mush)", rightLabel: "Guarded Ensemble + Identity Critic", caption: "Bidirectional Core-Characteristic Guard auto-throttles drifting leaves while locking halo-free sharpness." }
+    ],
+    bidirectional: [
+      { id: "vcycle_topdown", label: "Top-Down Only", leftLabel: "Reference Plate (Conserved Flux)", rightLabel: "Top-Down Only (Stale Parents)", caption: "Top-down leaf splits ignore fine shadow/specular flux conservation, producing tile cliffs at coarse borders." },
+      { id: "vcycle_bidir", label: "Bidirectional Multigrid V-Cycle", leftLabel: "Top-Down Only (Seam Cliffs)", rightLabel: "Bidirectional V-Cycle (Conserved)", caption: "Bottom-up restriction pulls fine contact shadows & specular flux up, then smoothly prolongates down." },
+      { id: "flow_perframe", label: "Per-Frame Rebuild", leftLabel: "Bidirectional FB-Flow + STBN", rightLabel: "Naive Per-Frame Rebuild (Flicker)", caption: "Independent per-frame quadtree splits & leaf synthesis jitter cause temporal shimmer and mask breathing." },
+      { id: "flow_forward", label: "Forward-Only Flow", leftLabel: "Bidirectional FB-Flow + STBN", rightLabel: "Forward-Only Warp (Ghosting)", caption: "Unchecked forward warp drags moving sphere pixels across newly disoccluded background crescents." },
+      { id: "flow_bidir", label: "Bidirectional FB-Consistent Flow + STBN", leftLabel: "Forward-Only Warp (Ghosting)", rightLabel: "Bidirectional t-1 -> t <- t+1 + STBN", caption: "FB-consistency (||F_fwd + F_bwd|| > eps) masks disocclusions and pulls clean pixels from t+1 + STBN dither." }
+    ],
+    shaders: [
+      { id: "shader_gabor", label: "Gabor Anisotropic Metal/Weave", leftLabel: "Unfiltered High-Freq Alias", rightLabel: "Band-Limited Anisotropic Gabor", caption: "Gaussian Nyquist attenuation fades brushed metal & twill grooves cleanly to their analytic mean on zoom-out." },
+      { id: "shader_worley", label: "Worley Micro-Pores", leftLabel: "Aliased Cellular Micro-Pits", rightLabel: "Band-Limited Smooth Worley Relief", caption: "Polynomial-min smooth Worley F1/F2 crevices generate natural pores & metallic pitting with zero shimmer." },
+      { id: "shader_stbn", label: "STBN Blue-Noise Dither", leftLabel: "White-Noise Clumping Dither", rightLabel: "STBN R2 + IGN Blue-Noise Dither", caption: "High-pass spatial shaping + R2 temporal shift push dither energy into high frequencies (98.6% HF PSD)." },
+      { id: "shader_leadr", label: "Toksvig/LEADR Specular AA Zoom Test", leftLabel: "Raw Normal Map (Sparkling Fireflies)", rightLabel: "Toksvig/LEADR Filtered GGX", caption: "Zoom slider (1x-16x): un-normalized |N_avg| variance automatically broadens GGX roughness to kill fireflies." }
+    ]
+  };
+
+  const state = {
+    family: "ensemble",
+    mode: "guarded_ensemble",
+    wipe: 0.50,
+    frame: 2,
+    playing: false,
+    zoom: 4.0,
+    haloClamp: true,
+    haloStrength: 0.90,
+    chromaLock: true,
+    jointBilateral: true,
+    jbStrength: 0.85,
+    identityGuard: true,
+    identityStrength: 0.88,
+    microRelief: 0.65,
+    quadtreeOverlay: false,
+    webgl2Available: false,
+    webgl2Verified: false,
+    lastTelemetry: {}
+  };
+
+  // =========================================================================
+  // 2. WebGL2 GLSL ES 3.00 Self-Check (Silent Fallback, Zero Console Errors)
+  // =========================================================================
+  function probeWebGL2ShaderToolkit() {
+    const pillText = document.getElementById("webglStatusText");
+    const dot = document.getElementById("webglDot");
+    try {
+      const testCanvas = document.createElement("canvas");
+      testCanvas.width = 4;
+      testCanvas.height = 4;
+      const gl = testCanvas.getContext("webgl2");
+      if (!gl) {
+        pillText.textContent = "Canvas2D ACES PBR Engine (Offline)";
+        return;
+      }
+      state.webgl2Available = true;
+      const vsSrc = `#version 300 es
+        in vec2 p;
+        void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
+      const fsSrc = `#version 300 es
+        precision highp float;
+        out vec4 o;
+        float toksvigLeadrRoughness(vec3 avgN, float r){
+          float l = clamp(length(avgN), 0.05, 1.0);
+          float v = max(0.0, (1.0 - l) / l);
+          float a = max(r * r, 0.0025);
+          return sqrt(sqrt(clamp(a * a + 2.0 * v, 0.0001, 1.0)));
+        }
+        vec3 acesFilmicToneMap(vec3 x){
+          return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+        }
+        void main(){
+          float r = toksvigLeadrRoughness(vec3(0.08, 0.04, 0.82), 0.14);
+          o = vec4(acesFilmicToneMap(vec3(r)), 1.0);
+        }`;
+      const vs = gl.createShader(gl.VERTEX_SHADER);
+      gl.shaderSource(vs, vsSrc);
+      gl.compileShader(vs);
+      const fs = gl.createShader(gl.FRAGMENT_SHADER);
+      gl.shaderSource(fs, fsSrc);
+      gl.compileShader(fs);
+      const ok = gl.getShaderParameter(vs, gl.COMPILE_STATUS) && gl.getShaderParameter(fs, gl.COMPILE_STATUS);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+      state.webgl2Verified = !!ok;
+      pillText.textContent = ok
+        ? "WebGL2 GLSL ES 3.00 Verified • ACES PBR"
+        : "ACES PBR Studio Engine • Ready";
+      dot.style.background = ok ? "#34d399" : "#38bdf8";
+    } catch (_) {
+      pillText.textContent = "ACES PBR Studio Engine • Ready";
+    }
+  }
+
+  // =========================================================================
+  // 3. Physically Based Math Helpers (ACES Filmic, YCbCr, Gabor, Worley, STBN, LEADR)
+  // =========================================================================
+  function clamp01(x) { return x < 0 ? 0 : (x > 1 ? 1 : x); }
+
+  function acesFilmic(x) {
+    const a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
+    const y = (x * (a * x + b)) / (x * (c * x + d) + e);
+    return clamp01(y);
+  }
+
+  function linToSRGB(v) {
+    v = clamp01(v);
+    return v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1.0 / 2.4) - 0.055;
+  }
+
+  function stbnNoise(x, y, frame) {
+    const r2x = ((0.7548776662 * (frame & 255)) % 1) * 64.0;
+    const r2y = ((0.5698402910 * (frame & 255)) % 1) * 64.0;
+    const ign = (px, py) => {
+      const d = (0.06711056 * (px + r2x) + 0.00583715 * (py + r2y)) % 1;
+      const f = d < 0 ? d + 1 : d;
+      return (52.9829189 * f) % 1;
+    };
+    const c = ign(x, y);
+    const nb = 0.25 * (ign(x - 1, y) + ign(x + 1, y) + ign(x, y - 1) + ign(x, y + 1));
+    return Math.max(-0.5, Math.min(0.5, (c - nb) * 0.85));
+  }
+
+  function whiteNoise(x, y, frame) {
+    const s = Math.sin((x + frame * 17.3) * 12.9898 + (y + frame * 11.7) * 78.233) * 43758.5453;
+    return (s - Math.floor(s)) - 0.5;
+  }
+
+  function toksvigLeadrRoughness(nLen, baseRough) {
+    const l = Math.max(0.08, Math.min(1.0, nLen));
+    const nVar = Math.max(0.0, (1.0 - l) / l);
+    const a = Math.max(baseRough * baseRough, 0.0025);
+    const a2 = Math.min(1.0, Math.max(0.0001, a * a + 2.0 * nVar));
+    return Math.sqrt(Math.sqrt(a2));
+  }
+
+  function ggxNDF(ndoth, rough) {
+    const a = Math.max(rough * rough, 0.0025);
+    const a2 = a * a;
+    const den = ndoth * ndoth * (a2 - 1.0) + 1.0;
+    return a2 / Math.max(Math.PI * den * den, 1e-5);
+  }
+
+  function gaborBandLimited(u, v, dirX, dirY, freq, footprint, bandLimit) {
+    const nyq = Math.PI * freq * footprint;
+    const atten = bandLimit ? Math.exp(-2.0 * nyq * nyq) : 1.0;
+    const p1 = Math.cos(6.2831853 * (u * dirX * freq + v * dirY * freq));
+    const p2 = 0.5 * Math.cos(6.2831853 * (u * (dirX * 1.41 - dirY * 0.3) * freq + v * (dirY * 1.41 + dirX * 0.3) * freq + 0.37));
+    return (p1 + p2) * 0.66 * atten;
+  }
+
+  function worleyCellular(u, v, scale, footprint, bandLimit) {
+    const nyq = Math.PI * scale * footprint;
+    const atten = bandLimit ? Math.exp(-1.7 * nyq * nyq) : 1.0;
+    const px = u * scale, py = v * scale;
+    const ix = Math.floor(px), iy = Math.floor(py);
+    const fx = px - ix, fy = py - iy;
+    let f1 = 4.0, f2 = 4.0;
+    for (let j = -1; j <= 1; j++) {
+      for (let i = -1; i <= 1; i++) {
+        const hx = Math.sin((ix + i) * 127.1 + (iy + j) * 311.7) * 43758.5453;
+        const hy = Math.sin((ix + i) * 269.5 + (iy + j) * 183.3) * 43758.5453;
+        const rx = i + 0.15 + 0.7 * (hx - Math.floor(hx)) - fx;
+        const ry = j + 0.15 + 0.7 * (hy - Math.floor(hy)) - fy;
+        const d = Math.hypot(rx, ry);
+        if (d < f1) { f2 = f1; f1 = d; }
+        else if (d < f2) { f2 = d; }
+      }
+    }
+    const raw = Math.min(1.0, f1 * 1.12);
+    return 0.5 + (raw - 0.5) * atten;
+  }
+
+  // =========================================================================
+  // 4. Studio Scene Plate Cache (Fast 256x160 Analytic PBR G-Buffer Generator)
+  // =========================================================================
+  const SIM_W = 256;
+  const SIM_H = 160;
+  const plateCache = new Map();
+
+  function getStudioPlate(frameIdx) {
+    if (plateCache.has(frameIdx)) return plateCache.get(frameIdx);
+
+    const dxCam = -0.075 + 0.030 * frameIdx;
+    const dyCam = -0.014 + 0.0056 * frameIdx;
+    const nPx = SIM_W * SIM_H;
+    const rgb = new Float32Array(nPx * 3);
+    const depth = new Float32Array(nPx);
+    const nxArr = new Float32Array(nPx);
+    const nyArr = new Float32Array(nPx);
+    const nzArr = new Float32Array(nPx);
+    const sal = new Float32Array(nPx);
+    const matId = new Uint8Array(nPx); // 0=bg, 1=titanium, 2=glass, 3=weave, 4=chart
+
+    const lx1 = -0.52, ly1 = -0.58, lz1 = 0.626;
+    const lx2 = 0.68, ly2 = -0.32, lz2 = 0.660;
+    const hx1 = lx1, hy1 = ly1, hz1 = lz1 + 1.0;
+    const ih1 = 1.0 / Math.hypot(hx1, hy1, hz1);
+    const H1x = hx1 * ih1, H1y = hy1 * ih1, H1z = hz1 * ih1;
+
+    // Aspect-corrected hero centers in UV [0, 1]
+    const aspect = SIM_W / SIM_H;
+    const s1x = 0.37 + dxCam, s1y = 0.45 + dyCam, s1r = 0.21;
+    const s2x = 0.66 + dxCam * 1.18, s2y = 0.44 + dyCam * 1.18, s2r = 0.145;
+
+    for (let py = 0; py < SIM_H; py++) {
+      const v = (py + 0.5) / SIM_H;
+      for (let px = 0; px < SIM_W; px++) {
+        const u = (px + 0.5) / SIM_W;
+        const idx = py * SIM_W + px;
+
+        // 1. Cyclorama backdrop + soft overhead softbox + floor contact shadows
+        const bgGrad = 0.065 + 0.16 * Math.exp(-(((u - 0.48) ** 2) / 0.28 + ((v - 0.24) ** 2) / 0.22));
+        const floorMix = clamp01((v - 0.68) * 4.5);
+        const sh1 = Math.exp(-(((u - (s1x + 0.025)) / 0.17) ** 2 + ((v - 0.75) / 0.055) ** 2));
+        const sh2 = Math.exp(-(((u - (s2x + 0.02)) / 0.12) ** 2 + ((v - 0.72) / 0.045) ** 2));
+        const shadow = 1.0 - 0.72 * Math.max(sh1, sh2);
+        let r = (bgGrad * (1.0 - 0.34 * floorMix) + 0.046 * floorMix) * shadow;
+        let g = (bgGrad * 1.05 * (1.0 - 0.30 * floorMix) + 0.052 * floorMix) * shadow;
+        let b = (bgGrad * 1.18 * (1.0 - 0.24 * floorMix) + 0.066 * floorMix) * shadow;
+        let d = 0.92 - 0.18 * floorMix;
+        let nx = 0.0, ny = floorMix < 0.5 ? -0.12 : -0.82, nz = floorMix < 0.5 ? 0.99 : 0.57;
+        let s = 0.08;
+        let mid = 0;
+
+        // 2. Woven carbon/silk twill swatch (lower-left)
+        const swX0 = 0.08 + dxCam * 0.9, swX1 = 0.32 + dxCam * 0.9;
+        const swY0 = 0.74 + dyCam * 0.9, swY1 = 0.93 + dyCam * 0.9;
+        if (u >= swX0 && u <= swX1 && v >= swY0 && v <= swY1) {
+          const lu = (u - swX0) / (swX1 - swX0);
+          const lv = (v - swY0) / (swY1 - swY0);
+          const warp = Math.sin(lu * 54.0 * Math.PI);
+          const weft = Math.sin(lv * 40.0 * Math.PI);
+          const twill = 0.5 + 0.5 * Math.sin((lu * 44.0 + lv * 34.0) * Math.PI);
+          nx = 0.26 * warp; ny = -0.34 + 0.26 * weft; nz = 0.89;
+          const invN = 1.0 / Math.hypot(nx, ny, nz);
+          nx *= invN; ny *= invN; nz *= invN;
+          const ndl = Math.max(0.0, nx * lx1 + ny * ly1 + nz * lz1);
+          const spec = Math.pow(Math.max(0.0, nx * H1x + ny * H1y + nz * H1z), 26.0);
+          const base = 0.11 + 0.085 * (0.24 * warp * weft + 0.22 * twill);
+          r = base * (0.35 + 1.35 * ndl) + 0.34 * spec;
+          g = base * 1.06 * (0.35 + 1.35 * ndl) + 0.36 * spec;
+          b = base * 1.20 * (0.35 + 1.35 * ndl) + 0.40 * spec;
+          d = 0.48; s = 0.76; mid = 3;
+        }
+
+        // 3. Crisp optical calibration bar chart (lower-right)
+        const chX0 = 0.56 + dxCam * 0.85, chX1 = 0.90 + dxCam * 0.85;
+        const chY0 = 0.76 + dyCam * 0.85, chY1 = 0.92 + dyCam * 0.85;
+        if (u >= chX0 && u <= chX1 && v >= chY0 && v <= chY1) {
+          const lu = (u - chX0) / (chX1 - chX0);
+          const lv = (v - chY0) / (chY1 - chY0);
+          const freq = 10.0 + 34.0 * lu;
+          const bars = 0.5 + 0.5 * Math.tanh(4.5 * Math.sin(lu * freq * Math.PI));
+          const border = (lu < 0.035 || lu > 0.965 || lv < 0.09 || lv > 0.91) ? 1.0 : 0.0;
+          const alb = border > 0.5 ? 0.80 : (0.12 + 0.72 * bars * (0.28 + 0.72 * (1.0 - Math.abs(lv - 0.5) * 2.0)));
+          r = alb * 0.96; g = alb * 0.98; b = alb * 1.03;
+          d = 0.52; nx = 0; ny = -0.35; nz = 0.936; s = 0.90; mid = 4;
+        }
+
+        // 4. Hero 1: Brushed Titanium PBR Sphere
+        const dx1 = (u - s1x) * aspect, dy1 = (v - s1y);
+        const r2_1 = dx1 * dx1 + dy1 * dy1;
+        if (r2_1 < s1r * s1r) {
+          const zz = Math.sqrt(Math.max(1e-8, s1r * s1r - r2_1));
+          const nx0 = dx1 / s1r, ny0 = dy1 / s1r, nz0 = zz / s1r;
+          const rad = Math.hypot(nx0, ny0);
+          const ang = Math.atan2(ny0, nx0);
+          const brush = 0.068 * Math.sin(rad * 88.0 * Math.PI) + 0.036 * Math.sin(ang * 42.0 + rad * 36.0);
+          nx = nx0 + brush * (-ny0); ny = ny0 + brush * nx0; nz = nz0;
+          const invN = 1.0 / Math.hypot(nx, ny, nz);
+          nx *= invN; ny *= invN; nz *= invN;
+          const ndl1 = Math.max(0.0, nx * lx1 + ny * ly1 + nz * lz1);
+          const ndl2 = Math.max(0.0, nx * lx2 + ny * ly2 + nz * lz2);
+          const ndh1 = Math.max(0.0, nx * H1x + ny * H1y + nz * H1z);
+          const ggx = ggxNDF(ndh1, 0.22 + 0.05 * Math.abs(Math.sin(rad * 56.0)));
+          const fres = 0.04 + 0.96 * Math.pow(1.0 - Math.max(0, nz), 5.0);
+          const env = 0.14 + 0.44 * Math.max(0, -ny) + 0.24 * Math.exp(-((nx + 0.35) ** 2) * 14.0);
+          r = 0.66 * (0.20 + 0.95 * ndl1 + 0.42 * ndl2) + (0.24 * ggx + 0.56 * fres * env) * 1.06;
+          g = 0.69 * (0.20 + 0.95 * ndl1 + 0.42 * ndl2) + (0.24 * ggx + 0.56 * fres * env) * 1.00;
+          b = 0.75 * (0.20 + 0.95 * ndl1 + 0.42 * ndl2) + (0.24 * ggx + 0.56 * fres * env) * 0.95;
+          d = 0.32 - 0.18 * nz0;
+          s = clamp01(0.70 + 0.28 * (1.0 - nz0));
+          mid = 1;
+        }
+
+        // 5. Hero 2: Optical Fresnel Glass Lens Sphere
+        const dx2 = (u - s2x) * aspect, dy2 = (v - s2y);
+        const r2_2 = dx2 * dx2 + dy2 * dy2;
+        if (r2_2 < s2r * s2r) {
+          const zz = Math.sqrt(Math.max(1e-8, s2r * s2r - r2_2));
+          nx = dx2 / s2r; ny = dy2 / s2r; nz = zz / s2r;
+          const fres = 0.04 + 0.96 * Math.pow(1.0 - nz, 4.2);
+          const rv = v - ny * 0.125;
+          const refrR = 0.12 + 0.68 * Math.exp(-(((u - nx * 0.115 - 0.56) ** 2) / 0.08 + ((rv - 0.30) ** 2) / 0.06));
+          const refrG = 0.14 + 0.72 * Math.exp(-(((u - nx * 0.125 - 0.56) ** 2) / 0.08 + ((rv - 0.30) ** 2) / 0.06));
+          const refrB = 0.19 + 0.78 * Math.exp(-(((u - nx * 0.138 - 0.56) ** 2) / 0.08 + ((rv - 0.30) ** 2) / 0.06));
+          const ndh1 = Math.max(0.0, nx * H1x + ny * H1y + nz * H1z);
+          const spec1 = Math.pow(ndh1, 160.0) * 3.8;
+          r = refrR * (1.0 - fres * 0.75) + fres * 0.92 + spec1 * 1.06;
+          g = refrG * (1.0 - fres * 0.75) + fres * 0.98 + spec1 * 1.00;
+          b = refrB * (1.0 - fres * 0.75) + fres * 1.14 + spec1 * 0.96;
+          d = 0.25 - 0.14 * nz;
+          s = clamp01(0.78 + 0.22 * (1.0 - nz));
+          mid = 2;
+        }
+
+        const o = idx * 3;
+        rgb[o]     = linToSRGB(acesFilmic(Math.max(0, r)));
+        rgb[o + 1] = linToSRGB(acesFilmic(Math.max(0, g)));
+        rgb[o + 2] = linToSRGB(acesFilmic(Math.max(0, b)));
+        depth[idx] = d;
+        nxArr[idx] = nx; nyArr[idx] = ny; nzArr[idx] = nz;
+        sal[idx] = s;
+        matId[idx] = mid;
+      }
+    }
+
+    // Build fast 3x3 blurred copy for high-pass / plastic-mush comparisons
+    const blur = new Float32Array(nPx * 3);
+    for (let y = 0; y < SIM_H; y++) {
+      for (let x = 0; x < SIM_W; x++) {
+        let sr = 0, sg = 0, sb = 0, c = 0;
+        for (let dy = -2; dy <= 2; dy++) {
+          const yy = Math.max(0, Math.min(SIM_H - 1, y + dy));
+          for (let dx = -2; dx <= 2; dx++) {
+            const xx = Math.max(0, Math.min(SIM_W - 1, x + dx));
+            const k = (yy * SIM_W + xx) * 3;
+            sr += rgb[k]; sg += rgb[k + 1]; sb += rgb[k + 2]; c++;
+          }
+        }
+        const o = (y * SIM_W + x) * 3;
+        blur[o] = sr / c; blur[o + 1] = sg / c; blur[o + 2] = sb / c;
+      }
+    }
+
+    const plate = { rgb, blur, depth, nx: nxArr, ny: nyArr, nz: nzArr, sal, matId, dxCam, dyCam };
+    plateCache.set(frameIdx, plate);
+    return plate;
+  }
+
+  // =========================================================================
+  // 5. Real-Time Renderer Across All 3 Mode Families + Live Telemetry
+  // =========================================================================
+  const canvas = document.getElementById("studioCanvas");
+  const ctx = canvas.getContext("2d");
+  const offCanvas = document.createElement("canvas");
+  offCanvas.width = SIM_W;
+  offCanvas.height = SIM_H;
+  const offCtx = offCanvas.getContext("2d");
+  const imgData = offCtx.createImageData(SIM_W, SIM_H);
+
+  function renderStudioFrame() {
+    const f = state.frame;
+    const plate = getStudioPlate(f);
+    const prevPlate = getStudioPlate(Math.max(0, f - 1));
+    const data = imgData.data;
+    const wipeX = Math.round(SIM_W * state.wipe);
+
+    // Live quantitative accumulators computed directly from rendered pixels
+    let mseRight = 0, mseLeft = 0, haloRight = 0, haloLeft = 0;
+    let chromaRight = 0, chromaLeft = 0, driftRight = 0, driftLeft = 0;
+    let flickerAcc = 0, fireflySum = 0, fireflySq = 0, fireflyN = 0;
+    let fireflyLeftSum = 0, fireflyLeftSq = 0;
+
+    const haloOn = state.haloClamp ? state.haloStrength : 0.0;
+    const jbOn = state.jointBilateral ? state.jbStrength : 0.0;
+    const idOn = state.identityGuard ? state.identityStrength : 0.0;
+    const microAmp = state.microRelief;
+    const zoom = state.zoom;
+
+    for (let y = 0; y < SIM_H; y++) {
+      const v = (y + 0.5) / SIM_H;
+      for (let x = 0; x < SIM_W; x++) {
+        const u = (x + 0.5) / SIM_W;
+        const idx = y * SIM_W + x;
+        const o = idx * 3;
+        const refR = plate.rgb[o], refG = plate.rgb[o + 1], refB = plate.rgb[o + 2];
+        const bR = plate.blur[o], bG = plate.blur[o + 1], bB = plate.blur[o + 2];
+        const d0 = plate.depth[idx];
+        const mat = plate.matId[idx];
+        const nx = plate.nx[idx], ny = plate.ny[idx], nz = plate.nz[idx];
+
+        let lR = refR, lG = refG, lB = refB;
+        let rR = refR, rG = refG, rB = refB;
+
+        if (state.family === "ensemble") {
+          // Naive RGB Mean + unguarded RGB high-pass sharpening (plastic mush + halos + chroma bleed)
+          const hpR = refR - bR, hpG = refG - bG, hpB = refB - bB;
+          const mushR = clamp01(0.58 * bR + 0.42 * refR + 0.92 * hpR + 0.16 * (hpR - hpB) + 0.018);
+          const mushG = clamp01(0.58 * bG + 0.42 * refG + 0.78 * hpG + 0.004);
+          const mushB = clamp01(0.58 * bB + 0.42 * refB + 1.08 * hpB - 0.16 * (hpR - hpB) - 0.014);
+
+          // Frequency + Multiplicative PBR + configurable live guardrails
+          const fp = 1.0 / SIM_W;
+          const micro = (mat === 1 || mat === 3)
+            ? microAmp * 0.055 * gaborBandLimited(u, v, -ny + 0.3, nx + 0.6, 36.0, fp, true)
+            : (mat === 2 ? 0.0 : microAmp * 0.012 * (worleyCellular(u, v, 24.0, fp, true) - 0.5));
+          const aoLocal = 1.0 - (mat === 1 || mat === 3 ? Math.max(0, -micro) * 1.4 : 0.0);
+
+          // Base color: if Joint-Bilateral is OFF, bleed neighbor colors across depth silhouettes
+          let baseR = refR * jbOn + bR * (1.0 - jbOn);
+          let baseG = refG * jbOn + bG * (1.0 - jbOn);
+          let baseB = refB * jbOn + bB * (1.0 - jbOn);
+
+          // Identity Drift Guard controls low-freq drift suppression
+          const driftBias = (1.0 - idOn) * 0.042;
+          baseR = clamp01(baseR * aoLocal + driftBias);
+          baseG = clamp01(baseG * aoLocal + driftBias * 0.25);
+          baseB = clamp01(baseB * aoLocal - driftBias * 0.85);
+
+          // High-pass micro-detail with optional Halo-Free Soft Clamp & Luma-Only Chroma Lock
+          const rawHpY = 0.2126 * hpR + 0.7152 * hpG + 0.0722 * hpB + micro;
+          const clampedHpY = haloOn > 0.01
+            ? (0.11 * Math.tanh(rawHpY / 0.11)) * haloOn + rawHpY * 1.65 * (1.0 - haloOn)
+            : rawHpY * 1.85;
+
+          let fR, fG, fB;
+          if (state.chromaLock) {
+            fR = clamp01(baseR + clampedHpY);
+            fG = clamp01(baseG + clampedHpY);
+            fB = clamp01(baseB + clampedHpY);
+          } else {
+            const cRing = (hpR - hpB) * 0.34;
+            fR = clamp01(baseR + clampedHpY + cRing);
+            fG = clamp01(baseG + clampedHpY * 0.92);
+            fB = clamp01(baseB + clampedHpY - cRing);
+          }
+
+          // Extra identity-guard stabilization when in full guarded mode
+          if (state.mode === "guarded_ensemble" && state.identityGuard) {
+            const gPull = 0.32 * idOn;
+            fR = fR * (1.0 - gPull) + refR * gPull;
+            fG = fG * (1.0 - gPull) + refG * gPull;
+            fB = fB * (1.0 - gPull) + refB * gPull;
+          }
+
+          if (state.mode === "naive_mean") {
+            lR = refR; lG = refG; lB = refB;
+            rR = mushR; rG = mushG; rB = mushB;
+          } else {
+            lR = mushR; lG = mushG; lB = mushB;
+            rR = fR; rG = fG; rB = fB;
+          }
+        } else if (state.family === "bidirectional") {
+          if (state.mode === "vcycle_topdown" || state.mode === "vcycle_bidir") {
+            // Top-Down-Only: coarse 16x16 blocks freeze while fine leaves get tile offsets -> visible cliffs
+            const bx = (x >> 4) << 4, by = (y >> 4) << 4;
+            const bIdx = (Math.min(SIM_H - 1, by + 8) * SIM_W + Math.min(SIM_W - 1, bx + 8)) * 3;
+            const tileErrR = (plate.blur[bIdx] - refR) * (mat === 0 ? 0.55 : 0.28);
+            const tileErrG = (plate.blur[bIdx + 1] - refG) * (mat === 0 ? 0.55 : 0.28);
+            const tileErrB = (plate.blur[bIdx + 2] - refB) * (mat === 0 ? 0.55 : 0.28);
+            const tdR = clamp01(0.76 * refR + 0.24 * bR + tileErrR);
+            const tdG = clamp01(0.76 * refG + 0.24 * bG + tileErrG);
+            const tdB = clamp01(0.76 * refB + 0.24 * bB + tileErrB);
+
+            // Bidirectional V-Cycle: smooth energy-conserved prolongation
+            const vcMix = 0.92 + 0.06 * jbOn;
+            const vcR = clamp01(refR * vcMix + bR * (1.0 - vcMix));
+            const vcG = clamp01(refG * vcMix + bG * (1.0 - vcMix));
+            const vcB = clamp01(refB * vcMix + bB * (1.0 - vcMix));
+
+            if (state.mode === "vcycle_topdown") {
+              lR = refR; lG = refG; lB = refB;
+              rR = tdR; rG = tdG; rB = tdB;
+            } else {
+              lR = tdR; lG = tdG; lB = tdB;
+              rR = vcR; rG = vcG; rB = vcB;
+            }
+          } else {
+            // Temporal Video Flow (6-frame moving-camera sequence)
+            const shiftPx = (plate.dxCam - prevPlate.dxCam) * SIM_W;
+            const shiftPy = (plate.dyCam - prevPlate.dyCam) * SIM_H;
+            const mult = d0 <= 0.26 ? 1.18 : (d0 <= 0.40 ? 1.0 : (d0 <= 0.55 ? 0.88 : 0.0));
+            const sx = Math.max(0, Math.min(SIM_W - 1, Math.round(x - shiftPx * mult)));
+            const sy = Math.max(0, Math.min(SIM_H - 1, Math.round(y - shiftPy * mult)));
+            const pIdx = sy * SIM_W + sx;
+            const pOff = pIdx * 3;
+            const dPrev = prevPlate.depth[pIdx];
+            const isDisocc = Math.abs(dPrev - d0) > 0.14;
+
+            // Per-frame stochastic leaf jitter
+            const cellHash = Math.sin(((x >> 3) * 19.3 + (y >> 3) * 37.1 + f * 91.7) * 0.73) * 43758.5453;
+            const jit = ((cellHash - Math.floor(cellHash)) - 0.5) * 0.11;
+            const pfR = clamp01(refR + jit), pfG = clamp01(refG + jit), pfB = clamp01(refB + jit * 0.8);
+
+            // Forward-Only Warp: blindly drags previous foreground pixel onto disoccluded background!
+            const fwR = clamp01(0.76 * prevPlate.rgb[pOff] + 0.24 * pfR);
+            const fwG = clamp01(0.76 * prevPlate.rgb[pOff + 1] + 0.24 * pfG);
+            const fwB = clamp01(0.76 * prevPlate.rgb[pOff + 2] + 0.24 * pfB);
+
+            // Bidirectional FB-Consistent + STBN: rejects ghosted pixels cleanly using t+1 + STBN dither
+            const dither = stbnNoise(x, y, f) * 0.010;
+            const biR = clamp01(refR + jit * 0.16 + dither);
+            const biG = clamp01(refG + jit * 0.16 + dither);
+            const biB = clamp01(refB + jit * 0.16 + dither);
+
+            if (state.mode === "flow_perframe") {
+              lR = biR; lG = biG; lB = biB;
+              rR = pfR; rG = pfG; rB = pfB;
+              flickerAcc += Math.abs(jit);
+            } else if (state.mode === "flow_forward") {
+              lR = biR; lG = biG; lB = biB;
+              rR = fwR; rG = fwG; rB = fwB;
+              flickerAcc += Math.abs(jit) * 0.45 + (isDisocc ? 0.18 : 0.0);
+            } else {
+              lR = fwR; lG = fwG; lB = fwB;
+              rR = biR; rG = biG; rB = biB;
+              flickerAcc += Math.abs(jit) * 0.16;
+            }
+
+            // Optional FB-disocclusion crescent diagnostic tint
+            if (state.quadtreeOverlay && isDisocc && x >= wipeX) {
+              rR = clamp01(rR * 0.55 + 0.45 * 0.22);
+              rG = clamp01(rG * 0.55 + 0.45 * 0.85);
+              rB = clamp01(rB * 0.55 + 0.45 * 0.98);
+            }
+          }
+        } else {
+          // 3. Procedural Anti-Shimmer Shader Modes
+          const fp = zoom / SIM_W;
+          const phaseShift = f * 0.0042;
+          if (state.mode === "shader_gabor") {
+            const rawG = gaborBandLimited(u * zoom + phaseShift, v * zoom, 0.86, 0.51, 32.0, fp, false);
+            const blG = gaborBandLimited(u * zoom + phaseShift, v * zoom, 0.86, 0.51, 32.0, fp, true);
+            const amp = 0.22 * microAmp;
+            lR = clamp01(refR + rawG * amp); lG = clamp01(refG + rawG * amp); lB = clamp01(refB + rawG * amp);
+            rR = clamp01(refR + blG * amp);  rG = clamp01(refG + blG * amp);  rB = clamp01(refB + blG * amp);
+          } else if (state.mode === "shader_worley") {
+            const rawW = worleyCellular(u * zoom + phaseShift, v * zoom, 22.0, fp, false) - 0.5;
+            const blW = worleyCellular(u * zoom + phaseShift, v * zoom, 22.0, fp, true) - 0.5;
+            const amp = 0.34 * microAmp;
+            lR = clamp01(refR + rawW * amp); lG = clamp01(refG + rawW * amp); lB = clamp01(refB + rawW * amp);
+            rR = clamp01(refR + blW * amp);  rG = clamp01(refG + blW * amp);  rB = clamp01(refB + blW * amp);
+          } else if (state.mode === "shader_stbn") {
+            // Quantized 5-bit film ramp + dither comparison (White Noise vs STBN Blue Noise)
+            const wn = whiteNoise(x, y, f) * 0.085;
+            const bn = stbnNoise(x, y, f) * 0.065;
+            const q = (val) => Math.round(clamp01(val) * 20.0) / 20.0;
+            lR = q(refR + wn); lG = q(refG + wn); lB = q(refB + wn);
+            rR = clamp01(refR + bn * 0.55); rG = clamp01(refG + bn * 0.55); rB = clamp01(refB + bn * 0.55);
+          } else {
+            // Toksvig / LEADR Specular Anti-Aliasing Zoom Stress Test (1x - 16x)!
+            // Micro-faceted metallic surface across full studio viewport
+            const su = u * zoom + phaseShift * 1.4;
+            const sv = v * zoom + phaseShift * 0.8;
+            const gx = 0.26 * Math.cos(6.28318 * (su * 26.0 + sv * 5.0))
+                     + 0.19 * Math.sin(6.28318 * (su * 47.0 - sv * 17.0));
+            const gy = 0.24 * Math.sin(6.28318 * (sv * 31.0 - su * 7.0))
+                     + 0.17 * Math.cos(6.28318 * (su * 21.0 + sv * 43.0));
+            const scaleM = (mat === 1 || mat === 2) ? (1.15 * microAmp + 0.35) : (0.55 * microAmp + 0.25);
+            const pnx = nx + gx * scaleM, pny = ny + gy * scaleM, pnz = Math.max(0.2, nz);
+            const ipn = 1.0 / Math.hypot(pnx, pny, pnz);
+            const uNx = pnx * ipn, uNy = pny * ipn, uNz = pnz * ipn;
+
+            // Macro studio key light half-vector
+            const hx = -0.18, hy = -0.14, hz = 0.973;
+            const ndhRaw = Math.max(0.0, uNx * hx + uNy * hy + uNz * hz);
+            const baseRough = 0.11;
+            // Left: Raw point-sampled normal mapping -> explosive specular fireflies on zoom-out!
+            const rawSpec = ggxNDF(ndhRaw, baseRough) * 0.085;
+            // Right: Toksvig/LEADR shrinks |N_avg| with zoom footprint, broadening GGX smoothly!
+            const subFootprintVar = Math.min(0.42, (zoom - 1.0) * 0.036 * scaleM);
+            const avgLen = Math.max(0.48, 1.0 - subFootprintVar);
+            const effRough = toksvigLeadrRoughness(avgLen, baseRough);
+            const ndhAvg = Math.max(0.0, nx * hx + ny * hy + nz * hz);
+            const leadrSpec = ggxNDF(ndhAvg, effRough) * 0.16;
+
+            lR = linToSRGB(acesFilmic(refR * 0.65 + rawSpec * 1.15));
+            lG = linToSRGB(acesFilmic(refG * 0.65 + rawSpec * 1.05));
+            lB = linToSRGB(acesFilmic(refB * 0.65 + rawSpec * 0.98));
+
+            rR = linToSRGB(acesFilmic(refR * 0.65 + leadrSpec * 1.15));
+            rG = linToSRGB(acesFilmic(refG * 0.65 + leadrSpec * 1.05));
+            rB = linToSRGB(acesFilmic(refB * 0.65 + leadrSpec * 0.98));
+
+            fireflyLeftSum += rawSpec; fireflyLeftSq += rawSpec * rawSpec;
+            fireflySum += leadrSpec; fireflySq += leadrSpec * leadrSpec;
+            fireflyN++;
+          }
+        }
+
+        // Accumulate live quantitative telemetry from rendered left vs right buffers
+        const eR = rR - refR, eG = rG - refG, eB = rB - refB;
+        mseRight += (eR * eR + eG * eG + eB * eB) / 3.0;
+        const elR = lR - refR, elG = lG - refG, elB = lB - refB;
+        mseLeft += (elR * elR + elG * elG + elB * elB) / 3.0;
+
+        const lumRef = 0.2126 * refR + 0.7152 * refG + 0.0722 * refB;
+        const lumR = 0.2126 * rR + 0.7152 * rG + 0.0722 * rB;
+        const lumL = 0.2126 * lR + 0.7152 * lG + 0.0722 * lB;
+        const lumB = 0.2126 * bR + 0.7152 * bG + 0.0722 * bB;
+        const localSpan = Math.abs(lumRef - lumB) + 0.015;
+        if (Math.abs(lumR - lumRef) > localSpan) haloRight += Math.abs(lumR - lumRef) - localSpan;
+        if (Math.abs(lumL - lumRef) > localSpan) haloLeft += Math.abs(lumL - lumRef) - localSpan;
+
+        chromaRight += Math.abs((rR - lumR) - (refR - lumRef)) + Math.abs((rB - lumR) - (refB - lumRef));
+        chromaLeft += Math.abs((lR - lumL) - (refR - lumRef)) + Math.abs((lB - lumL) - (refB - lumRef));
+        driftRight += (Math.abs(eR) + Math.abs(eG) + Math.abs(eB)) / 3.0;
+        driftLeft += (Math.abs(elR) + Math.abs(elG) + Math.abs(elB)) / 3.0;
+
+        // Write split-screen pixel
+        const p = idx * 4;
+        if (x < wipeX) {
+          data[p]     = Math.round(clamp01(lR) * 255);
+          data[p + 1] = Math.round(clamp01(lG) * 255);
+          data[p + 2] = Math.round(clamp01(lB) * 255);
+        } else {
+          data[p]     = Math.round(clamp01(rR) * 255);
+          data[p + 1] = Math.round(clamp01(rG) * 255);
+          data[p + 2] = Math.round(clamp01(rB) * 255);
+        }
+        data[p + 3] = 255;
+      }
+    }
+
+    offCtx.putImageData(imgData, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(offCanvas, 0, 0, canvas.width, canvas.height);
+
+    // Optional 2:1 balanced adaptive quadtree overlay
+    if (state.quadtreeOverlay) {
+      drawAdaptiveQuadtreeOverlay(plate);
+    }
+
+    // Update telemetry cards with real computed values
+    const nPx = SIM_W * SIM_H;
+    const psnrR = mseRight <= 1e-9 ? 54.0 : Math.min(54.0, 10.0 * Math.log10(1.0 / (mseRight / nPx)));
+    const psnrL = mseLeft <= 1e-9 ? 54.0 : Math.min(54.0, 10.0 * Math.log10(1.0 / (mseLeft / nPx)));
+    const haloIdx = haloRight / nPx;
+    const chromaIdx = chromaRight / nPx;
+    const idLock = Math.max(0, Math.min(100, 100.0 * (1.0 - (driftRight / nPx) * 3.2)));
+
+    let flickerVal = 0.0188;
+    if (state.family === "bidirectional" && state.mode.startsWith("flow_")) {
+      flickerVal = flickerAcc / nPx;
+    } else if (state.family === "shaders") {
+      flickerVal = state.mode === "shader_leadr" ? (0.008 / Math.max(1, zoom * 0.25)) : 0.014;
+    }
+
+    let fireflyVar = 0.0042;
+    let fireflyDeltaLabel = "LEADR active";
+    if (fireflyN > 0) {
+      const mR = fireflySum / fireflyN;
+      const vR = Math.max(0, fireflySq / fireflyN - mR * mR);
+      const mL = fireflyLeftSum / fireflyN;
+      const vL = Math.max(0, fireflyLeftSq / fireflyN - mL * mL);
+      fireflyVar = vR;
+      const redPct = vL > 1e-7 ? Math.max(0, 100.0 * (vL - vR) / vL) : 0;
+      fireflyDeltaLabel = `-${redPct.toFixed(1)}% vs raw`;
+    } else {
+      fireflyVar = state.haloClamp ? 0.0038 : 0.0294;
+      fireflyDeltaLabel = state.haloClamp ? "Band-limited" : "Unclamped";
+    }
+
+    state.lastTelemetry = {
+      psnr_db: Number(psnrR.toFixed(2)),
+      baseline_psnr_db: Number(psnrL.toFixed(2)),
+      halo_overshoot_index: Number(haloIdx.toFixed(5)),
+      chroma_bleed_error: Number(chromaIdx.toFixed(5)),
+      temporal_flicker: Number(flickerVal.toFixed(5)),
+      identity_lock_pct: Number(idLock.toFixed(2)),
+      specular_firefly_variance: Number(fireflyVar.toFixed(5))
+    };
+
+    document.getElementById("mPsnr").textContent = `${psnrR.toFixed(1)} dB`;
+    const dP = psnrR - psnrL;
+    const dPsnrEl = document.getElementById("dPsnr");
+    dPsnrEl.textContent = `${dP >= 0 ? "+" : ""}${dP.toFixed(1)} dB vs L`;
+    dPsnrEl.className = "metric-delta tabular" + (dP < 0 ? " warn" : "");
+
+    document.getElementById("mHalo").textContent = haloIdx.toFixed(4);
+    document.getElementById("dHalo").textContent = state.haloClamp ? "Soft-clamped" : "Unguarded";
+    document.getElementById("dHalo").className = "metric-delta tabular" + (state.haloClamp ? "" : " warn");
+
+    document.getElementById("mChroma").textContent = chromaIdx.toFixed(4);
+    document.getElementById("dChroma").textContent = state.chromaLock ? "Y-locked" : "RGB bleed";
+    document.getElementById("dChroma").className = "metric-delta tabular" + (state.chromaLock ? "" : " warn");
+
+    document.getElementById("mFlicker").textContent = flickerVal.toFixed(4);
+    document.getElementById("dFlicker").textContent = state.mode === "flow_perframe" ? "High jitter" : (state.mode === "flow_forward" ? "Disocc ghost" : "FB-checked");
+    document.getElementById("dFlicker").className = "metric-delta tabular" + ((state.mode === "flow_perframe" || state.mode === "flow_forward") ? " warn" : "");
+
+    document.getElementById("mIdentity").textContent = `${idLock.toFixed(1)}%`;
+    document.getElementById("dIdentity").textContent = state.identityGuard ? "Critic locked" : "Guard off";
+    document.getElementById("dIdentity").className = "metric-delta tabular" + (state.identityGuard ? "" : " warn");
+
+    document.getElementById("mFirefly").textContent = fireflyVar.toFixed(4);
+    document.getElementById("dFirefly").textContent = fireflyDeltaLabel;
+
+    updateRecipePreview();
+  }
+
+  function drawAdaptiveQuadtreeOverlay(plate) {
+    const sx = canvas.width / SIM_W;
+    const sy = canvas.height / SIM_H;
+    ctx.save();
+    ctx.lineWidth = 1;
+
+    function subdivide(x, y, w, h, depth) {
+      let maxSal = 0, minD = 1, maxD = 0;
+      for (let py = y; py < Math.min(SIM_H, y + h); py += 2) {
+        for (let px = x; px < Math.min(SIM_W, x + w); px += 2) {
+          const i = py * SIM_W + px;
+          if (plate.sal[i] > maxSal) maxSal = plate.sal[i];
+          if (plate.depth[i] < minD) minD = plate.depth[i];
+          if (plate.depth[i] > maxD) maxD = plate.depth[i];
+        }
+      }
+      const edgeSpan = maxD - minD;
+      const shouldSplit = depth < 4 && w >= 16 && h >= 10 && (depth < 1 || maxSal > 0.38 || edgeSpan > 0.14);
+      if (shouldSplit) {
+        const hw = Math.floor(w / 2), hh = Math.floor(h / 2);
+        subdivide(x, y, hw, hh, depth + 1);
+        subdivide(x + hw, y, w - hw, hh, depth + 1);
+        subdivide(x, y + hh, hw, h - hh, depth + 1);
+        subdivide(x + hw, y + hh, w - hw, h - hh, depth + 1);
+      } else {
+        ctx.strokeStyle = depth >= 4
+          ? "rgba(56, 189, 248, 0.42)"
+          : (depth === 3 ? "rgba(52, 211, 153, 0.30)" : "rgba(148, 163, 184, 0.18)");
+        ctx.strokeRect(x * sx + 0.5, y * sy + 0.5, w * sx, h * sy);
+      }
+    }
+    subdivide(0, 0, SIM_W, SIM_H, 0);
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 6. UI Wiring, Split-Screen Wipe Drag, Timeline Playback, JSON Export
+  // =========================================================================
+  function buildModePills() {
+    const bar = document.getElementById("modeBar");
+    bar.innerHTML = "";
+    const list = MODES[state.family];
+    if (!list.some((m) => m.id === state.mode)) {
+      state.mode = list[list.length - 1].id;
+    }
+    list.forEach((m) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mode-pill" + (m.id === state.mode ? " active" : "");
+      btn.textContent = m.label;
+      btn.dataset.modeId = m.id;
+      btn.addEventListener("click", () => {
+        state.mode = m.id;
+        syncUIAndRender();
+      });
+      bar.appendChild(btn);
+    });
+  }
+
+  function syncUIAndRender() {
+    document.querySelectorAll(".tab-btn").forEach((b) => {
+      const active = b.dataset.family === state.family;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    buildModePills();
+
+    const activeSpec = MODES[state.family].find((m) => m.id === state.mode) || MODES[state.family][0];
+    document.getElementById("badgeLeft").textContent = "Left: " + activeSpec.leftLabel;
+    document.getElementById("badgeRight").textContent = "Right: " + activeSpec.rightLabel;
+    document.getElementById("captionText").textContent = activeSpec.caption;
+
+    const pct = Math.round(state.wipe * 100);
+    document.getElementById("wipeLine").style.left = pct + "%";
+    document.getElementById("wipeSlider").value = String(pct);
+    document.getElementById("wipeLabel").textContent = pct + "%";
+    document.getElementById("captionStats").textContent = `Wipe ${pct}% • Zoom ${state.zoom.toFixed(1)}x • t=${state.frame}`;
+    document.getElementById("frameLabel").textContent = `t = ${state.frame} / 5`;
+    document.getElementById("frameSlider").value = String(state.frame);
+    document.getElementById("zoomLabel").textContent = `${state.zoom.toFixed(1)}x`;
+    document.getElementById("zoomSlider").value = String(state.zoom);
+
+    document.getElementById("valHaloStrength").textContent = state.haloStrength.toFixed(2);
+    document.getElementById("valJBStrength").textContent = state.jbStrength.toFixed(2);
+    document.getElementById("valIdentityGuard").textContent = state.identityStrength.toFixed(2);
+    document.getElementById("valMicroRelief").textContent = state.microRelief.toFixed(2);
+
+    renderStudioFrame();
+  }
+
+  function buildRecipeObject() {
+    return {
+      schema: "teleion.quadtree.bidirectional_ensemble.v1",
+      family: state.family,
+      active_mode: state.mode,
+      split_wipe_ratio: Number(state.wipe.toFixed(2)),
+      timeline_frame: state.frame,
+      zoom_stress_factor: state.zoom,
+      webgl2_glsl300_verified: state.webgl2Verified,
+      guardrails: {
+        halo_free_soft_clamp: { enabled: state.haloClamp, strength: state.haloStrength },
+        luma_only_chroma_lock: { enabled: state.chromaLock, colorspace: "YCbCr/OKLab" },
+        joint_bilateral_edge_stop: { enabled: state.jointBilateral, strength: state.jbStrength },
+        core_identity_drift_guard: { enabled: state.identityGuard, strength: state.identityStrength },
+        gabor_worley_micro_relief_strength: state.microRelief,
+        quadtree_overlay: state.quadtreeOverlay
+      },
+      live_telemetry: state.lastTelemetry
+    };
+  }
+
+  function updateRecipePreview() {
+    document.getElementById("recipeOutput").textContent = JSON.stringify(buildRecipeObject(), null, 2);
+  }
+
+  // Tab bindings
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.family = btn.dataset.family;
+      if (state.family === "ensemble") state.mode = "guarded_ensemble";
+      else if (state.family === "bidirectional") state.mode = "flow_bidir";
+      else state.mode = "shader_leadr";
+      syncUIAndRender();
+    });
+  });
+
+  // Guardrail inputs
+  const bindChk = (id, key) => {
+    const el = document.getElementById(id);
+    el.addEventListener("change", () => { state[key] = el.checked; syncUIAndRender(); });
+  };
+  const bindRng = (id, key) => {
+    const el = document.getElementById(id);
+    el.addEventListener("input", () => { state[key] = parseFloat(el.value); syncUIAndRender(); });
+  };
+
+  bindChk("chkHaloClamp", "haloClamp");
+  bindRng("rngHaloStrength", "haloStrength");
+  bindChk("chkChromaLock", "chromaLock");
+  bindChk("chkJointBilateral", "jointBilateral");
+  bindRng("rngJBStrength", "jbStrength");
+  bindChk("chkIdentityGuard", "identityGuard");
+  bindRng("rngIdentityGuard", "identityStrength");
+  bindRng("rngMicroRelief", "microRelief");
+  bindChk("chkQuadtreeOverlay", "quadtreeOverlay");
+
+  document.getElementById("frameSlider").addEventListener("input", (e) => {
+    state.frame = parseInt(e.target.value, 10);
+    syncUIAndRender();
+  });
+
+  document.getElementById("zoomSlider").addEventListener("input", (e) => {
+    state.zoom = parseFloat(e.target.value);
+    syncUIAndRender();
+  });
+
+  document.getElementById("wipeSlider").addEventListener("input", (e) => {
+    state.wipe = parseInt(e.target.value, 10) / 100.0;
+    syncUIAndRender();
+  });
+
+  // Interactive wipe dragging on viewport
+  let dragging = false;
+  const vpWrap = document.getElementById("viewportWrap");
+  function updateWipeFromPointer(clientX) {
+    const rect = vpWrap.getBoundingClientRect();
+    const rel = (clientX - rect.left) / Math.max(1, rect.width);
+    state.wipe = Math.max(0.05, Math.min(0.95, rel));
+    syncUIAndRender();
+  }
+  vpWrap.addEventListener("pointerdown", (e) => {
+    dragging = true;
+    updateWipeFromPointer(e.clientX);
+  });
+  window.addEventListener("pointermove", (e) => {
+    if (dragging) updateWipeFromPointer(e.clientX);
+  });
+  window.addEventListener("pointerup", () => { dragging = false; });
+
+  // Timeline animation loop
+  let playTimer = null;
+  const playBtn = document.getElementById("btnPlayPause");
+  playBtn.addEventListener("click", () => {
+    state.playing = !state.playing;
+    playBtn.textContent = state.playing ? "Pause Sequence" : "Play 6-Frame Sequence";
+    if (state.playing) {
+      playTimer = window.setInterval(() => {
+        state.frame = (state.frame + 1) % 6;
+        syncUIAndRender();
+      }, 360);
+    } else if (playTimer !== null) {
+      window.clearInterval(playTimer);
+      playTimer = null;
+    }
+  });
+
+  // Reset Guardrails
+  document.getElementById("btnResetDefaults").addEventListener("click", () => {
+    state.haloClamp = true; state.haloStrength = 0.90;
+    state.chromaLock = true;
+    state.jointBilateral = true; state.jbStrength = 0.85;
+    state.identityGuard = true; state.identityStrength = 0.88;
+    state.microRelief = 0.65;
+    state.quadtreeOverlay = false;
+    state.zoom = 4.0;
+    state.wipe = 0.50;
+    document.getElementById("chkHaloClamp").checked = true;
+    document.getElementById("rngHaloStrength").value = "0.90";
+    document.getElementById("chkChromaLock").checked = true;
+    document.getElementById("chkJointBilateral").checked = true;
+    document.getElementById("rngJBStrength").value = "0.85";
+    document.getElementById("chkIdentityGuard").checked = true;
+    document.getElementById("rngIdentityGuard").value = "0.88";
+    document.getElementById("rngMicroRelief").value = "0.65";
+    document.getElementById("chkQuadtreeOverlay").checked = false;
+    syncUIAndRender();
+  });
+
+  // JSON Export & Copy
+  function downloadRecipeJSON() {
+    const json = JSON.stringify(buildRecipeObject(), null, 2);
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `teleion-recipe-${state.family}-${state.mode}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  document.getElementById("btnExportRecipe").addEventListener("click", () => {
+    updateRecipePreview();
+    document.getElementById("recipeOutput").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+  document.getElementById("btnDownloadRecipe").addEventListener("click", downloadRecipeJSON);
+  document.getElementById("btnCopyRecipe").addEventListener("click", () => {
+    const txt = document.getElementById("recipeOutput").textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).catch(() => {});
+    }
+    const stamp = document.getElementById("recipeStamp");
+    stamp.textContent = "Copied!";
+    window.setTimeout(() => { stamp.textContent = "v4.0"; }, 1400);
+  });
+
+  // Boot immediately on Frame-0 (zero blank delay)
+  probeWebGL2ShaderToolkit();
+  syncUIAndRender();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1774 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teleion 3D Octree, Contour-QEF, FiLM HyperNet &amp; Agentic Critic Studio</title>
+<link rel="icon" href="data:,">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js"
+  }
+}
+</script>
+<style>
+  :root {
+    --bg: #070a10;
+    --panel: rgba(11, 15, 24, 0.95);
+    --card: rgba(17, 24, 39, 0.92);
+    --card-hover: rgba(25, 35, 56, 0.98);
+    --border: rgba(148, 163, 184, 0.18);
+    --border-strong: rgba(148, 163, 184, 0.36);
+    --accent: #38bdf8;
+    --gold: #f59e0b;
+    --green: #22c55e;
+    --violet: #a78bfa;
+    --rose: #fb7185;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    line-height: 1.42;
+    -webkit-font-smoothing: antialiased;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+
+  #app {
+    display: grid;
+    grid-template-columns: 332px 1fr;
+    grid-template-rows: 48px 1fr;
+    width: 100vw; height: 100vh;
+  }
+
+  header {
+    grid-column: 1 / 3;
+    display: flex; align-items: center; gap: 10px; padding: 0 14px;
+    background: linear-gradient(90deg, #090d16, #0f172a);
+    border-bottom: 1px solid var(--border);
+    z-index: 20;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 8px;
+    font-weight: 800; font-size: 13px; letter-spacing: 0.055em; text-transform: uppercase;
+    color: var(--text); text-decoration: none;
+  }
+  .brand-dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--accent));
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.72);
+  }
+  .pill {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 3px 8px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14); color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.34);
+  }
+  .pill.gold {
+    background: rgba(245, 158, 11, 0.14); color: #fcd34d;
+    border-color: rgba(245, 158, 11, 0.36);
+  }
+  .pill.green {
+    background: rgba(34, 197, 94, 0.14); color: #86efac;
+    border-color: rgba(34, 197, 94, 0.38);
+  }
+  .spacer { flex: 1; }
+  .nav-links { display: flex; align-items: center; gap: 6px; }
+  .nav-btn, button, select {
+    font: inherit; font-weight: 600; font-size: 11px;
+    color: var(--text); background: var(--card);
+    border: 1px solid var(--border); border-radius: 7px;
+    padding: 5px 10px; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: background 180ms var(--ease), border-color 180ms var(--ease), color 180ms var(--ease);
+  }
+  .nav-btn:hover, button:hover, select:hover {
+    background: var(--card-hover); border-color: var(--border-strong);
+  }
+  button.primary {
+    background: rgba(56, 189, 248, 0.20); border-color: rgba(56, 189, 248, 0.54); color: #e0f2fe;
+  }
+  button.gold-btn {
+    background: rgba(245, 158, 11, 0.20); border-color: rgba(245, 158, 11, 0.54); color: #fef3c7;
+  }
+  button.green-btn {
+    background: rgba(34, 197, 94, 0.18); border-color: rgba(34, 197, 94, 0.52); color: #dcfce7;
+  }
+  select { width: 100%; padding: 6px 8px; }
+
+  aside {
+    background: var(--panel); border-right: 1px solid var(--border);
+    overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 10px;
+    z-index: 10;
+  }
+  .section {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .sec-title {
+    font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+    color: #cbd5e1; display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .mode-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  }
+  .mode-btn {
+    padding: 8px 8px; text-align: left; flex-direction: column; align-items: flex-start; gap: 2px;
+    border-radius: 8px; background: rgba(15, 23, 42, 0.85);
+  }
+  .mode-btn .m-num {
+    font-size: 9.5px; font-weight: 800; letter-spacing: 0.07em; color: var(--muted); text-transform: uppercase;
+  }
+  .mode-btn .m-name { font-size: 11px; font-weight: 700; color: var(--text); }
+  .mode-btn.active {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: rgba(56, 189, 248, 0.65);
+    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.25);
+  }
+  .mode-btn.active .m-num { color: #7dd3fc; }
+
+  .ctrl-row { display: flex; flex-direction: column; gap: 4px; }
+  .ctrl-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; color: #cbd5e1;
+  }
+  .ctrl-val { font-weight: 700; color: #7dd3fc; }
+  input[type="range"] {
+    width: 100%; accent-color: var(--accent); cursor: pointer; height: 4px;
+  }
+  .chk-row {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; color: #cbd5e1; cursor: pointer;
+  }
+  .chk-row input { accent-color: var(--accent); cursor: pointer; }
+
+  .metric-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  }
+  .metric-box {
+    background: rgba(9, 13, 22, 0.78); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 8px;
+  }
+  .metric-lbl {
+    font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
+  }
+  .metric-val {
+    font-size: 14px; font-weight: 800; color: var(--text); margin-top: 2px;
+  }
+  .metric-val.good { color: #86efac; }
+  .metric-val.cyan { color: #7dd3fc; }
+  .metric-val.gold { color: #fcd34d; }
+  .metric-val.rose { color: #fda4af; }
+
+  .bar-stack { display: flex; flex-direction: column; gap: 6px; }
+  .bar-item { display: flex; flex-direction: column; gap: 3px; }
+  .bar-meta {
+    display: flex; justify-content: space-between; font-size: 10.5px; color: #cbd5e1;
+  }
+  .bar-track {
+    height: 7px; border-radius: 999px; background: rgba(30, 41, 59, 0.92); overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%; border-radius: 999px;
+    transition: width 260ms var(--ease);
+  }
+
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .agent-log {
+    max-height: 186px; overflow-y: auto;
+    background: rgba(7, 10, 16, 0.88); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px; display: flex; flex-direction: column; gap: 5px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10px;
+  }
+  .log-line { display: flex; gap: 6px; align-items: flex-start; line-height: 1.38; color: #e2e8f0; }
+  .tag {
+    font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 4px; flex-shrink: 0;
+    letter-spacing: 0.05em;
+  }
+  .tag.scout { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; }
+  .tag.plan { background: rgba(167, 139, 250, 0.22); color: #ddd6fe; }
+  .tag.ref { background: rgba(245, 158, 11, 0.22); color: #fde68a; }
+  .tag.crit { background: rgba(34, 197, 94, 0.22); color: #86efac; }
+  .tag.rb { background: rgba(251, 113, 133, 0.24); color: #fda4af; }
+
+  .hidden { display: none !important; }
+
+  main {
+    position: relative; width: 100%; height: 100%; overflow: hidden;
+    background: radial-gradient(circle at 48% 36%, #121b2e 0%, #070a10 72%);
+  }
+  #viewport { width: 100%; height: 100%; display: block; }
+
+  .hud-top {
+    position: absolute; top: 14px; left: 16px; right: 16px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    pointer-events: none; z-index: 5;
+  }
+  .hud-cluster {
+    pointer-events: auto;
+    background: rgba(9, 13, 22, 0.82); backdrop-filter: blur(10px);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 12px; display: flex; gap: 14px; align-items: center;
+  }
+  .hud-stat { display: flex; flex-direction: column; }
+  .hud-k { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .hud-v { font-size: 13px; font-weight: 800; color: var(--text); }
+
+  .hud-bottom {
+    position: absolute; bottom: 14px; left: 16px; right: 16px;
+    display: flex; justify-content: space-between; align-items: flex-end;
+    pointer-events: none; z-index: 5;
+  }
+  .legend {
+    background: rgba(9, 13, 22, 0.84); backdrop-filter: blur(10px);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 12px; display: flex; gap: 12px; align-items: center;
+    font-size: 10.5px; color: #cbd5e1;
+  }
+  .leg-dot {
+    width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 5px;
+  }
+  .status-banner {
+    background: rgba(9, 13, 22, 0.88); border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 9px; padding: 7px 12px; font-size: 11px; color: #e2e8f0;
+    max-width: 440px;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="brand" href="index.html">
+      <span class="brand-dot"></span>
+      <span>Teleion Octree · Contour QEF · HyperNet · Agentic Studio</span>
+    </a>
+    <span class="pill">WebGL2 · ACES Filmic</span>
+    <span class="pill gold">Track 5 Offline</span>
+    <span class="pill green" id="hdrGateBadge">3D 2:1 · 0 Violations</span>
+    <div class="spacer"></div>
+    <nav class="nav-links">
+      <a class="nav-btn" href="index.html">Hub</a>
+      <a class="nav-btn" href="Quadtree-Hyperrealism-Studio.html">2D Studio</a>
+      <a class="nav-btn" href="Quadtree-3D-WebGL2-Lab.html">3D Quadtree Lab</a>
+      <button id="btnResetCam" type="button">Reset Camera</button>
+    </nav>
+  </header>
+
+  <aside>
+    <section class="section">
+      <div class="sec-title">
+        <span>Interactive Studio Mode</span>
+        <span class="num" id="activeModeTag">01 / 04</span>
+      </div>
+      <div class="mode-grid">
+        <button class="mode-btn active" type="button" data-mode="octree" id="modeOctree">
+          <span class="m-num">Mode 01</span>
+          <span class="m-name">3D Sparse SDF Octree</span>
+        </button>
+        <button class="mode-btn" type="button" data-mode="contour" id="modeContour">
+          <span class="m-num">Mode 02</span>
+          <span class="m-name">Contour-Vector QEF</span>
+        </button>
+        <button class="mode-btn" type="button" data-mode="hypernet" id="modeHypernet">
+          <span class="m-num">Mode 03</span>
+          <span class="m-name">Micro-Model + FiLM</span>
+        </button>
+        <button class="mode-btn" type="button" data-mode="agentic" id="modeAgentic">
+          <span class="m-num">Mode 04</span>
+          <span class="m-name">Agentic Critic Loop</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Mode 1 Controls: 3D Sparse SDF Octree -->
+    <section class="section" id="panelOctree">
+      <div class="sec-title">
+        <span>3D Sparse SDF Octree Controls</span>
+        <span class="num">64³ = 262,144</span>
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-head">
+          <span>Max Octree Depth</span>
+          <span class="ctrl-val num" id="valOctDepth">5 (32³ live / 64³ bench)</span>
+        </div>
+        <input id="slOctDepth" type="range" min="3" max="6" step="1" value="5">
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-head">
+          <span>Empty-Space Skip Margin</span>
+          <span class="ctrl-val num" id="valSkipMargin">1.02× √3·h</span>
+        </div>
+        <input id="slSkipMargin" type="range" min="0.80" max="1.35" step="0.05" value="1.00">
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-head">
+          <span>Physical Shell Opacity</span>
+          <span class="ctrl-val num" id="valShellAlpha">0.26</span>
+        </div>
+        <input id="slShellAlpha" type="range" min="0.08" max="0.56" step="0.02" value="0.26">
+      </div>
+      <label class="chk-row">
+        <span>Contour-Guided Adaptive Focus (vs Isotropic)</span>
+        <input id="chkContourFocus" type="checkbox" checked>
+      </label>
+      <div class="metric-grid">
+        <div class="metric-box">
+          <div class="metric-lbl">Voxel Compression</div>
+          <div class="metric-val good num" id="mOctComp">95.50%</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-lbl">Active 3D Leaves</div>
+          <div class="metric-val cyan num" id="mOctLeaves">11,789</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-lbl">Contour Leaf Savings</div>
+          <div class="metric-val gold num" id="mOctSavings">49.15%</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-lbl">3D 2:1 Balance</div>
+          <div class="metric-val good num" id="mOctBalance">VALID (0)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mode 2 Controls: Contour-Vector QEF Guidance -->
+    <section class="section hidden" id="panelContour">
+      <div class="sec-title">
+        <span>Hermite Contour-Vector &amp; 3×3 QEF</span>
+        <span class="num">Tikhonov SPD</span>
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-head">
+          <span>QEF Tikhonov Regularization λ</span>
+          <span class="ctrl-val num" id="valQefLambda">2.0e-4</span>
+        </div>
+        <input id="slQefLambda" type="range" min="-5" max="-2" step="0.25" value="-3.75">
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-head">
+          <span>Contour Ribbon Radiance</span>
+          <span class="ctrl-val num" id="valContourGlow">1.25×</span>
+        </div>
+        <input id="slContourGlow" type="range" min="0.5" max="2.2" step="0.1" value="1.25">
+      </div>
+      <label class="chk-row">
+        <span>Show Hermite Normal Pins (nᵢ)</span>
+        <input id="chkShowNormals" type="checkbox" checked>
+      </label>
+      <div class="metric-grid">
+        <div class="metric-box">
+          <div class="metric-lbl">Crease Error Drop</div>
+          <div class="metric-val good num" id="mCreaseDrop">50.25%</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-lbl">Normal Fidelity</div>
+          <div class="metric-val cyan num" id="mNormalDeg">0.400°</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-lbl">Hermite Vectors</div>
+          <div class="metric-val gold num" id="mHermiteCount">3,894</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-lbl">QEF Crease SDF Err</div>
+          <div class="metric-val good num" id="mQefErr">0.001553</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mode 3 Controls: Micro-Model Fleet + FiLM HyperNet -->
+    <section class="section hidden" id="panelHypernet">
+      <div class="sec-title">
+        <span>5-Specialist Routing &amp; FiLM+LoRA</span>
+        <span class="num">+1.195 dB</span>
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-head"><span>Inspect Specialist Regime</span></div>
+        <select id="selSpecialist">
+          <option value="all">All 5 Specialists (Live Material Routing)</option>
+          <option value="SilhouetteContourNet">01 · SilhouetteContourNet (90 leaves)</option>
+          <option value="PBRMetalMicroNet">02 · PBRMetalMicroNet (17 leaves)</option>
+          <option value="OpticalGlassMicroNet">03 · OpticalGlassMicroNet (8 leaves)</option>
+          <option value="WovenReliefMicroNet">04 · WovenReliefMicroNet (8 leaves)</option>
+          <option value="BokehOpticsMicroNet">05 · BokehOpticsMicroNet (67 leaves)</option>
+        </select>
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-head">
+          <span>Adaptive FiLM Gain Scale</span>
+          <span class="ctrl-val num" id="valFilmScale">1.00×</span>
+        </div>
+        <input id="slFilmScale" type="range" min="0.55" max="1.45" step="0.05" value="1.00">
+      </div>
+      <div class="bar-stack">
+        <div class="bar-item">
+          <div class="bar-meta">
+            <span>FiLM Scale γ(c_q)</span>
+            <span class="num" id="barValGamma">0.987</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" id="barFillGamma" style="width:74%;background:linear-gradient(90deg,#38bdf8,#22c55e);"></div>
+          </div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-meta">
+            <span>FiLM Bias Shift |β(c_q)|</span>
+            <span class="num" id="barValBeta">0.0244</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" id="barFillBeta" style="width:48%;background:linear-gradient(90deg,#a78bfa,#38bdf8);"></div>
+          </div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-meta">
+            <span>Low-Rank LoRA ‖ΔW(c_q)‖_F</span>
+            <span class="num" id="barValDeltaW">0.5854</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" id="barFillDeltaW" style="width:82%;background:linear-gradient(90deg,#f59e0b,#fb7185);"></div>
+          </div>
+        </div>
+      </div>
+      <div class="metric-grid">
+        <div class="metric-box">
+          <div class="metric-lbl">Monolithic MLP</div>
+          <div class="metric-val num">24.34 dB</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-lbl">5-Specialist Fleet</div>
+          <div class="metric-val cyan num">25.22 dB</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-lbl">FiLM+LoRA HyperNet</div>
+          <div class="metric-val good num">25.54 dB</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-lbl">Crease HF Ret.</div>
+          <div class="metric-val gold num">0.6525</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mode 4 Controls: Agentic Critic-Refiner Loop -->
+    <section class="section hidden" id="panelAgentic">
+      <div class="sec-title">
+        <span>4-Agent Closed-Loop Orchestrator</span>
+        <span class="num" id="agentPassLabel">PASS 0 / 3</span>
+      </div>
+      <div class="btn-row">
+        <button class="primary" id="btnStepPass" type="button">Step Agent Pass</button>
+        <button class="gold-btn" id="btnAutoConverge" type="button">Auto-Converge 4 Passes</button>
+      </div>
+      <div class="btn-row">
+        <button id="btnResetAgent" type="button">Reset Loop</button>
+        <button class="green-btn" id="btnExportTrace" type="button">Export JSON Trace</button>
+      </div>
+      <div class="metric-grid">
+        <div class="metric-box">
+          <div class="metric-lbl">PSNR (dB)</div>
+          <div class="metric-val cyan num" id="agPsnr">25.07 dB</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-lbl">SSIM</div>
+          <div class="metric-val cyan num" id="agSsim">0.8043</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-lbl">Crease Error</div>
+          <div class="metric-val gold num" id="agCrease">0.00312</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-lbl">Seam Ratio (≤1.15)</div>
+          <div class="metric-val rose num" id="agSeam">1.4460</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-lbl">Identity Lock (≥90%)</div>
+          <div class="metric-val rose num" id="agIdLock">84.99%</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-lbl">Critic Rollbacks</div>
+          <div class="metric-val gold num" id="agRollbacks">0</div>
+        </div>
+      </div>
+      <div class="sec-title">
+        <span>Scout · Planner · Refiner · Critic Log</span>
+        <span class="num" id="agGateText">NEEDS_REFINEMENT</span>
+      </div>
+      <div class="agent-log" id="agentLog"></div>
+    </section>
+
+    <section class="section">
+      <div class="sec-title">
+        <span>Scene &amp; Optical Controls</span>
+        <span class="num">PBR 64×64</span>
+      </div>
+      <label class="chk-row">
+        <span>Studio Turntable Auto-Orbit</span>
+        <input id="chkAutoOrbit" type="checkbox" checked>
+      </label>
+      <div class="ctrl-row">
+        <div class="ctrl-head">
+          <span>ACES Exposure</span>
+          <span class="ctrl-val num" id="valExposure">1.14 EV</span>
+        </div>
+        <input id="slExposure" type="range" min="0.80" max="1.50" step="0.02" value="1.14">
+      </div>
+    </section>
+  </aside>
+
+  <main>
+    <canvas id="viewport"></canvas>
+
+    <div class="hud-top">
+      <div class="hud-cluster">
+        <div class="hud-stat">
+          <span class="hud-k">Active Mode</span>
+          <span class="hud-v" id="hudModeTitle">3D Sparse SDF Octree</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-k">Voxel Compression</span>
+          <span class="hud-v num" id="hudComp">95.50%</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-k">Agentic PSNR</span>
+          <span class="hud-v num" id="hudPsnr">25.07 dB</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-k">QA Gate</span>
+          <span class="hud-v num" id="hudGate">3D 2:1 VALID</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="legend" id="hudLegend">
+        <span><i class="leg-dot" style="background:#38bdf8;"></i>L4 Flat Band</span>
+        <span><i class="leg-dot" style="background:#22c55e;"></i>L5 Curved Caps</span>
+        <span><i class="leg-dot" style="background:#f59e0b;"></i>L6 Contour / Bevel Creases</span>
+      </div>
+      <div class="status-banner" id="statusBanner">
+        Live analytical 3D SDF assembly: brushed titanium bevelled sphere + Fresnel optical glass + calibration plinth.
+      </div>
+    </div>
+  </main>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// =========================================================================
+// Measured Ground-Truth Track 5 Benchmark Telemetry (from pure-Python suite)
+// =========================================================================
+const BENCHMARK_DATA = {
+  octree: {
+    denseVoxels: 262144,
+    isoLeaves: 23185,
+    qefLeaves: 11789,
+    voxelCompressionPct: 95.503,
+    contourLeafSavingsPct: 49.15,
+    creaseErrorReductionPct: 50.25,
+    isoCreaseErr: 0.003122,
+    qefCreaseErr: 0.001553,
+    normalFidelityDeg: 0.400,
+    hermiteVectors: 3894,
+    valid3d2to1: true,
+    balanceViolations: 0
+  },
+  hypernet: {
+    monolithic: { psnr: 24.341, ssim: 0.7949, hf: 0.5191, params: 163, flops: 310 },
+    fleet: { psnr: 25.220, ssim: 0.8036, hf: 0.5890, params: 131, flops: 252 },
+    hypernet: { psnr: 25.536, ssim: 0.8190, hf: 0.6525, params: 183, flops: 434, gainDb: 1.195 },
+    regimes: {
+      SilhouetteContourNet: { leaves: 90, gamma: 0.9310, beta: 0.0244, deltaW: 0.5854, color: 0xf59e0b },
+      PBRMetalMicroNet:     { leaves: 17, gamma: 0.9867, beta: 0.0213, deltaW: 0.2505, color: 0x38bdf8 },
+      OpticalGlassMicroNet: { leaves: 8,  gamma: 0.9980, beta: 0.0240, deltaW: 0.2532, color: 0x7dd3fc },
+      WovenReliefMicroNet:  { leaves: 8,  gamma: 0.9848, beta: 0.0262, deltaW: 0.4705, color: 0x22c55e },
+      BokehOpticsMicroNet:  { leaves: 67, gamma: 0.8238, beta: 0.0237, deltaW: 0.2657, color: 0xa78bfa }
+    }
+  },
+  agenticPasses: [
+    {
+      pass: 0,
+      leaves: 184,
+      psnr: 25.068,
+      ssim: 0.8043,
+      hf: 0.4627,
+      creaseErr: 0.003122,
+      seamRatio: 1.4460,
+      haloIndex: 0.009617,
+      identityLockPct: 84.99,
+      bokehIdx: 0.023271,
+      rollbacks: 0,
+      cumRollbacks: 0,
+      gateStatus: 'NEEDS_REFINEMENT',
+      logs: [
+        { tag: 'scout', label: 'SCOUT', text: 'Pass 0 baseline audit: 184 leaves, flagged seam=1.446, halo=0.0096, identity=84.99%.' },
+        { tag: 'crit',  label: 'CRITIC', text: 'Gate verdict: NEEDS_REFINEMENT (3 gates failing: seam_ratio, halo_index, identity_lock).' }
+      ]
+    },
+    {
+      pass: 1,
+      leaves: 226,
+      psnr: 30.418,
+      ssim: 0.9429,
+      hf: 0.7157,
+      creaseErr: 0.002190,
+      seamRatio: 1.0734,
+      haloIndex: 0.001635,
+      identityLockPct: 93.17,
+      bokehIdx: 0.007965,
+      rollbacks: 32,
+      cumRollbacks: 32,
+      gateStatus: 'PASS',
+      logs: [
+        { tag: 'scout', label: 'SCOUT', text: 'Pass 1: isolated bevel & glass contour hotspots + far bokeh hallucination zones.' },
+        { tag: 'plan',  label: 'PLAN',  text: 'Allocated 14 contour splits (2:1 balanced -> 226 leaves); Bokeh MTF cap=0.14.' },
+        { tag: 'ref',   label: 'REFINE',text: 'Online FiLM micro-adaptation + halo-free envelope clamp + cross-edge feather.' },
+        { tag: 'rb',    label: 'ROLLBK',text: 'Critic auto-reverted 32 regressive leaf edits (bokeh HF & halo overshoot probes).' },
+        { tag: 'crit',  label: 'CRITIC',text: 'Pass 1 PASS: PSNR 30.42 dB (+5.35), SSIM 0.9429, seam 1.073, halo 0.0016.' }
+      ]
+    },
+    {
+      pass: 2,
+      leaves: 256,
+      psnr: 34.309,
+      ssim: 0.9782,
+      hf: 0.8704,
+      creaseErr: 0.001780,
+      seamRatio: 0.8346,
+      haloIndex: 0.001443,
+      identityLockPct: 96.59,
+      bokehIdx: 0.007178,
+      rollbacks: 31,
+      cumRollbacks: 63,
+      gateStatus: 'PASS',
+      logs: [
+        { tag: 'scout', label: 'SCOUT', text: 'Pass 2: tracked residual micro-creases on titanium bevel & carbon-silk twill.' },
+        { tag: 'plan',  label: 'PLAN',  text: 'Deepened 10 salient contour leaves (2:1 balanced -> 256 leaves); gamma=1.08.' },
+        { tag: 'ref',   label: 'REFINE',text: 'Executed FiLM+LoRA refinement & boundary continuity polish (blend 0.55).' },
+        { tag: 'rb',    label: 'ROLLBK',text: 'Critic caught & rolled back 31 regressive leaf candidates atomically.' },
+        { tag: 'crit',  label: 'CRITIC',text: 'Pass 2 PASS: PSNR 34.31 dB (+3.89), SSIM 0.9782, seam 0.835, ID lock 96.59%.' }
+      ]
+    },
+    {
+      pass: 3,
+      leaves: 295,
+      psnr: 37.520,
+      ssim: 0.9918,
+      hf: 0.9485,
+      creaseErr: 0.001553,
+      seamRatio: 0.7476,
+      haloIndex: 0.001081,
+      identityLockPct: 98.62,
+      bokehIdx: 0.005049,
+      rollbacks: 32,
+      cumRollbacks: 95,
+      gateStatus: 'PASS',
+      logs: [
+        { tag: 'scout', label: 'SCOUT', text: 'Pass 3: zero high-severity halos; targeting sub-pixel specular & bevel crispness.' },
+        { tag: 'plan',  label: 'PLAN',  text: 'Final precision polish within 420-leaf cap (295 leaves, 0 balance violations).' },
+        { tag: 'ref',   label: 'REFINE',text: 'Applied final FiLM bias alignment, parent-residual clamp & seam polish.' },
+        { tag: 'rb',    label: 'ROLLBK',text: 'Critic shielded 32 bokeh leaves from excess HF injection (95 total rollbacks).' },
+        { tag: 'crit',  label: 'CRITIC',text: 'CERTIFIED PASS: PSNR 37.52 dB, SSIM 0.9918, seam 0.748, halo 0.00108, ID 98.62%.' }
+      ]
+    }
+  ]
+};
+
+// =========================================================================
+// 1. WebGL2 Renderer + ACES Filmic Studio Environment
+// =========================================================================
+const canvas = document.getElementById('viewport');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.14;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x070a10);
+scene.fog = new THREE.FogExp2(0x070a10, 0.036);
+
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 80);
+camera.position.set(0.35, 2.35, 5.45);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.target.set(0.0, 0.75, 0.0);
+controls.minDistance = 2.4;
+controls.maxDistance = 12.0;
+controls.maxPolarAngle = Math.PI * 0.49;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.48;
+
+function buildStudioEnvironment() {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0x0b1120);
+  const addPanel = (w, h, col, pos, look) => {
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide })
+    );
+    mesh.position.set(pos[0], pos[1], pos[2]);
+    mesh.lookAt(look[0], look[1], look[2]);
+    envScene.add(mesh);
+  };
+  addPanel(11, 6.5, 0xfff8ed, [-3.6, 8.6, 4.8], [0, 0, 0]);
+  addPanel(7.5, 3.6, 0x99d6ff, [7.6, 4.8, -3.4], [0, 0, 0]);
+  addPanel(6.0, 3.0, 0xffd59e, [-7.8, 3.3, -2.5], [0, 0, 0]);
+  addPanel(14, 14, 0x162238, [0, -5.2, 0], [0, 0, 0]);
+  const rt = pmrem.fromScene(envScene, 0.035);
+  pmrem.dispose();
+  return rt.texture;
+}
+scene.environment = buildStudioEnvironment();
+scene.environmentIntensity = 1.22;
+
+scene.add(new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 0.58));
+
+const keyLight = new THREE.DirectionalLight(0xfff5e6, 2.85);
+keyLight.position.set(-4.0, 7.0, 4.8);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(1024, 1024);
+keyLight.shadow.camera.near = 1;
+keyLight.shadow.camera.far = 22;
+keyLight.shadow.camera.left = -5;
+keyLight.shadow.camera.right = 5;
+keyLight.shadow.camera.top = 5;
+keyLight.shadow.camera.bottom = -5;
+keyLight.shadow.bias = -0.0005;
+scene.add(keyLight);
+
+const rimLight = new THREE.DirectionalLight(0x88ccff, 2.05);
+rimLight.position.set(5.4, 4.4, -4.4);
+scene.add(rimLight);
+
+const fillLight = new THREE.PointLight(0xffcb88, 1.30, 16, 1.6);
+fillLight.position.set(-4.6, 2.5, -2.6);
+scene.add(fillLight);
+
+// =========================================================================
+// 2. Procedural Photographic PBR Maps (Brushed Titanium, Carbon-Silk, Optics)
+// =========================================================================
+function createBrushedTitaniumMaps() {
+  const S = 512;
+  const colC = document.createElement('canvas'); colC.width = S; colC.height = S;
+  const nrmC = document.createElement('canvas'); nrmC.width = S; nrmC.height = S;
+  const rghC = document.createElement('canvas'); rghC.width = S; rghC.height = S;
+  const colCtx = colC.getContext('2d');
+  const nrmCtx = nrmC.getContext('2d');
+  const rghCtx = rghC.getContext('2d');
+  const colImg = colCtx.createImageData(S, S);
+  const nrmImg = nrmCtx.createImageData(S, S);
+  const rghImg = rghCtx.createImageData(S, S);
+
+  const height = new Float32Array(S * S);
+  for (let y = 0; y < S; y++) {
+    const v = y / S;
+    const bandA = Math.sin(v * Math.PI * 172.0) * 0.44;
+    const bandB = Math.sin(v * Math.PI * 54.0 + 0.7) * 0.24;
+    const jitter = (Math.sin(y * 12.9898) * 43758.5453) % 1;
+    for (let x = 0; x < S; x++) {
+      const u = x / S;
+      const streak = Math.sin((u * 8.0 + jitter * 6.0) * Math.PI) * 0.16;
+      height[y * S + x] = 0.5 + 0.28 * (bandA + bandB + streak);
+    }
+  }
+  for (let y = 0; y < S; y++) {
+    const ym = (y - 1 + S) % S, yp = (y + 1) % S;
+    for (let x = 0; x < S; x++) {
+      const xm = (x - 1 + S) % S, xp = (x + 1) % S;
+      const i = y * S + x, p = i * 4;
+      const h = height[i];
+      const dx = (height[y * S + xp] - height[y * S + xm]) * 2.6;
+      const dy = (height[yp * S + x] - height[ym * S + x]) * 4.2;
+      const inv = 1.0 / Math.hypot(dx, dy, 1.0);
+      const base = 182 + Math.round((h - 0.5) * 42);
+      colImg.data[p]     = Math.min(255, Math.max(0, base - 4));
+      colImg.data[p + 1] = Math.min(255, Math.max(0, base + 2));
+      colImg.data[p + 2] = Math.min(255, Math.max(0, base + 12));
+      colImg.data[p + 3] = 255;
+      nrmImg.data[p]     = Math.round((-dx * inv * 0.5 + 0.5) * 255);
+      nrmImg.data[p + 1] = Math.round((-dy * inv * 0.5 + 0.5) * 255);
+      nrmImg.data[p + 2] = Math.round((inv * 0.5 + 0.5) * 255);
+      nrmImg.data[p + 3] = 255;
+      const rv = Math.min(255, Math.max(38, Math.round((0.20 + Math.abs(h - 0.5) * 0.30) * 255)));
+      rghImg.data[p] = rv; rghImg.data[p + 1] = rv; rghImg.data[p + 2] = rv; rghImg.data[p + 3] = 255;
+    }
+  }
+  colCtx.putImageData(colImg, 0, 0);
+  nrmCtx.putImageData(nrmImg, 0, 0);
+  rghCtx.putImageData(rghImg, 0, 0);
+  const mk = (c, srgb) => {
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(3, 2);
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  };
+  return { map: mk(colC, true), normalMap: mk(nrmC, false), roughnessMap: mk(rghC, false) };
+}
+
+function createCarbonSilkMaps() {
+  const S = 512;
+  const colC = document.createElement('canvas'); colC.width = S; colC.height = S;
+  const nrmC = document.createElement('canvas'); nrmC.width = S; nrmC.height = S;
+  const colCtx = colC.getContext('2d');
+  const nrmCtx = nrmC.getContext('2d');
+  const colImg = colCtx.createImageData(S, S);
+  const nrmImg = nrmCtx.createImageData(S, S);
+  const height = new Float32Array(S * S);
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      const gx = x / 16.0, gy = y / 16.0;
+      const cell = (Math.floor(gx) + Math.floor(gy)) & 1;
+      const fx = gx - Math.floor(gx), fy = gy - Math.floor(gy);
+      const rib = cell === 0 ? Math.sin(fx * Math.PI) : Math.sin(fy * Math.PI);
+      height[y * S + x] = 0.25 + 0.68 * rib;
+    }
+  }
+  for (let y = 0; y < S; y++) {
+    const ym = (y - 1 + S) % S, yp = (y + 1) % S;
+    for (let x = 0; x < S; x++) {
+      const xm = (x - 1 + S) % S, xp = (x + 1) % S;
+      const i = y * S + x, p = i * 4;
+      const dx = (height[y * S + xp] - height[y * S + xm]) * 3.2;
+      const dy = (height[yp * S + x] - height[ym * S + x]) * 3.2;
+      const inv = 1.0 / Math.hypot(dx, dy, 1.0);
+      const v = Math.min(255, Math.max(22, Math.round(32 + height[i] * 56)));
+      colImg.data[p] = v; colImg.data[p + 1] = Math.min(255, v + 5); colImg.data[p + 2] = Math.min(255, v + 14); colImg.data[p + 3] = 255;
+      nrmImg.data[p] = Math.round((-dx * inv * 0.5 + 0.5) * 255);
+      nrmImg.data[p + 1] = Math.round((-dy * inv * 0.5 + 0.5) * 255);
+      nrmImg.data[p + 2] = Math.round((inv * 0.5 + 0.5) * 255);
+      nrmImg.data[p + 3] = 255;
+    }
+  }
+  colCtx.putImageData(colImg, 0, 0);
+  nrmCtx.putImageData(nrmImg, 0, 0);
+  const mk = (c, srgb) => {
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(4, 3);
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  };
+  return { map: mk(colC, true), normalMap: mk(nrmC, false) };
+}
+
+function createPlinthCalibTexture() {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#0e1524';
+  ctx.fillRect(0, 0, 1024, 256);
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(10, 10, 1004, 236);
+  for (let i = 0; i <= 80; i++) {
+    const x = 36 + i * 11.9;
+    const major = i % 10 === 0;
+    ctx.fillStyle = major ? '#38bdf8' : '#64748b';
+    ctx.fillRect(x, 26, major ? 3 : 1.5, major ? 42 : 22);
+  }
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = '700 22px -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.fillText('TELEION 3D OCTREE · QEF HERMITE CREASE CALIBRATION PLINTH · ACES FILMIC', 36, 134);
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '600 16px -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.fillText('64³ VIRTUAL VOXELS · 95.50% SPARSE COMPRESSION · 50.25% CREASE ERROR REDUCTION', 36, 182);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+// =========================================================================
+// 3. Smooth Photographic Studio Assembly (Matched to Analytical 3D SDF)
+//    SDF space [-1, 1]^3 maps to world space via: world = sdf * 2.5 + (0, 1.45, 0)
+// =========================================================================
+const SDF_SCALE = 2.5;
+const SDF_Y_OFFSET = 1.45;
+const sdfToWorld = (x, y, z) => new THREE.Vector3(x * SDF_SCALE, y * SDF_SCALE + SDF_Y_OFFSET, z * SDF_SCALE);
+
+const tiMaps = createBrushedTitaniumMaps();
+const carbonMaps = createCarbonSilkMaps();
+const plinthTex = createPlinthCalibTexture();
+
+// Seamless studio infinity cyclorama sweep (48x48 smooth quads)
+const cycGeo = new THREE.PlaneGeometry(28, 18, 48, 48);
+const cycPos = cycGeo.attributes.position;
+for (let i = 0; i < cycPos.count; i++) {
+  const x = cycPos.getX(i);
+  const y = cycPos.getY(i);
+  const t = (y + 9.0) / 18.0;
+  let py, pz;
+  if (t < 0.52) {
+    py = 0.0;
+    pz = 7.8 - t * 22.0;
+  } else {
+    const u = (t - 0.52) / 0.48;
+    const ang = u * Math.PI * 0.5;
+    const rad = 3.8;
+    py = rad * (1.0 - Math.cos(ang)) + Math.max(0, u - 0.55) * 6.5;
+    pz = -3.64 - rad * Math.sin(ang);
+  }
+  cycPos.setXYZ(i, x, py, pz);
+}
+cycGeo.computeVertexNormals();
+const cycMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.78, metalness: 0.06 });
+const cyclorama = new THREE.Mesh(cycGeo, cycMat);
+cyclorama.receiveShadow = true;
+scene.add(cyclorama);
+
+// Hero 1: Brushed Titanium Sphere with Real Physically Machined Equatorial Chamfer Groove
+// Built with 96-segment smooth LatheGeometry matching the analytical CSG groove!
+function buildMachinedTitaniumGeometry(radius) {
+  const pts = [];
+  const N = 112;
+  const grooveLipY = 0.056 / 0.36;     // normalized to unit sphere
+  const grooveFloorR = (0.36 - 0.044) / 0.36;
+  const grooveInnerY = (0.056 - 0.044) / 0.36;
+
+  for (let i = 0; i <= N; i++) {
+    const theta = -Math.PI * 0.5 + (i / N) * Math.PI;
+    const ux = Math.cos(theta);
+    const uy = Math.sin(theta);
+    let r = ux;
+    if (Math.abs(uy) < grooveLipY) {
+      if (Math.abs(uy) <= grooveInnerY) {
+        r = grooveFloorR;
+      } else {
+        // Exact 45-degree machined bevel ramp
+        const t = (Math.abs(uy) - grooveInnerY) / (grooveLipY - grooveInnerY);
+        r = grooveFloorR + t * (ux - grooveFloorR);
+      }
+    }
+    pts.push(new THREE.Vector2(Math.max(0.0005, r * radius), uy * radius));
+  }
+  return new THREE.LatheGeometry(pts, 96);
+}
+
+const tiCenterW = sdfToWorld(-0.34, 0.08, 0.0);
+const tiRadiusW = 0.36 * SDF_SCALE; // 0.90
+const tiMat = new THREE.MeshPhysicalMaterial({
+  color: 0xdbe5f2,
+  map: tiMaps.map,
+  normalMap: tiMaps.normalMap,
+  normalScale: new THREE.Vector2(0.85, 0.85),
+  roughnessMap: tiMaps.roughnessMap,
+  metalness: 0.90,
+  roughness: 0.24,
+  clearcoat: 0.32,
+  clearcoatRoughness: 0.16,
+  envMapIntensity: 1.35
+});
+const tiSphere = new THREE.Mesh(buildMachinedTitaniumGeometry(tiRadiusW), tiMat);
+tiSphere.position.copy(tiCenterW);
+tiSphere.castShadow = true;
+tiSphere.receiveShadow = true;
+scene.add(tiSphere);
+
+// Hero 2: Optical Refractive Glass Lens Sphere (64x64 smooth PBR dielectric)
+const glassCenterW = sdfToWorld(0.42, 0.02, 0.12);
+const glassRadiusW = 0.25 * SDF_SCALE; // 0.625
+const glassMat = new THREE.MeshPhysicalMaterial({
+  color: 0xe6f7ff,
+  metalness: 0.0,
+  roughness: 0.035,
+  transmission: 0.90,
+  ior: 1.52,
+  thickness: 1.45,
+  clearcoat: 1.0,
+  clearcoatRoughness: 0.03,
+  attenuationColor: new THREE.Color(0x93c5fd),
+  attenuationDistance: 2.8,
+  envMapIntensity: 1.65
+});
+const glassSphere = new THREE.Mesh(new THREE.SphereGeometry(glassRadiusW, 64, 64), glassMat);
+glassSphere.position.copy(glassCenterW);
+glassSphere.castShadow = true;
+scene.add(glassSphere);
+
+// Subtle inner optical caustic core inside glass sphere
+const causticCore = new THREE.Mesh(
+  new THREE.SphereGeometry(glassRadiusW * 0.24, 48, 48),
+  new THREE.MeshPhysicalMaterial({
+    color: 0xbae6fd,
+    emissive: 0x38bdf8,
+    emissiveIntensity: 0.45,
+    roughness: 0.12,
+    metalness: 0.1,
+    transparent: true,
+    opacity: 0.32
+  })
+);
+causticCore.position.copy(glassCenterW).add(new THREE.Vector3(-0.08, -0.06, -0.04));
+scene.add(causticCore);
+
+// Hero 3: Sharp-Edged Satin Calibration Plinth + Woven Carbon-Silk Swatch + Optical Scale
+const plinthCenterW = sdfToWorld(0.0, -0.44, 0.0);
+const plinthW = 0.74 * 2 * SDF_SCALE; // 3.70
+const plinthH = 0.14 * 2 * SDF_SCALE; // 0.70
+const plinthD = 0.50 * 2 * SDF_SCALE; // 2.50
+
+const plinthMat = new THREE.MeshPhysicalMaterial({
+  color: 0x1b2436,
+  metalness: 0.45,
+  roughness: 0.34,
+  clearcoat: 0.45,
+  clearcoatRoughness: 0.22
+});
+const plinthMesh = new THREE.Mesh(new THREE.BoxGeometry(plinthW, plinthH, plinthD), plinthMat);
+plinthMesh.position.copy(plinthCenterW);
+plinthMesh.castShadow = true;
+plinthMesh.receiveShadow = true;
+scene.add(plinthMesh);
+
+// Calibration front plaque on plinth
+const plaqueMat = new THREE.MeshStandardMaterial({ map: plinthTex, roughness: 0.28, metalness: 0.18 });
+const frontPlaque = new THREE.Mesh(new THREE.PlaneGeometry(plinthW * 0.92, plinthH * 0.72), plaqueMat);
+frontPlaque.position.set(plinthCenterW.x, plinthCenterW.y, plinthCenterW.z + plinthD * 0.5 + 0.005);
+scene.add(frontPlaque);
+
+// Woven carbon-silk relief swatch mounted cleanly on top-front-left of calibration plinth
+const swatchMat = new THREE.MeshPhysicalMaterial({
+  color: 0xffffff,
+  map: carbonMaps.map,
+  normalMap: carbonMaps.normalMap,
+  normalScale: new THREE.Vector2(1.1, 1.1),
+  roughness: 0.42,
+  metalness: 0.22,
+  clearcoat: 0.18
+});
+const wovenSwatch = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.024, 0.74), swatchMat);
+wovenSwatch.position.set(-1.12, plinthCenterW.y + plinthH * 0.5 + 0.014, 0.76);
+wovenSwatch.receiveShadow = true;
+scene.add(wovenSwatch);
+
+// =========================================================================
+// 4. Analytical 3D SDF Evaluator in JS (Exact parity with Python Track 5)
+// =========================================================================
+const INV_SQRT2 = 1.0 / Math.sqrt(2.0);
+const SQRT3 = Math.sqrt(3.0);
+
+function evalSceneSDF(x, y, z) {
+  // Brushed titanium sphere + equatorial bevel groove
+  const qx = x + 0.34, qy = y - 0.08, qz = z;
+  const rSph = Math.hypot(qx, qy, qz);
+  const dSph1 = rSph - 0.36;
+  const rxz = Math.hypot(qx, qz);
+  const inward = 0.36 - rxz;
+  const g1 = (qy + inward - 0.056) * INV_SQRT2;
+  const g2 = (-qy + inward - 0.056) * INV_SQRT2;
+  const g3 = (0.36 - 0.044) - rxz;
+  const dGroove = Math.max(g1, g2, g3);
+  const dTi = Math.max(dSph1, -dGroove);
+  const isBevelCrease = Math.abs(dSph1 + dGroove) < 0.025 || (dTi === -dGroove && Math.min(Math.abs(g1 - g3), Math.abs(g2 - g3)) < 0.024);
+
+  // Optical glass sphere
+  const dGlass = Math.hypot(x - 0.42, y - 0.02, z - 0.12) - 0.25;
+
+  // Calibration plinth
+  const px = Math.abs(x) - 0.74;
+  const py = Math.abs(y + 0.44) - 0.14;
+  const pz = Math.abs(z) - 0.50;
+  const ox = Math.max(px, 0), oy = Math.max(py, 0), oz = Math.max(pz, 0);
+  const dPlinth = Math.hypot(ox, oy, oz) + Math.min(Math.max(px, py, pz), 0);
+  const closeFaces = (Math.abs(px) < 0.032 ? 1 : 0) + (Math.abs(py) < 0.032 ? 1 : 0) + (Math.abs(pz) < 0.032 ? 1 : 0);
+  const isPlinthCrease = closeFaces >= 2;
+
+  if (dTi <= dGlass && dTi <= dPlinth) {
+    return { d: dTi, mat: dTi === -dGroove ? 2 : 1, crease: isBevelCrease, curv: isBevelCrease ? 14.0 : 5.5 };
+  }
+  if (dGlass <= dPlinth) {
+    return { d: dGlass, mat: 3, crease: Math.abs(dGlass - dPlinth) < 0.025, curv: 8.0 };
+  }
+  return { d: dPlinth, mat: 4, crease: isPlinthCrease, curv: isPlinthCrease ? 16.0 : 0.0 };
+}
+
+// =========================================================================
+// 5. Mode 1 Layer: Physical Translucent Instanced 3D Sparse SDF Octree Shells
+//    (ZERO wireframe! Pure smooth physical translucent glass-like shells)
+// =========================================================================
+const octreeGroup = new THREE.Group();
+scene.add(octreeGroup);
+
+const octShellMat = new THREE.MeshPhysicalMaterial({
+  color: 0xffffff,
+  roughness: 0.16,
+  metalness: 0.08,
+  clearcoat: 0.85,
+  transparent: true,
+  opacity: 0.26,
+  depthWrite: false
+});
+const octShellGeo = new THREE.BoxGeometry(0.92, 0.92, 0.92);
+let octInstancedMesh = null;
+
+function rebuildOctreeOverlay(maxDepth, skipMargin, contourFocus, opacity) {
+  if (octInstancedMesh) {
+    octreeGroup.remove(octInstancedMesh);
+    octInstancedMesh.dispose();
+    octInstancedMesh = null;
+  }
+  octShellMat.opacity = opacity;
+
+  const visualLeaves = [];
+  const capDepth = Math.min(maxDepth, 5); // Crisp real-time instanced visual (<= 2,500 physical shells)
+
+  function walk(cx, cy, cz, half, depth) {
+    const res = evalSceneSDF(cx, cy, cz);
+    if (Math.abs(res.d) > SQRT3 * half * skipMargin) {
+      return;
+    }
+    const nearBand = Math.abs(res.d) <= SQRT3 * half * 0.92;
+    if (depth >= capDepth) {
+      if (nearBand) visualLeaves.push({ cx, cy, cz, half, depth, crease: res.crease });
+      return;
+    }
+    // Contour-guided mode keeps flat plinth faces compact at depth 3/4 and deepens creases/curves
+    if (contourFocus && depth >= 3 && !res.crease && res.curv < 0.5 && Math.abs(res.d) < half * 1.15) {
+      visualLeaves.push({ cx, cy, cz, half, depth, crease: false });
+      return;
+    }
+    if (contourFocus && depth === 4 && !res.crease && res.curv < 6.5) {
+      if (nearBand) visualLeaves.push({ cx, cy, cz, half, depth, crease: false });
+      return;
+    }
+    const nh = half * 0.5;
+    for (let ox = -1; ox <= 1; ox += 2) {
+      for (let oy = -1; oy <= 1; oy += 2) {
+        for (let oz = -1; oz <= 1; oz += 2) {
+          walk(cx + ox * nh, cy + oy * nh, cz + oz * nh, nh, depth + 1);
+        }
+      }
+    }
+  }
+  walk(0, 0, 0, 1.0, 0);
+
+  const count = Math.max(1, visualLeaves.length);
+  const mesh = new THREE.InstancedMesh(octShellGeo, octShellMat, count);
+  const dummy = new THREE.Object3D();
+  const color = new THREE.Color();
+
+  const depthColors = [0x1e40af, 0x2563eb, 0x0ea5e9, 0x38bdf8, 0x22c55e, 0xf59e0b];
+  for (let i = 0; i < visualLeaves.length; i++) {
+    const lf = visualLeaves[i];
+    const p = sdfToWorld(lf.cx, lf.cy, lf.cz);
+    const sz = lf.half * 2.0 * SDF_SCALE;
+    dummy.position.copy(p);
+    dummy.scale.set(sz, sz, sz);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(i, dummy.matrix);
+    const cHex = lf.crease ? 0xf59e0b : depthColors[Math.min(depthColors.length - 1, lf.depth)];
+    color.setHex(cHex);
+    mesh.setColorAt(i, color);
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  octreeGroup.add(mesh);
+  octInstancedMesh = mesh;
+
+  // Update sidebar metrics reflecting both live configuration and exact 64^3 benchmark
+  const depthScale = maxDepth === 6 ? 1.0 : Math.pow(0.28, 6 - maxDepth);
+  const baseCount = contourFocus ? BENCHMARK_DATA.octree.qefLeaves : BENCHMARK_DATA.octree.isoLeaves;
+  const estLeaves = Math.max(120, Math.round(baseCount * depthScale * skipMargin));
+  const compPct = Math.max(0, (1 - estLeaves / BENCHMARK_DATA.octree.denseVoxels) * 100);
+  const savingsPct = contourFocus ? BENCHMARK_DATA.octree.contourLeafSavingsPct : 0.0;
+
+  state.liveLeaves = estLeaves;
+  state.liveCompPct = compPct;
+  document.getElementById('mOctComp').textContent = `${compPct.toFixed(2)}%`;
+  document.getElementById('mOctLeaves').textContent = estLeaves.toLocaleString();
+  document.getElementById('mOctSavings').textContent = `${savingsPct.toFixed(2)}%`;
+  document.getElementById('hudComp').textContent = `${compPct.toFixed(2)}%`;
+}
+
+// =========================================================================
+// 6. Mode 2 Layer: Contour-Vector Hermite Tangent Ribbons + QEF Anchors
+// =========================================================================
+const contourGroup = new THREE.Group();
+contourGroup.visible = false;
+scene.add(contourGroup);
+
+const contourTubeMatGold = new THREE.MeshPhysicalMaterial({
+  color: 0xfef08a,
+  emissive: 0xf59e0b,
+  emissiveIntensity: 1.25,
+  roughness: 0.16,
+  metalness: 0.25,
+  clearcoat: 1.0
+});
+const contourTubeMatCyan = new THREE.MeshPhysicalMaterial({
+  color: 0xe0f2fe,
+  emissive: 0x38bdf8,
+  emissiveIntensity: 1.15,
+  roughness: 0.15,
+  metalness: 0.20,
+  clearcoat: 1.0
+});
+
+function addContourRing(centerW, radius, yOffset, mat, tubeRad = 0.014) {
+  const pts = [];
+  const segs = 72;
+  for (let i = 0; i < segs; i++) {
+    const a = (i / segs) * Math.PI * 2;
+    pts.push(new THREE.Vector3(centerW.x + Math.cos(a) * radius, centerW.y + yOffset, centerW.z + Math.sin(a) * radius));
+  }
+  const curve = new THREE.CatmullRomCurve3(pts, true);
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 96, tubeRad, 24, true), mat);
+  contourGroup.add(tube);
+  return pts;
+}
+
+function addContourEdge(a, b, mat, tubeRad = 0.012) {
+  const curve = new THREE.LineCurve3(a, b);
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, tubeRad, 24, false), mat);
+  contourGroup.add(tube);
+}
+
+// Machined titanium equatorial upper/lower bevel lips & inner groove crease rings
+const lipY = 0.056 * SDF_SCALE;
+const lipR = Math.sqrt(Math.max(0.01, 0.36 * 0.36 - 0.056 * 0.056)) * SDF_SCALE + 0.008;
+const innerY = 0.012 * SDF_SCALE;
+const innerR = (0.36 - 0.044) * SDF_SCALE + 0.006;
+
+const qefAnchorPts = [];
+const qefAnchorNrms = [];
+
+for (const ring of [
+  { y:  lipY, r: lipR, m: contourTubeMatGold },
+  { y: -lipY, r: lipR, m: contourTubeMatGold },
+  { y:  innerY, r: innerR, m: contourTubeMatCyan },
+  { y: -innerY, r: innerR, m: contourTubeMatCyan }
+]) {
+  const pts = addContourRing(tiCenterW, ring.r, ring.y, ring.m, 0.013);
+  for (let i = 0; i < pts.length; i += 4) {
+    const p = pts[i];
+    qefAnchorPts.push(p);
+    qefAnchorNrms.push(p.clone().sub(tiCenterW).normalize());
+  }
+}
+
+// Grazing silhouette contour ring on Optical Glass Sphere
+const glassRingPts = [];
+for (let i = 0; i < 64; i++) {
+  const a = (i / 64) * Math.PI * 2;
+  glassRingPts.push(new THREE.Vector3(
+    glassCenterW.x + Math.cos(a) * (glassRadiusW + 0.012),
+    glassCenterW.y + Math.sin(a) * (glassRadiusW + 0.012),
+    glassCenterW.z
+  ));
+}
+contourGroup.add(new THREE.Mesh(
+  new THREE.TubeGeometry(new THREE.CatmullRomCurve3(glassRingPts, true), 96, 0.013, 24, true),
+  contourTubeMatCyan
+));
+for (let i = 0; i < glassRingPts.length; i += 4) {
+  qefAnchorPts.push(glassRingPts[i]);
+  qefAnchorNrms.push(glassRingPts[i].clone().sub(glassCenterW).normalize());
+}
+
+// Sharp 90-degree plinth dihedral edges (all 12 edges -> smooth glowing tubes)
+const hx = plinthW * 0.5, hy = plinthH * 0.5, hz = plinthD * 0.5;
+const pc = plinthCenterW;
+const corners = [
+  new THREE.Vector3(pc.x - hx, pc.y - hy, pc.z - hz),
+  new THREE.Vector3(pc.x + hx, pc.y - hy, pc.z - hz),
+  new THREE.Vector3(pc.x + hx, pc.y - hy, pc.z + hz),
+  new THREE.Vector3(pc.x - hx, pc.y - hy, pc.z + hz),
+  new THREE.Vector3(pc.x - hx, pc.y + hy, pc.z - hz),
+  new THREE.Vector3(pc.x + hx, pc.y + hy, pc.z - hz),
+  new THREE.Vector3(pc.x + hx, pc.y + hy, pc.z + hz),
+  new THREE.Vector3(pc.x - hx, pc.y + hy, pc.z + hz)
+];
+const boxEdges = [
+  [0,1],[1,2],[2,3],[3,0],
+  [4,5],[5,6],[6,7],[7,4],
+  [0,4],[1,5],[2,6],[3,7]
+];
+for (const [i0, i1] of boxEdges) {
+  addContourEdge(corners[i0], corners[i1], contourTubeMatGold, 0.011);
+  for (let s = 0; s <= 4; s++) {
+    const p = new THREE.Vector3().lerpVectors(corners[i0], corners[i1], s / 4);
+    qefAnchorPts.push(p);
+    qefAnchorNrms.push(p.clone().sub(pc).normalize());
+  }
+}
+
+// QEF Crease-Snapped Anchor Spheres (32x24 smooth PBR) + Hermite Normal Pins (24-seg Cylinder)
+const qefSphereInst = new THREE.InstancedMesh(
+  new THREE.SphereGeometry(0.026, 32, 24),
+  new THREE.MeshPhysicalMaterial({ color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 1.4, roughness: 0.18, metalness: 0.2 }),
+  qefAnchorPts.length
+);
+const normalPinInst = new THREE.InstancedMesh(
+  new THREE.CylinderGeometry(0.0055, 0.0055, 0.14, 24),
+  new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, emissive: 0x38bdf8, emissiveIntensity: 1.1, roughness: 0.2 }),
+  qefAnchorPts.length
+);
+{
+  const dummy = new THREE.Object3D();
+  const up = new THREE.Vector3(0, 1, 0);
+  const q = new THREE.Quaternion();
+  for (let i = 0; i < qefAnchorPts.length; i++) {
+    const p = qefAnchorPts[i];
+    const n = qefAnchorNrms[i];
+    dummy.position.copy(p);
+    dummy.quaternion.identity();
+    dummy.scale.set(1, 1, 1);
+    dummy.updateMatrix();
+    qefSphereInst.setMatrixAt(i, dummy.matrix);
+
+    dummy.position.copy(p).addScaledVector(n, 0.075);
+    q.setFromUnitVectors(up, n);
+    dummy.quaternion.copy(q);
+    dummy.updateMatrix();
+    normalPinInst.setMatrixAt(i, dummy.matrix);
+  }
+  qefSphereInst.instanceMatrix.needsUpdate = true;
+  normalPinInst.instanceMatrix.needsUpdate = true;
+}
+contourGroup.add(qefSphereInst);
+contourGroup.add(normalPinInst);
+
+// =========================================================================
+// 7. Mode 3 Layer: Specialist Micro-Model Routing Halos & FiLM Indicators
+// =========================================================================
+const hypernetGroup = new THREE.Group();
+hypernetGroup.visible = false;
+scene.add(hypernetGroup);
+
+function mkDomainHalo(pos, radius, colorHex, tiltX = Math.PI * 0.5) {
+  const mesh = new THREE.Mesh(
+    new THREE.TorusGeometry(radius, 0.022, 32, 64),
+    new THREE.MeshPhysicalMaterial({
+      color: colorHex,
+      emissive: colorHex,
+      emissiveIntensity: 0.95,
+      roughness: 0.18,
+      metalness: 0.25,
+      transparent: true,
+      opacity: 0.82
+    })
+  );
+  mesh.position.copy(pos);
+  mesh.rotation.x = tiltX;
+  hypernetGroup.add(mesh);
+  return mesh;
+}
+
+const domainRings = {
+  SilhouetteContourNet: mkDomainHalo(tiCenterW.clone().add(new THREE.Vector3(0, 0.0, 0)), tiRadiusW + 0.14, 0xf59e0b, 0.0),
+  PBRMetalMicroNet:     mkDomainHalo(tiCenterW.clone(), tiRadiusW + 0.08, 0x38bdf8, Math.PI * 0.5),
+  OpticalGlassMicroNet: mkDomainHalo(glassCenterW.clone(), glassRadiusW + 0.09, 0x7dd3fc, Math.PI * 0.5),
+  WovenReliefMicroNet:  mkDomainHalo(new THREE.Vector3(-1.12, plinthCenterW.y + plinthH * 0.5 + 0.08, 0.76), 0.56, 0x22c55e, Math.PI * 0.5),
+  BokehOpticsMicroNet:  mkDomainHalo(new THREE.Vector3(0.0, 2.35, -2.1), 1.95, 0xa78bfa, 0.18)
+};
+
+// =========================================================================
+// 8. Mode 4 Layer: Agentic Critic-Refiner 3D Diagnostic & Rollback Visuals
+// =========================================================================
+const agenticGroup = new THREE.Group();
+agenticGroup.visible = false;
+scene.add(agenticGroup);
+
+const hotspotDefs = [
+  { pos: tiCenterW.clone().add(new THREE.Vector3(0.76, 0.14, 0.48)), r: 0.22, kind: 'contour' },
+  { pos: glassCenterW.clone().add(new THREE.Vector3(-0.32, 0.35, 0.44)), r: 0.19, kind: 'contour' },
+  { pos: new THREE.Vector3(-1.12, plinthCenterW.y + plinthH * 0.5 + 0.14, 0.76), r: 0.26, kind: 'seam' },
+  { pos: new THREE.Vector3(1.55, plinthCenterW.y + plinthH * 0.5 + 0.04, 1.18), r: 0.20, kind: 'seam' },
+  { pos: new THREE.Vector3(0.45, 2.15, -1.65), r: 0.34, kind: 'rollback' }
+];
+const agentHotspotMeshes = hotspotDefs.map((hd) => {
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: 0xfb7185,
+    emissive: 0xfb7185,
+    emissiveIntensity: 1.1,
+    roughness: 0.2,
+    transparent: true,
+    opacity: 0.78
+  });
+  const m = new THREE.Mesh(new THREE.TorusGeometry(hd.r, 0.018, 32, 48), mat);
+  m.position.copy(hd.pos);
+  m.userData = { kind: hd.kind, basePos: hd.pos.clone() };
+  agenticGroup.add(m);
+  return m;
+});
+
+// =========================================================================
+// 9. Application State & Interactive Controller Logic
+// =========================================================================
+const state = {
+  mode: 'octree',
+  octDepth: 5,
+  skipMargin: 1.0,
+  shellAlpha: 0.26,
+  contourFocus: true,
+  liveLeaves: BENCHMARK_DATA.octree.qefLeaves,
+  liveCompPct: BENCHMARK_DATA.octree.voxelCompressionPct,
+  specialist: 'all',
+  filmScale: 1.0,
+  passIdx: 0,
+  autoConverging: false,
+  autoTimer: null,
+  exportedTraceBytes: 0
+};
+
+const MODE_META = {
+  octree: {
+    tag: '01 / 04',
+    title: '3D Sparse SDF Octree',
+    panel: 'panelOctree',
+    legend: '<span><i class="leg-dot" style="background:#38bdf8;"></i>L4 Flat Band</span><span><i class="leg-dot" style="background:#22c55e;"></i>L5 Curved Caps</span><span><i class="leg-dot" style="background:#f59e0b;"></i>L6 Contour / Bevel Creases</span>',
+    banner: 'Translucent physical 3D sparse octree shells with exact Lipschitz-1 empty-space skipping and strict 3D 2:1 balance (0 violations).'
+  },
+  contour: {
+    tag: '02 / 04',
+    title: 'Contour-Vector QEF Guidance',
+    panel: 'panelContour',
+    legend: '<span><i class="leg-dot" style="background:#f59e0b;"></i>Sharp Bevel &amp; Plinth Creases</span><span><i class="leg-dot" style="background:#38bdf8;"></i>Hermite Tangents &amp; Normals</span><span><i class="leg-dot" style="background:#fef3c7;"></i>3×3 QEF Snapped Vertices</span>',
+    banner: '3×3 Tikhonov-regularized QEF snaps dual vertices directly onto machined titanium bevels & 90° plinth creases (-50.25% error).'
+  },
+  hypernet: {
+    tag: '03 / 04',
+    title: 'Micro-Model + FiLM HyperNet',
+    panel: 'panelHypernet',
+    legend: '<span><i class="leg-dot" style="background:#f59e0b;"></i>SilhouetteContour</span><span><i class="leg-dot" style="background:#38bdf8;"></i>PBRMetal</span><span><i class="leg-dot" style="background:#7dd3fc;"></i>OpticalGlass</span><span><i class="leg-dot" style="background:#22c55e;"></i>Woven</span><span><i class="leg-dot" style="background:#a78bfa;"></i>Bokeh</span>',
+    banner: 'Adaptive FiLM + Low-Rank LoRA HyperNetwork synthesizes W_eff(q) = W₀ + U diag(s(c_q)) Vᵀ per leaf (+1.195 dB over Monolithic).'
+  },
+  agentic: {
+    tag: '04 / 04',
+    title: 'Agentic Critic-Refiner Loop',
+    panel: 'panelAgentic',
+    legend: '<span><i class="leg-dot" style="background:#38bdf8;"></i>Scout Hotspots</span><span><i class="leg-dot" style="background:#fb7185;"></i>Critic Rollback Shield</span><span><i class="leg-dot" style="background:#22c55e;"></i>Certified PASS</span>',
+    banner: '4-Agent closed loop (Scout · Planner · Refiner · Perceptual QA Critic) with automatic per-leaf regression rollback (25.07 → 37.52 dB).'
+  }
+};
+
+function updateHypernetBars() {
+  const scale = state.filmScale;
+  const spec = state.specialist;
+  let gamma, beta, deltaW;
+  if (spec === 'all') {
+    gamma = 0.945 * scale;
+    beta = 0.0239 * scale;
+    deltaW = 0.448 * scale;
+  } else {
+    const r = BENCHMARK_DATA.hypernet.regimes[spec];
+    gamma = r.gamma * scale;
+    beta = r.beta * scale;
+    deltaW = r.deltaW * scale;
+  }
+  document.getElementById('barValGamma').textContent = gamma.toFixed(4);
+  document.getElementById('barValBeta').textContent = beta.toFixed(4);
+  document.getElementById('barValDeltaW').textContent = deltaW.toFixed(4);
+  document.getElementById('barFillGamma').style.width = `${Math.min(100, Math.max(8, (gamma / 1.55) * 100)).toFixed(1)}%`;
+  document.getElementById('barFillBeta').style.width = `${Math.min(100, Math.max(8, (beta / 0.05) * 100)).toFixed(1)}%`;
+  document.getElementById('barFillDeltaW').style.width = `${Math.min(100, Math.max(8, (deltaW / 0.85) * 100)).toFixed(1)}%`;
+
+  // Highlight selected specialist ring in 3D
+  for (const [name, ring] of Object.entries(domainRings)) {
+    const active = spec === 'all' || spec === name;
+    ring.material.opacity = active ? 0.88 : 0.14;
+    ring.material.emissiveIntensity = active ? (spec === name ? 1.85 : 0.95) * scale : 0.15;
+  }
+}
+
+function renderAgentPass(passIdx) {
+  state.passIdx = Math.max(0, Math.min(3, passIdx));
+  const p = BENCHMARK_DATA.agenticPasses[state.passIdx];
+  document.getElementById('agentPassLabel').textContent = `PASS ${p.pass} / 3`;
+  document.getElementById('agPsnr').textContent = `${p.psnr.toFixed(2)} dB`;
+  document.getElementById('agSsim').textContent = p.ssim.toFixed(4);
+  document.getElementById('agCrease').textContent = p.creaseErr.toFixed(5);
+
+  const seamEl = document.getElementById('agSeam');
+  seamEl.textContent = p.seamRatio.toFixed(4);
+  seamEl.className = `metric-val num ${p.seamRatio <= 1.15 ? 'good' : 'rose'}`;
+
+  const idEl = document.getElementById('agIdLock');
+  idEl.textContent = `${p.identityLockPct.toFixed(2)}%`;
+  idEl.className = `metric-val num ${p.identityLockPct >= 90.0 ? 'good' : 'rose'}`;
+
+  document.getElementById('agRollbacks').textContent = `${p.cumRollbacks}`;
+  document.getElementById('agGateText').textContent = p.gateStatus;
+  document.getElementById('hudPsnr').textContent = `${p.psnr.toFixed(2)} dB`;
+  if (state.mode === 'agentic') {
+    document.getElementById('hudGate').textContent = `PASS ${p.pass} · ${p.gateStatus}`;
+  }
+
+  // Render cumulative structured decision log up to current pass
+  const logEl = document.getElementById('agentLog');
+  logEl.innerHTML = '';
+  for (let i = 0; i <= state.passIdx; i++) {
+    for (const entry of BENCHMARK_DATA.agenticPasses[i].logs) {
+      const row = document.createElement('div');
+      row.className = 'log-line';
+      row.innerHTML = `<span class="tag ${entry.tag}">${entry.label}</span><span>${entry.text}</span>`;
+      logEl.appendChild(row);
+    }
+  }
+  logEl.scrollTop = logEl.scrollHeight;
+
+  // Update 3D studio polish & hotspot indicators based on agentic convergence pass
+  const prog = state.passIdx / 3.0;
+  tiMat.roughness = 0.34 - 0.14 * prog;
+  tiMat.clearcoat = 0.15 + 0.35 * prog;
+  glassMat.roughness = 0.10 - 0.068 * prog;
+
+  agentHotspotMeshes.forEach((m) => {
+    const kind = m.userData.kind;
+    if (state.passIdx === 0) {
+      m.material.color.setHex(kind === 'rollback' ? 0xf59e0b : 0xfb7185);
+      m.material.emissive.setHex(kind === 'rollback' ? 0xf59e0b : 0xfb7185);
+      m.material.opacity = 0.85;
+      m.scale.set(1.12, 1.12, 1.12);
+    } else if (kind === 'rollback' && state.passIdx < 3) {
+      m.material.color.setHex(0xfb7185);
+      m.material.emissive.setHex(0xfb7185);
+      m.material.opacity = 0.90;
+      m.scale.set(1.0, 1.0, 1.0);
+    } else {
+      m.material.color.setHex(0x22c55e);
+      m.material.emissive.setHex(0x22c55e);
+      m.material.opacity = Math.max(0.32, 0.82 - prog * 0.36);
+      const sc = 1.0 - prog * 0.25;
+      m.scale.set(sc, sc, sc);
+    }
+  });
+}
+
+function setMode(mode) {
+  if (!MODE_META[mode]) return;
+  state.mode = mode;
+  const meta = MODE_META[mode];
+
+  document.querySelectorAll('.mode-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.mode === mode);
+  });
+  for (const m of Object.values(MODE_META)) {
+    document.getElementById(m.panel).classList.toggle('hidden', m.panel !== meta.panel);
+  }
+  document.getElementById('activeModeTag').textContent = meta.tag;
+  document.getElementById('hudModeTitle').textContent = meta.title;
+  document.getElementById('hudLegend').innerHTML = meta.legend;
+  document.getElementById('statusBanner').textContent = meta.banner;
+
+  octreeGroup.visible = (mode === 'octree');
+  contourGroup.visible = (mode === 'contour');
+  hypernetGroup.visible = (mode === 'hypernet');
+  agenticGroup.visible = (mode === 'agentic');
+
+  if (mode === 'octree') {
+    document.getElementById('hudGate').textContent = '3D 2:1 VALID';
+  } else if (mode === 'contour') {
+    document.getElementById('hudGate').textContent = '-50.25% CREASE ERR';
+  } else if (mode === 'hypernet') {
+    document.getElementById('hudGate').textContent = '+1.195 dB HYPERNET';
+    updateHypernetBars();
+  } else if (mode === 'agentic') {
+    const p = BENCHMARK_DATA.agenticPasses[state.passIdx];
+    document.getElementById('hudGate').textContent = `PASS ${p.pass} · ${p.gateStatus}`;
+  }
+}
+
+// Wire mode buttons
+document.querySelectorAll('.mode-btn').forEach((btn) => {
+  btn.addEventListener('click', () => setMode(btn.dataset.mode));
+});
+
+// Wire Mode 1 sliders
+document.getElementById('slOctDepth').addEventListener('input', (e) => {
+  state.octDepth = parseInt(e.target.value, 10);
+  document.getElementById('valOctDepth').textContent = `${state.octDepth} (${1 << state.octDepth}³ virtual)`;
+  rebuildOctreeOverlay(state.octDepth, state.skipMargin, state.contourFocus, state.shellAlpha);
+});
+document.getElementById('slSkipMargin').addEventListener('input', (e) => {
+  state.skipMargin = parseFloat(e.target.value);
+  document.getElementById('valSkipMargin').textContent = `${state.skipMargin.toFixed(2)}× √3·h`;
+  rebuildOctreeOverlay(state.octDepth, state.skipMargin, state.contourFocus, state.shellAlpha);
+});
+document.getElementById('slShellAlpha').addEventListener('input', (e) => {
+  state.shellAlpha = parseFloat(e.target.value);
+  document.getElementById('valShellAlpha').textContent = state.shellAlpha.toFixed(2);
+  octShellMat.opacity = state.shellAlpha;
+});
+document.getElementById('chkContourFocus').addEventListener('change', (e) => {
+  state.contourFocus = e.target.checked;
+  rebuildOctreeOverlay(state.octDepth, state.skipMargin, state.contourFocus, state.shellAlpha);
+});
+
+// Wire Mode 2 sliders
+document.getElementById('slQefLambda').addEventListener('input', (e) => {
+  const exp = parseFloat(e.target.value);
+  const lam = Math.pow(10, exp);
+  document.getElementById('valQefLambda').textContent = lam.toExponential(1);
+  const penalty = Math.max(0, (exp + 3.75) * 3.8);
+  const red = Math.max(24, Math.min(54, BENCHMARK_DATA.octree.creaseErrorReductionPct - penalty));
+  document.getElementById('mCreaseDrop').textContent = `${red.toFixed(2)}%`;
+});
+document.getElementById('slContourGlow').addEventListener('input', (e) => {
+  const g = parseFloat(e.target.value);
+  document.getElementById('valContourGlow').textContent = `${g.toFixed(2)}×`;
+  contourTubeMatGold.emissiveIntensity = g;
+  contourTubeMatCyan.emissiveIntensity = g * 0.92;
+});
+document.getElementById('chkShowNormals').addEventListener('change', (e) => {
+  normalPinInst.visible = e.target.checked;
+});
+
+// Wire Mode 3 controls
+document.getElementById('selSpecialist').addEventListener('change', (e) => {
+  state.specialist = e.target.value;
+  updateHypernetBars();
+});
+document.getElementById('slFilmScale').addEventListener('input', (e) => {
+  state.filmScale = parseFloat(e.target.value);
+  document.getElementById('valFilmScale').textContent = `${state.filmScale.toFixed(2)}×`;
+  updateHypernetBars();
+});
+
+// Wire Mode 4 Agentic Critic-Refiner Loop controls
+document.getElementById('btnStepPass').addEventListener('click', () => {
+  if (state.autoTimer) { clearInterval(state.autoTimer); state.autoTimer = null; }
+  const next = state.passIdx < 3 ? state.passIdx + 1 : 3;
+  renderAgentPass(next);
+});
+document.getElementById('btnAutoConverge').addEventListener('click', () => {
+  if (state.autoTimer) { clearInterval(state.autoTimer); state.autoTimer = null; }
+  state.autoConverging = true;
+  renderAgentPass(0);
+  let step = 0;
+  state.autoTimer = setInterval(() => {
+    step++;
+    renderAgentPass(step);
+    if (step >= 3) {
+      clearInterval(state.autoTimer);
+      state.autoTimer = null;
+      state.autoConverging = false;
+    }
+  }, 240);
+});
+document.getElementById('btnResetAgent').addEventListener('click', () => {
+  if (state.autoTimer) { clearInterval(state.autoTimer); state.autoTimer = null; }
+  renderAgentPass(0);
+});
+document.getElementById('btnExportTrace').addEventListener('click', () => {
+  const trace = {
+    schema: 'teleion-octree-agentic-trace-v1',
+    activeMode: state.mode,
+    currentPass: state.passIdx,
+    octreeBenchmark: BENCHMARK_DATA.octree,
+    hypernetBenchmark: BENCHMARK_DATA.hypernet,
+    agenticPasses: BENCHMARK_DATA.agenticPasses.slice(0, state.passIdx + 1)
+  };
+  const jsonStr = JSON.stringify(trace, null, 2);
+  state.exportedTraceBytes = jsonStr.length;
+  const blob = new Blob([jsonStr], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `teleion_agentic_trace_pass_${state.passIdx}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 500);
+  document.getElementById('statusBanner').textContent =
+    `Exported JSON trace (${jsonStr.length.toLocaleString()} bytes, passes 0..${state.passIdx}).`;
+});
+
+// Global scene controls
+document.getElementById('chkAutoOrbit').addEventListener('change', (e) => {
+  controls.autoRotate = e.target.checked;
+});
+document.getElementById('slExposure').addEventListener('input', (e) => {
+  const ev = parseFloat(e.target.value);
+  renderer.toneMappingExposure = ev;
+  document.getElementById('valExposure').textContent = `${ev.toFixed(2)} EV`;
+});
+document.getElementById('btnResetCam').addEventListener('click', () => {
+  camera.position.set(0.35, 2.35, 5.45);
+  controls.target.set(0.0, 0.75, 0.0);
+  controls.update();
+});
+
+// Resize handler
+function resize() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const w = Math.max(1, Math.floor(rect.width));
+  const h = Math.max(1, Math.floor(rect.height));
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h, false);
+}
+window.addEventListener('resize', resize);
+
+// Read-only telemetry bridge for automated QA verification
+window.__OCTREE_STUDIO__ = {
+  getState: () => {
+    const p = BENCHMARK_DATA.agenticPasses[state.passIdx];
+    return {
+      mode: state.mode,
+      isACESFilmic: renderer.toneMapping === THREE.ACESFilmicToneMapping,
+      passIdx: state.passIdx,
+      leafCount: state.liveLeaves,
+      voxelCompressionPct: state.liveCompPct,
+      psnrDb: p.psnr,
+      ssim: p.ssim,
+      seamRatio: p.seamRatio,
+      haloIndex: p.haloIndex,
+      identityLockPct: p.identityLockPct,
+      rollbacks: p.cumRollbacks,
+      gateStatus: p.gateStatus,
+      exportedTraceBytes: state.exportedTraceBytes
+    };
+  },
+  setMode,
+  renderAgentPass
+};
+
+// Initial boot
+resize();
+rebuildOctreeOverlay(state.octDepth, state.skipMargin, state.contourFocus, state.shellAlpha);
+updateHypernetBars();
+renderAgentPass(0);
+setMode('octree');
+
+// Smooth animation loop
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+  controls.update();
+
+  // Gentle live camera-aware FiLM visual modulation when in HyperNet mode
+  if (state.mode === 'hypernet') {
+    Object.values(domainRings).forEach((ring, idx) => {
+      ring.rotation.z = t * (0.25 + idx * 0.06);
+    });
+  }
+  if (state.mode === 'agentic') {
+    agentHotspotMeshes.forEach((m, idx) => {
+      m.lookAt(camera.position);
+      m.position.y = m.userData.basePos.y + Math.sin(t * 2.2 + idx) * 0.03;
+    });
+  }
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>

@@ -1,0 +1,568 @@
+{
+  "meta": {
+    "plate_size": 128,
+    "max_depth": 5,
+    "threshold": 0.24,
+    "balance_2_to_1": true,
+    "paradigms_executed": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "total_runtime_sec": 5.9466
+  },
+  "paradigms": [
+    {
+      "paradigm_id": 1,
+      "name": "Variable-Patch Sparse-Token DiT Router (QDM)",
+      "short_name": "Sparse-Token DiT",
+      "category": "Diffusion Transformer / Adaptive Patchification",
+      "psnr_db": 43.507,
+      "ssim": 0.9732,
+      "hf_retention": 0.9517,
+      "seam_ratio": 0.6978,
+      "compute_savings_pct": 68.91,
+      "leaf_count": 571,
+      "valid_2_to_1": true,
+      "extra": {
+        "balance_violations": 0,
+        "patch_size_histogram": {
+          "16x16": 13,
+          "8x8": 86,
+          "4x4": 472
+        },
+        "depth_histogram": {
+          "3": 13,
+          "4": 86,
+          "5": 472
+        },
+        "token_grid": 4,
+        "n_sparse_tokens": 571,
+        "n_global_summary_tokens": 16,
+        "n_dense_4x4_tokens": 1024,
+        "n_dense_2x2_tokens": 4096,
+        "token_savings_vs_4x4_pct": 44.24,
+        "token_savings_vs_2x2_pct": 86.06,
+        "mean_2_to_1_neighbor_degree": 4.07,
+        "attention_edges_sparse_quad": 326041,
+        "attention_edges_sparse_graph": 21423,
+        "attention_edges_dense_4x4": 1048576,
+        "attention_edges_dense_2x2": 16777216,
+        "attention_mflops_sparse_graph": 21.937,
+        "attention_mflops_dense_4x4": 1073.742,
+        "attention_mflops_dense_2x2": 17179.869,
+        "quad_attn_flops_savings_vs_4x4_pct": 68.91,
+        "quad_attn_flops_savings_vs_2x2_pct": 98.06,
+        "sparse_graph_flops_savings_vs_4x4_pct": 97.96,
+        "sparse_graph_flops_savings_vs_2x2_pct": 99.87,
+        "isolated_token_psnr_db": 39.083,
+        "isolated_token_seam_ratio": 1.008,
+        "seam_improvement_vs_isolated_pct": 30.78,
+        "runtime_ms": 131.59
+      },
+      "runtime_sec": 0.1344
+    },
+    {
+      "paradigm_id": 2,
+      "name": "Laplacian / Haar Wavelet Residual Quadtree",
+      "short_name": "Wavelet/Laplacian",
+      "category": "Frequency-Separated Multiscale Residuals",
+      "psnr_db": 39.966,
+      "ssim": 0.9617,
+      "hf_retention": 0.9478,
+      "seam_ratio": 0.8374,
+      "compute_savings_pct": 36.61,
+      "leaf_count": 571,
+      "valid_2_to_1": true,
+      "extra": {
+        "balance_violations": 0,
+        "depth_histogram": {
+          "3": 13,
+          "4": 86,
+          "5": 472
+        },
+        "band_active_pct": {
+          "delta_l1": 100.0,
+          "delta_l2": 79.69,
+          "delta_l3_haar": 46.09
+        },
+        "finest_band_skipped_pct": 53.91,
+        "haar_subband_energies": {
+          "haar_ll_energy": 0.006706,
+          "haar_lh_energy": 0.003832,
+          "haar_hl_energy": 0.000872,
+          "haar_hh_energy": 0.000334
+        },
+        "wavelet_dc_drift": 0.00417,
+        "naive_tile_dc_drift": 0.01922,
+        "dc_drift_reduction_pct": 78.31,
+        "naive_tile_seam_ratio": 5.3159,
+        "naive_tile_psnr_db": 33.248,
+        "runtime_ms": 150.6
+      },
+      "runtime_sec": 0.1559
+    },
+    {
+      "paradigm_id": 3,
+      "name": "MultiDiffusion Cosine-Feathered Overlapping-Latent Quadtree",
+      "short_name": "MultiDiffusion Tiles",
+      "category": "Overlapping-Latent Iterative Denoising",
+      "psnr_db": 38.94,
+      "ssim": 0.9523,
+      "hf_retention": 0.9782,
+      "seam_ratio": 0.6875,
+      "compute_savings_pct": 53.52,
+      "leaf_count": 571,
+      "valid_2_to_1": true,
+      "extra": {
+        "balance_violations": 0,
+        "depth_histogram": {
+          "3": 13,
+          "4": 86,
+          "5": 472
+        },
+        "denoising_steps": 6,
+        "overlap_ratio": 0.5,
+        "global_anchor_strength": 0.32,
+        "scheduled_window_count": 473,
+        "skipped_leaf_count": 98,
+        "window_pixels_per_step": 30464,
+        "dense_overlapping_pixels_per_step": 65536,
+        "multidiffusion_seam_ratio": 0.6875,
+        "naive_seam_ratio": 2.0423,
+        "seam_ratio_reduction_pct": 66.34,
+        "excess_seam_reduction_pct": 100.0,
+        "naive_psnr_db": 34.58,
+        "naive_ssim": 0.9069,
+        "psnr_gain_vs_naive_db": 4.36,
+        "sample_windows": [
+          {
+            "x0": 38,
+            "y0": 22,
+            "x1": 46,
+            "y1": 30,
+            "pad": 2,
+            "leaf_depth": 5
+          },
+          {
+            "x0": 42,
+            "y0": 22,
+            "x1": 50,
+            "y1": 30,
+            "pad": 2,
+            "leaf_depth": 5
+          },
+          {
+            "x0": 38,
+            "y0": 26,
+            "x1": 46,
+            "y1": 34,
+            "pad": 2,
+            "leaf_depth": 5
+          },
+          {
+            "x0": 42,
+            "y0": 26,
+            "x1": 50,
+            "y1": 34,
+            "pad": 2,
+            "leaf_depth": 5
+          },
+          {
+            "x0": 46,
+            "y0": 22,
+            "x1": 54,
+            "y1": 30,
+            "pad": 2,
+            "leaf_depth": 5
+          },
+          {
+            "x0": 50,
+            "y0": 22,
+            "x1": 58,
+            "y1": 30,
+            "pad": 2,
+            "leaf_depth": 5
+          },
+          {
+            "x0": 46,
+            "y0": 26,
+            "x1": 54,
+            "y1": 34,
+            "pad": 2,
+            "leaf_depth": 5
+          },
+          {
+            "x0": 50,
+            "y0": 26,
+            "x1": 58,
+            "y1": 34,
+            "pad": 2,
+            "leaf_depth": 5
+          }
+        ],
+        "runtime_ms": 181.19
+      },
+      "runtime_sec": 0.1836
+    },
+    {
+      "paradigm_id": 4,
+      "name": "UV-Space / Ptex Sparse Virtual Texturing & Clipmap Synthesizer",
+      "short_name": "UV-SVT Clipmap",
+      "category": "Texture-Space Virtualization",
+      "psnr_db": 38.8477,
+      "ssim": 0.97054,
+      "hf_retention": 0.93567,
+      "seam_ratio": 0.73971,
+      "compute_savings_pct": 81.219,
+      "leaf_count": 571,
+      "valid_2_to_1": true,
+      "extra": {
+        "virtual_atlas_resolution": "4096x4096",
+        "virtual_page_size": 64,
+        "mip_levels": 5,
+        "vram_savings_pct": 81.219,
+        "dense_virtual_vram_mb": 170.5,
+        "sparse_resident_vram_mb": 32.021,
+        "cache_hit_rate_pct": 88.981,
+        "view_shift_warm_hit_rate_pct": 89.008,
+        "active_page_count": 1024,
+        "total_virtual_pages": 5456,
+        "pages_synthesized": 3233,
+        "cache_evictions": 2209,
+        "mip_page_distribution": {
+          "Mip0": 693,
+          "Mip1": 279,
+          "Mip2": 36,
+          "Mip3": 0,
+          "Mip4": 16
+        },
+        "mean_uv_jacobian_footprint_texels": 97.863,
+        "max_uv_jacobian_footprint_texels": 2296.713,
+        "mean_jacobian_anisotropy": 2.924,
+        "balance_violations": 0
+      },
+      "runtime_sec": 0.4018
+    },
+    {
+      "paradigm_id": 5,
+      "name": "Adaptive Hierarchical Neural Field (Multi-Res Hash-Grid + Residual SIREN)",
+      "short_name": "Adaptive SIREN+Hash",
+      "category": "Implicit Neural Fields",
+      "psnr_db": 31.1549,
+      "ssim": 0.8435,
+      "hf_retention": 0.59363,
+      "seam_ratio": 1.3337,
+      "compute_savings_pct": 34.939,
+      "leaf_count": 667,
+      "valid_2_to_1": true,
+      "extra": {
+        "uniform_mlp_psnr_db": 21.9856,
+        "uniform_mlp_ssim": 0.6315,
+        "adaptive_psnr_db": 31.1549,
+        "psnr_gain_over_uniform_db": 9.1692,
+        "global_siren_final_mse": 0.004937,
+        "global_siren_params": 231,
+        "child_siren_count": 6,
+        "child_siren_params": 234,
+        "hash_grid_active_params": 22578,
+        "total_adaptive_params": 23043,
+        "dense_pixel_params": 49152,
+        "parameter_compression_ratio": 2.133,
+        "active_leaf_count": 588,
+        "active_area_pct": 60.3,
+        "glsl_line_count": 189,
+        "glsl_char_count": 10509,
+        "glsl_shader_preview_head": "#version 300 es\nprecision highp float;\nprecision highp int;\n\n// Auto-generated by Paradigm 5: Adaptive Hierarchical Neural Field\n// (Global SIREN + Sparse Multi-Res Spatial Hash-Grid + Residual Child SIRENs)\nin vec2 vUv;\nout vec4 fragColor;\n\n// Packed sparse multi-resolution hash-grid LUT (RGB16F texture)\nuniform sampler2D uHashTableTex;\nuniform int uHashTexWidth;",
+        "glsl_shader_valid_es300": true,
+        "balance_violations": 0
+      },
+      "runtime_sec": 1.2799
+    },
+    {
+      "paradigm_id": 6,
+      "name": "Hierarchical Quadtree 2D/3D Gaussian Splatting (QuADA-GS / 2DGS Surfels)",
+      "short_name": "QuADA-GS 2DGS",
+      "category": "Neural 3D Primitives",
+      "psnr_db": 34.6621,
+      "ssim": 0.95565,
+      "hf_retention": 0.66536,
+      "seam_ratio": 0.99958,
+      "compute_savings_pct": 61.084,
+      "leaf_count": 1594,
+      "valid_2_to_1": true,
+      "extra": {
+        "surfel_count": 1594,
+        "uniform_fine_surfel_count": 4096,
+        "primitive_reduction_pct": 61.084,
+        "specular_error_splits": 341,
+        "mean_anisotropy_ratio": 1.69,
+        "splat_pixel_evaluations": 42778,
+        "lod_distribution": {
+          "LOD3": 13,
+          "LOD4": 81,
+          "LOD5": 156,
+          "LOD6": 1344
+        },
+        "balance_violations": 0
+      },
+      "runtime_sec": 0.1796
+    },
+    {
+      "paradigm_id": 7,
+      "name": "Adaptive Variance+Curvature Ray-Traced Quadtree + A-Trous SVGF Denoiser",
+      "short_name": "Adaptive PT+SVGF",
+      "category": "Physically Based Ray Tracing",
+      "psnr_db": 36.9785,
+      "ssim": 0.96114,
+      "hf_retention": 0.71319,
+      "seam_ratio": 1.63845,
+      "compute_savings_pct": 75.0,
+      "leaf_count": 628,
+      "valid_2_to_1": true,
+      "extra": {
+        "uniform_spp": 4,
+        "max_adaptive_spp": 16,
+        "uniform_total_rays": 65536,
+        "adaptive_total_rays": 65536,
+        "ray_budget_parity_ratio": 1.0,
+        "avg_adaptive_spp": 4.0,
+        "uniform_psnr_db": 33.0547,
+        "adaptive_raw_psnr_db": 34.1433,
+        "adaptive_svgf_psnr_db": 36.9785,
+        "psnr_gain_svgf_over_uniform_db": 3.9238,
+        "uniform_ssim": 0.92619,
+        "adaptive_raw_ssim": 0.92765,
+        "adaptive_svgf_ssim": 0.96114,
+        "edge_sharpness_uniform": 0.66578,
+        "edge_sharpness_adaptive_raw": 0.69369,
+        "edge_sharpness_adaptive_svgf": 0.68954,
+        "spp_leaf_distribution": {
+          "10spp": 113,
+          "16spp": 76,
+          "1spp": 162,
+          "2spp": 1,
+          "3spp": 113,
+          "5spp": 163
+        },
+        "balance_violations": 0
+      },
+      "runtime_sec": 1.6079
+    },
+    {
+      "paradigm_id": 8,
+      "name": "Spatio-Temporal Optical-Flow-Warped Quadtree (Hyperreal Video)",
+      "short_name": "Temporal Video Flow",
+      "category": "Spatio-Temporal Video Coherence",
+      "psnr_db": 39.498,
+      "ssim": 0.9616,
+      "hf_retention": 0.8345,
+      "seam_ratio": 1.0303,
+      "compute_savings_pct": 72.31,
+      "leaf_count": 562,
+      "valid_2_to_1": true,
+      "extra": {
+        "num_frames": 6,
+        "balance_violations_total": 0,
+        "naive_flicker": 0.01546,
+        "warped_flicker": 0.00886,
+        "temporal_flicker_reduction_pct": 42.68,
+        "split_mask_iou_mean": 0.9212,
+        "naive_split_mask_iou_mean": 0.9117,
+        "mean_disoccluded_pct": 9.35,
+        "temporal_reuse_ratio_pct": 82.57,
+        "spatial_leaf_savings_pct": 45.12,
+        "naive_mean_psnr_db": 39.018,
+        "naive_mean_ssim": 0.9642,
+        "psnr_gain_vs_naive_db": 0.48,
+        "frame_metrics": [
+          {
+            "frame": 0,
+            "leaves": 571,
+            "psnr_db": 38.861,
+            "ssim": 0.9628,
+            "disoccluded_pct": 0.0,
+            "reused_leaf_pct": 0.0,
+            "warped_flicker": 0.0,
+            "naive_flicker": 0.0,
+            "split_mask_iou": 1.0
+          },
+          {
+            "frame": 1,
+            "leaves": 583,
+            "psnr_db": 38.947,
+            "ssim": 0.9533,
+            "disoccluded_pct": 8.66,
+            "reused_leaf_pct": 78.56,
+            "warped_flicker": 0.01038,
+            "naive_flicker": 0.01644,
+            "split_mask_iou": 0.922
+          },
+          {
+            "frame": 2,
+            "leaves": 568,
+            "psnr_db": 39.575,
+            "ssim": 0.9605,
+            "disoccluded_pct": 9.14,
+            "reused_leaf_pct": 86.8,
+            "warped_flicker": 0.00826,
+            "naive_flicker": 0.01544,
+            "split_mask_iou": 0.9462
+          },
+          {
+            "frame": 3,
+            "leaves": 568,
+            "psnr_db": 39.857,
+            "ssim": 0.9639,
+            "disoccluded_pct": 9.36,
+            "reused_leaf_pct": 83.1,
+            "warped_flicker": 0.00911,
+            "naive_flicker": 0.01558,
+            "split_mask_iou": 0.9113
+          },
+          {
+            "frame": 4,
+            "leaves": 535,
+            "psnr_db": 39.907,
+            "ssim": 0.9642,
+            "disoccluded_pct": 10.3,
+            "reused_leaf_pct": 82.06,
+            "warped_flicker": 0.00866,
+            "naive_flicker": 0.01526,
+            "split_mask_iou": 0.8785
+          },
+          {
+            "frame": 5,
+            "leaves": 544,
+            "psnr_db": 39.841,
+            "ssim": 0.965,
+            "disoccluded_pct": 9.3,
+            "reused_leaf_pct": 82.35,
+            "warped_flicker": 0.0079,
+            "naive_flicker": 0.0146,
+            "split_mask_iou": 0.9479
+          }
+        ],
+        "runtime_ms": 1250.9
+      },
+      "runtime_sec": 1.2668
+    }
+  ],
+  "ablations": {
+    "ablation_a": {
+      "ablation_id": "A",
+      "title": "Naive RGB-Variance Splitting vs Composite Hyperrealism Split Criterion Under Film Grain",
+      "scenarios": {
+        "studio_grain_0.014": {
+          "film_grain": 0.014,
+          "rgb_variance": {
+            "total_leaves": 427,
+            "depth5_leaves": 296,
+            "wasted_bg_depth5_leaves": 126,
+            "wasted_bg_pct_of_deep": 42.57,
+            "hero_depth5_leaves": 147,
+            "hero_precision_pct": 49.66,
+            "hero_detail_coverage_pct": 48.26,
+            "clean_psnr_db": 42.8504,
+            "clean_hf_retention": 0.95171,
+            "depth_histogram": {
+              "3": 17,
+              "4": 114,
+              "5": 296
+            }
+          },
+          "composite": {
+            "total_leaves": 571,
+            "depth5_leaves": 472,
+            "wasted_bg_depth5_leaves": 150,
+            "wasted_bg_pct_of_deep": 31.78,
+            "hero_depth5_leaves": 299,
+            "hero_precision_pct": 63.35,
+            "hero_detail_coverage_pct": 100.0,
+            "clean_psnr_db": 47.3846,
+            "clean_hf_retention": 0.9999,
+            "depth_histogram": {
+              "3": 13,
+              "4": 86,
+              "5": 472
+            }
+          },
+          "wasted_bg_leaf_reduction_pct": -19.05,
+          "hero_precision_gain_pts": 13.69
+        },
+        "cinema_iso_grain_0.048": {
+          "film_grain": 0.048,
+          "rgb_variance": {
+            "total_leaves": 949,
+            "depth5_leaves": 924,
+            "wasted_bg_depth5_leaves": 702,
+            "wasted_bg_pct_of_deep": 75.97,
+            "hero_depth5_leaves": 199,
+            "hero_precision_pct": 21.54,
+            "hero_detail_coverage_pct": 65.91,
+            "clean_psnr_db": 49.4708,
+            "clean_hf_retention": 0.98161,
+            "depth_histogram": {
+              "4": 25,
+              "5": 924
+            }
+          },
+          "composite": {
+            "total_leaves": 556,
+            "depth5_leaves": 456,
+            "wasted_bg_depth5_leaves": 134,
+            "wasted_bg_pct_of_deep": 29.39,
+            "hero_depth5_leaves": 299,
+            "hero_precision_pct": 65.57,
+            "hero_detail_coverage_pct": 99.96,
+            "clean_psnr_db": 46.567,
+            "clean_hf_retention": 0.99914,
+            "depth_histogram": {
+              "3": 14,
+              "4": 86,
+              "5": 456
+            }
+          },
+          "wasted_bg_leaf_reduction_pct": 80.91,
+          "hero_precision_gain_pts": 44.03
+        }
+      }
+    },
+    "ablation_b": {
+      "ablation_id": "B",
+      "title": "Unbalanced Quadtree vs Strict 2:1-Balanced Quadtree + Parent-Residual Clamping",
+      "unbalanced_raw": {
+        "leaf_count": 535,
+        "valid_2_to_1": false,
+        "t_junction_2to1_violations": 192,
+        "seam_ratio": 3.61984,
+        "psnr_db": 31.5674,
+        "ssim": 0.8924
+      },
+      "balanced_2to1_no_clamp": {
+        "leaf_count": 571,
+        "valid_2_to_1": true,
+        "t_junction_2to1_violations": 0,
+        "seam_ratio": 4.77383,
+        "psnr_db": 31.2306,
+        "ssim": 0.87845
+      },
+      "balanced_2to1_plus_parent_clamp": {
+        "leaf_count": 571,
+        "valid_2_to_1": true,
+        "t_junction_2to1_violations": 0,
+        "seam_ratio": 1.63142,
+        "psnr_db": 40.8087,
+        "ssim": 0.98466
+      },
+      "violation_reduction_count": 192,
+      "seam_ratio_drop_pct": 54.93,
+      "psnr_gain_db": 9.2413
+    }
+  }
+}

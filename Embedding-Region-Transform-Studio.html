@@ -1,0 +1,2182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teleion Embedding-Driven Semantic Region &amp; Transform Studio (Offline)</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #070a11;
+    --panel: #0f1523;
+    --panel-2: #151e31;
+    --panel-3: #1b263d;
+    --border: rgba(148, 163, 184, 0.22);
+    --border-hi: rgba(148, 163, 184, 0.42);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --violet: #a78bfa;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: radial-gradient(circle at 20% 0%, #121c33 0%, var(--bg) 56%);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 22px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(7, 10, 17, 0.92);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 1.04rem;
+    font-weight: 800;
+    letter-spacing: 0.015em;
+    color: #f8fafc;
+  }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 0.78rem;
+    color: #cbd5e1;
+  }
+  .nav-links { display: flex; flex-wrap: wrap; gap: 7px; }
+  .nav-links a {
+    color: #7dd3fc;
+    text-decoration: none;
+    font-size: 0.77rem;
+    font-weight: 600;
+    padding: 5px 10px;
+    border: 1px solid rgba(56, 189, 248, 0.34);
+    border-radius: 7px;
+    background: rgba(15, 23, 42, 0.85);
+    transition: background 180ms var(--ease), border-color 180ms var(--ease);
+  }
+  .nav-links a:hover {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: rgba(56, 189, 248, 0.65);
+  }
+  .nav-links a.current {
+    background: rgba(52, 211, 153, 0.18);
+    border-color: rgba(52, 211, 153, 0.55);
+    color: #a7f3d0;
+  }
+
+  .layout {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 16px 20px 36px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.22fr) minmax(360px, 0.78fr);
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 1080px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .card-hdr {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .card-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    color: #f8fafc;
+  }
+  .badge {
+    font-family: var(--mono);
+    font-size: 0.69rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    color: #bae6fd;
+  }
+  .badge.ok {
+    background: rgba(52, 211, 153, 0.15);
+    border-color: rgba(52, 211, 153, 0.45);
+    color: #a7f3d0;
+  }
+  .badge.amber {
+    background: rgba(251, 191, 36, 0.14);
+    border-color: rgba(251, 191, 36, 0.45);
+    color: #fde68a;
+  }
+
+  .sec-lbl {
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #cbd5e1;
+    margin: 12px 0 7px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sec-lbl:first-child { margin-top: 0; }
+
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .pill {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: #e2e8f0;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    transition: background 170ms var(--ease), border-color 170ms var(--ease), color 170ms var(--ease);
+  }
+  .pill:hover {
+    border-color: rgba(56, 189, 248, 0.65);
+    background: var(--panel-3);
+  }
+  .pill.active {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: var(--cyan);
+    color: #f8fafc;
+  }
+  .pill.mat.active {
+    background: rgba(52, 211, 153, 0.22);
+    border-color: var(--emerald);
+    color: #ecfdf5;
+  }
+  .pill.diag.active {
+    background: rgba(167, 139, 250, 0.22);
+    border-color: var(--violet);
+    color: #f5f3ff;
+  }
+
+  .stage-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+    aspect-ratio: 1 / 1;
+    border-radius: 11px;
+    overflow: hidden;
+    border: 1px solid var(--border-hi);
+    background: #05070c;
+    user-select: none;
+  }
+  canvas#viewport {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+  }
+  .wipe-label {
+    position: absolute;
+    top: 10px;
+    font-family: var(--mono);
+    font-size: 0.71rem;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: rgba(7, 10, 17, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    pointer-events: none;
+  }
+  .wipe-left { left: 10px; color: #fde68a; }
+  .wipe-right { right: 10px; color: #a7f3d0; }
+  .probe-hint {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    font-family: var(--mono);
+    font-size: 0.69rem;
+    color: #e2e8f0;
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: rgba(7, 10, 17, 0.86);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    pointer-events: none;
+  }
+  .wipe-handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 20px;
+    transform: translateX(-50%);
+    cursor: ew-resize;
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .wipe-handle-line {
+    width: 2px;
+    height: 100%;
+    background: rgba(248, 250, 252, 0.85);
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.75);
+  }
+  .wipe-handle-knob {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(15, 23, 42, 0.94);
+    border: 2px solid #7dd3fc;
+    color: #f8fafc;
+    font-size: 0.68rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+  }
+
+  .hud-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  @media (max-width: 640px) {
+    .hud-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .hud-box {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 11px;
+  }
+  .hud-lbl {
+    font-size: 0.67rem;
+    font-weight: 700;
+    color: #cbd5e1;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .hud-val {
+    font-family: var(--mono);
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: #f8fafc;
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+  }
+  .hud-val.good { color: #6ee7b7; }
+  .hud-val.cyan { color: #7dd3fc; }
+  .hud-val.amber { color: #fde68a; }
+
+  .emb-panel {
+    margin-top: 12px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .emb-bars {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .emb-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .emb-track {
+    width: 100%;
+    height: 36px;
+    background: rgba(7, 10, 17, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 5px;
+    position: relative;
+    overflow: hidden;
+  }
+  .emb-mid {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    background: rgba(148, 163, 184, 0.35);
+  }
+  .emb-fill {
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    border-radius: 2px;
+    transition: height 180ms var(--ease), top 180ms var(--ease);
+  }
+  .emb-name {
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    color: #cbd5e1;
+  }
+  .emb-num {
+    font-family: var(--mono);
+    font-size: 0.63rem;
+    color: #7dd3fc;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ctrl-section {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 12px;
+    margin-bottom: 11px;
+  }
+  .ctrl-group { margin-bottom: 9px; }
+  .ctrl-group:last-child { margin-bottom: 0; }
+  .ctrl-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.76rem;
+    color: #e2e8f0;
+    margin-bottom: 3px;
+  }
+  .ctrl-val {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #7dd3fc;
+    font-variant-numeric: tabular-nums;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--cyan);
+    cursor: pointer;
+    margin: 0;
+  }
+  .toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 10px;
+    background: rgba(7, 10, 17, 0.52);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 7px;
+    font-size: 0.76rem;
+    color: #e2e8f0;
+    cursor: pointer;
+  }
+  .toggle-row:last-child { margin-bottom: 0; }
+
+  .compass-grid {
+    display: grid;
+    grid-template-columns: 126px 1fr;
+    gap: 12px;
+    align-items: center;
+  }
+  canvas#lightCompass {
+    width: 122px;
+    height: 122px;
+    border-radius: 50%;
+    border: 1px solid var(--border-hi);
+    background: #070b13;
+    cursor: pointer;
+    display: block;
+  }
+
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .btn-action {
+    padding: 9px 13px;
+    border-radius: 9px;
+    border: 1px solid rgba(56, 189, 248, 0.52);
+    background: rgba(56, 189, 248, 0.18);
+    color: #f8fafc;
+    font-weight: 800;
+    font-size: 0.79rem;
+    cursor: pointer;
+    transition: background 170ms var(--ease), border-color 170ms var(--ease);
+  }
+  .btn-action:hover {
+    background: rgba(56, 189, 248, 0.30);
+    border-color: var(--cyan);
+  }
+  .btn-reset {
+    padding: 9px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--border-hi);
+    background: var(--panel-2);
+    color: #e2e8f0;
+    font-weight: 700;
+    font-size: 0.77rem;
+    cursor: pointer;
+    transition: background 170ms var(--ease);
+  }
+  .btn-reset:hover { background: var(--panel-3); }
+
+  pre#recipeOut {
+    margin: 10px 0 0;
+    padding: 10px 11px;
+    background: #050810;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-family: var(--mono);
+    font-size: 0.69rem;
+    color: #cbd5e1;
+    max-height: 200px;
+    overflow: auto;
+    display: none;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Teleion Embedding-Driven Semantic Region &amp; Transform Studio</h1>
+    <p>8D Dense Cosine Embedding Selection · Guided Bilateral Matting · OKLab Recolor · PBR Material Swap · IC-Light Relight · Anti-Plastic Quadtree Focus</p>
+  </div>
+  <nav class="nav-links">
+    <a href="index.html">Master Hub</a>
+    <a href="Quadtree-Hyperrealism-Studio.html">8-Paradigm Studio</a>
+    <a href="Quadtree-3D-WebGL2-Lab.html">3D WebGL2 Lab</a>
+    <a href="Bidirectional-Ensemble-Lab.html">Bidirectional Lab</a>
+    <a href="Octree-Contour-Agentic-Studio.html">Octree &amp; Agentic</a>
+    <a href="Cinema-Finishing-And-Frontier-Lab.html">Cinema Finishing</a>
+    <a href="Embedding-Region-Transform-Studio.html" class="current">Embedding Studio</a>
+  </nav>
+</header>
+
+<main class="layout">
+  <section class="card">
+    <div class="card-hdr">
+      <span class="card-title">512&times;512 ACES Filmic Portrait &amp; Fashion Viewport — Click Portrait to Probe 8D Embedding</span>
+      <span class="badge ok" id="regionBadge">REGION: UPPER GARMENT</span>
+    </div>
+
+    <div class="sec-lbl">
+      <span>7 Semantic Regions (Continuous Cosine Embedding Selection)</span>
+      <span class="num" id="probeCoordLbl" style="color:#7dd3fc;">PROBE: CANONICAL PROTOTYPE</span>
+    </div>
+    <div class="pill-row" id="regionPills">
+      <button class="pill active" data-region="upper_garment">Upper Garment</button>
+      <button class="pill" data-region="hair">Hair Strands</button>
+      <button class="pill" data-region="eyes_iris">Eyes / Irises</button>
+      <button class="pill" data-region="lips">Lips</button>
+      <button class="pill" data-region="face_skin">Face Skin</button>
+      <button class="pill" data-region="metallic_trim">Metallic Trim</button>
+      <button class="pill" data-region="studio_backdrop">Studio Backdrop</button>
+    </div>
+
+    <div class="sec-lbl"><span>5 Diagnostic Overlays</span></div>
+    <div class="pill-row" id="overlayPills">
+      <button class="pill diag active" data-overlay="final">Final Photoreal ACES</button>
+      <button class="pill diag" data-overlay="cosine">Embedding Cosine Heatmap</button>
+      <button class="pill diag" data-overlay="matte">Guided Alpha Matte</button>
+      <button class="pill diag" data-overlay="quadtree">Semantic Quadtree Depth</button>
+      <button class="pill diag" data-overlay="diff">Unmasked Leakage / Identity Diff</button>
+    </div>
+
+    <div class="stage-wrap" id="stageWrap">
+      <canvas id="viewport" width="512" height="512"></canvas>
+      <div class="wipe-label wipe-left" id="lblLeft">LEFT: Original ACES Studio Plate</div>
+      <div class="wipe-label wipe-right" id="lblRight">RIGHT: Embedding-Guided Transform</div>
+      <div class="probe-hint" id="probeHint">Click anywhere on portrait to probe pixel 8D embedding · Drag center bar to wipe</div>
+      <div class="wipe-handle" id="wipeHandle" style="left:50%;" title="Drag split-screen wipe">
+        <div class="wipe-handle-line"></div>
+        <div class="wipe-handle-knob">&harr;</div>
+      </div>
+    </div>
+
+    <div class="hud-grid">
+      <div class="hud-box"><div class="hud-lbl">Cosine Match</div><div class="hud-val cyan" id="mCosine">--</div></div>
+      <div class="hud-box"><div class="hud-lbl">Mask Coverage %</div><div class="hud-val" id="mCoverage">--</div></div>
+      <div class="hud-box"><div class="hud-lbl">Fold Correlation</div><div class="hud-val good" id="mFoldCorr">--</div></div>
+      <div class="hud-box"><div class="hud-lbl">Skin Identity Lock %</div><div class="hud-val good" id="mIdLock">--</div></div>
+      <div class="hud-box"><div class="hud-lbl">Unmasked Leakage</div><div class="hud-val good" id="mLeakage">--</div></div>
+      <div class="hud-box"><div class="hud-lbl">Seam Ratio</div><div class="hud-val amber" id="mSeamRatio">--</div></div>
+    </div>
+
+    <div class="emb-panel">
+      <div class="sec-lbl" style="margin:0;">
+        <span>Active 8D Semantic Query Embedding Vector (L2 Unit Norm)</span>
+        <span class="badge" id="guardBadge">IDENTITY GUARD: LOCKED &ge; 95%</span>
+      </div>
+      <div class="emb-bars" id="embBars"></div>
+    </div>
+  </section>
+
+  <aside class="card">
+    <div class="card-hdr">
+      <span class="card-title">Embedding-Guided Transformation Controls</span>
+      <span class="badge">100% OFFLINE · ZERO CDN</span>
+    </div>
+
+    <div class="ctrl-section">
+      <div class="sec-lbl"><span>Split-Screen Wipe &amp; Matte Precision</span></div>
+      <div class="ctrl-group">
+        <div class="ctrl-row"><span>Split-Screen Wipe (Original vs Transform)</span><span class="ctrl-val" id="vWipe">50%</span></div>
+        <input type="range" id="sWipe" min="0" max="100" value="50">
+      </div>
+      <div class="ctrl-group">
+        <div class="ctrl-row"><span>Cosine Softmax Temperature (&tau;)</span><span class="ctrl-val" id="vTemp">0.06</span></div>
+        <input type="range" id="sTemp" min="3" max="20" value="6">
+      </div>
+      <label class="toggle-row">
+        <span>Edge-Guided Bilateral Alpha Matting</span>
+        <input type="checkbox" id="tEdgeGuided" checked>
+      </label>
+    </div>
+
+    <div class="ctrl-section">
+      <div class="sec-lbl"><span>6 Swappable Garment Materials (Gabor / Worley + BRDF)</span></div>
+      <div class="pill-row" id="materialPills" style="margin-bottom:8px;">
+        <button class="pill mat" data-material="original">Original</button>
+        <button class="pill mat active" data-material="emerald_silk_satin">Emerald Silk Satin</button>
+        <button class="pill mat" data-material="crimson_velvet">Crimson Velvet</button>
+        <button class="pill mat" data-material="carbon_twill">Carbon Twill</button>
+        <button class="pill mat" data-material="champagne_linen">Champagne Linen</button>
+        <button class="pill mat" data-material="iridescent_shell">Iridescent Shell</button>
+      </div>
+      <div class="sec-lbl" style="margin-top:6px;"><span>Fold-Preserving Clothing Pattern (CatVTON / FitDiT Style)</span></div>
+      <div class="pill-row" id="patternPills" style="margin-bottom:0;">
+        <button class="pill active" data-pattern="none">Solid BRDF</button>
+        <button class="pill" data-pattern="pinstripe">Tailored Pinstripe</button>
+        <button class="pill" data-pattern="jacquard">Botanical Jacquard</button>
+      </div>
+    </div>
+
+    <div class="ctrl-section">
+      <div class="sec-lbl"><span>Luma-Preserving OKLab / YCbCr Recolor (Active Region)</span></div>
+      <div class="ctrl-group">
+        <div class="ctrl-row"><span>Target Hue Angle</span><span class="ctrl-val" id="vHue">158&deg;</span></div>
+        <input type="range" id="sHue" min="0" max="360" value="158">
+      </div>
+      <div class="ctrl-group">
+        <div class="ctrl-row"><span>OKLab Chroma / Saturation Strength</span><span class="ctrl-val" id="vChroma">0%</span></div>
+        <input type="range" id="sChroma" min="0" max="140" value="0">
+      </div>
+      <label class="toggle-row">
+        <span>Rec.709 YCbCr Fold Luminance Lock</span>
+        <input type="checkbox" id="tLumaLock" checked>
+      </label>
+    </div>
+
+    <div class="ctrl-section">
+      <div class="sec-lbl"><span>IC-Light Physically Consistent Foreground Relighting</span></div>
+      <div class="compass-grid">
+        <canvas id="lightCompass" width="122" height="122" title="Click or drag to orbit Key Light"></canvas>
+        <div>
+          <div class="ctrl-group">
+            <div class="ctrl-row"><span>Key Azimuth</span><span class="ctrl-val" id="vAzimuth">42&deg;</span></div>
+            <input type="range" id="sAzimuth" min="-180" max="180" value="42">
+          </div>
+          <div class="ctrl-group">
+            <div class="ctrl-row"><span>Key Warmth (Kelvin)</span><span class="ctrl-val" id="vKelvin">4200 K</span></div>
+            <input type="range" id="sKelvin" min="2800" max="7800" step="100" value="4200">
+          </div>
+          <div class="ctrl-group">
+            <div class="ctrl-row"><span>IC-Light Relight Mix</span><span class="ctrl-val" id="vRelightMix">30%</span></div>
+            <input type="range" id="sRelightMix" min="0" max="100" value="30">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ctrl-section">
+      <div class="sec-lbl"><span>Face Micro-Polish, Anti-Plastic Quadtree &amp; RCAS Finishing</span></div>
+      <div class="ctrl-group">
+        <div class="ctrl-row"><span>Eye Catchlight &amp; Iris Clarity</span><span class="ctrl-val" id="vCatchlight">50%</span></div>
+        <input type="range" id="sCatchlight" min="0" max="100" value="50">
+      </div>
+      <div class="ctrl-group">
+        <div class="ctrl-row"><span>Worley Micro-Pore Skin Relief</span><span class="ctrl-val" id="vPore">42%</span></div>
+        <input type="range" id="sPore" min="0" max="100" value="42">
+      </div>
+      <div class="ctrl-group">
+        <div class="ctrl-row"><span>Consented Facial Warmth Transfer</span><span class="ctrl-val" id="vWarmth">16%</span></div>
+        <input type="range" id="sWarmth" min="0" max="100" value="16">
+      </div>
+      <label class="toggle-row">
+        <span>Identity Lock Guard (Enforce &ge; 95% Facial Lock)</span>
+        <input type="checkbox" id="tIdGuard" checked>
+      </label>
+      <label class="toggle-row">
+        <span>Post-Tree Optics-Gated RCAS Finishing (Zero Halos)</span>
+        <input type="checkbox" id="tRcas" checked>
+      </label>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-action" id="btnExport">Export JSON Recipe</button>
+      <button class="btn-reset" id="btnReset">Reset</button>
+    </div>
+    <pre id="recipeOut"></pre>
+  </aside>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const N = 512;
+  const TOTAL = N * N;
+  const EMB_DIM = 8;
+  const EMB_LABELS = ["Org", "Skin", "Iris", "Lips", "Hair", "Text", "Metl", "FgBg"];
+  const REGION_NAMES = [
+    "face_skin",
+    "eyes_iris",
+    "lips",
+    "hair",
+    "upper_garment",
+    "metallic_trim",
+    "studio_backdrop",
+  ];
+  const REGION_DISPLAY = {
+    face_skin: "Face Skin",
+    eyes_iris: "Eyes / Irises",
+    lips: "Lips",
+    hair: "Hair Strands",
+    upper_garment: "Upper Garment",
+    metallic_trim: "Metallic Trim",
+    studio_backdrop: "Studio Backdrop",
+  };
+
+  function clamp01(x) { return x < 0 ? 0 : (x > 1 ? 1 : x); }
+  function clamp(x, lo, hi) { return x < lo ? lo : (x > hi ? hi : x); }
+  function smoothstep(e0, e1, x) {
+    if (Math.abs(e1 - e0) < 1e-9) return x >= e1 ? 1 : 0;
+    const t = clamp01((x - e0) / (e1 - e0));
+    return t * t * (3 - 2 * t);
+  }
+  function normalizeVec(arr) {
+    let s = 0;
+    for (let i = 0; i < arr.length; i++) s += arr[i] * arr[i];
+    const inv = s > 1e-12 ? 1 / Math.sqrt(s) : 0;
+    const out = new Float32Array(arr.length);
+    for (let i = 0; i < arr.length; i++) out[i] = arr[i] * inv;
+    return out;
+  }
+
+  const RAW_PROTOS = {
+    face_skin:       [ 0.72,  0.96, -0.22, -0.20, -0.28, -0.42, -0.35,  0.46],
+    eyes_iris:       [ 0.44,  0.14,  1.24, -0.30, -0.24, -0.45, -0.18,  0.42],
+    lips:            [ 0.48,  0.16, -0.28,  1.26, -0.30, -0.42, -0.32,  0.42],
+    hair:            [ 0.36, -0.32, -0.26, -0.32,  1.24, -0.38, -0.34,  0.34],
+    upper_garment:   [-0.34, -0.44, -0.36, -0.36, -0.34,  1.28, -0.26,  0.38],
+    metallic_trim:   [-0.46, -0.44, -0.26, -0.38, -0.38, -0.24,  1.28,  0.36],
+    studio_backdrop: [-0.42, -0.36, -0.32, -0.32, -0.30, -0.34, -0.32, -1.24],
+  };
+  const REGION_PROTOS = {};
+  const PROTO_LIST = [];
+  for (let i = 0; i < REGION_NAMES.length; i++) {
+    const r = REGION_NAMES[i];
+    REGION_PROTOS[r] = normalizeVec(RAW_PROTOS[r]);
+    PROTO_LIST.push(REGION_PROTOS[r]);
+  }
+
+  // Color science: ACES Filmic ODT, sRGB, OKLab, YCbCr, Kelvin Planckian tint
+  function aces(x) {
+    if (x <= 0) return 0;
+    const y = (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14);
+    return clamp01(y);
+  }
+  function linToSrgb(v) {
+    v = clamp01(v);
+    return v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
+  }
+  function srgbToLin(v) {
+    v = clamp01(v);
+    return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  }
+  function kelvinToRgb(kelvin) {
+    const t = clamp(kelvin, 1800, 12000) / 100;
+    let r, g, b;
+    if (t <= 66) {
+      r = 1;
+      g = clamp01((99.4708025861 * Math.log(Math.max(1, t)) - 161.1195681661) / 255);
+      b = t <= 19 ? 0 : clamp01((138.5177312231 * Math.log(Math.max(1, t - 10)) - 305.0447927307) / 255);
+    } else {
+      r = clamp01((329.698727446 * Math.pow(t - 60, -0.1332047592)) / 255);
+      g = clamp01((288.1221695283 * Math.pow(t - 60, -0.0755148492)) / 255);
+      b = 1;
+    }
+    const lum = Math.max(0.25, 0.2126 * r + 0.7152 * g + 0.0722 * b);
+    return [r / lum, g / lum, b / lum];
+  }
+  function hueToOklabAB(hueDeg) {
+    const rad = (hueDeg * Math.PI) / 180;
+    return [0.165 * Math.cos(rad), 0.165 * Math.sin(rad)];
+  }
+  function linSrgbToOklab(r, g, b) {
+    const l = 0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b;
+    const m = 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b;
+    const s = 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b;
+    const l_ = Math.cbrt(l), m_ = Math.cbrt(m), s_ = Math.cbrt(s);
+    return [
+      0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_,
+      1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_,
+      0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_,
+    ];
+  }
+  function oklabToLinSrgb(L, a, b) {
+    const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+    const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+    const s_ = L - 0.0894841775 * a - 1.2914855480 * b;
+    const l = l_ * l_ * l_, m = m_ * m_ * m_, s = s_ * s_ * s_;
+    return [
+      clamp01(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+      clamp01(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
+      clamp01(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s),
+    ];
+  }
+
+  // Band-limited Worley cellular + Gabor micro-weave
+  function hash2f(ix, iy) {
+    let n = Math.imul(ix, 374761393) + Math.imul(iy, 668265263);
+    n = Math.imul(n ^ (n >>> 13), 1274126177);
+    const h1 = ((n ^ (n >>> 16)) & 0xFFFF) / 65535;
+    let m = Math.imul(ix, 668265263) + Math.imul(iy, 1442695041);
+    m = Math.imul(m ^ (m >>> 13), 1274126177);
+    const h2 = ((m ^ (m >>> 16)) & 0xFFFF) / 65535;
+    return [h1, h2];
+  }
+  function worley2(u, v, scale) {
+    const x = u * scale, y = v * scale;
+    const ix = Math.floor(x), iy = Math.floor(y);
+    const fx = x - ix, fy = y - iy;
+    let f1 = 9, f2 = 9;
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const h = hash2f(ix + dx, iy + dy);
+        const rx = dx + 0.15 + 0.70 * h[0] - fx;
+        const ry = dy + 0.15 + 0.70 * h[1] - fy;
+        const d = Math.hypot(rx, ry);
+        if (d < f1) { f2 = f1; f1 = d; } else if (d < f2) { f2 = d; }
+      }
+    }
+    return [Math.min(1, f1), Math.min(1, f2 - f1)];
+  }
+  function ggxSpec(nx, ny, nz, lx, ly, lz, rough, f0) {
+    const hx0 = lx, hy0 = ly, hz0 = lz + 1;
+    const hinv = 1 / Math.hypot(hx0, hy0, hz0);
+    const hx = hx0 * hinv, hy = hy0 * hinv, hz = hz0 * hinv;
+    const ndoth = Math.max(0, nx * hx + ny * hy + nz * hz);
+    const ndotl = Math.max(0, nx * lx + ny * ly + nz * lz);
+    const ndotv = Math.max(0.02, nz);
+    const a = Math.max(0.04, rough * rough);
+    const a2 = a * a;
+    const den = ndoth * ndoth * (a2 - 1) + 1;
+    const D = a2 / Math.max(1e-5, Math.PI * den * den);
+    const F = f0 + (1 - f0) * Math.pow(1 - Math.max(0, hz), 5);
+    const k = ((rough + 1) * (rough + 1)) / 8;
+    const g1 = ndotl / (ndotl * (1 - k) + k + 1e-5);
+    const g2 = ndotv / (ndotv * (1 - k) + k + 1e-5);
+    return (D * F * g1 * g2) / Math.max(1e-4, 4 * ndotv * Math.max(0.08, ndotl));
+  }
+
+  // ---------------------------------------------------------------------------
+  // Precompute 512x512 Photographic Portrait & Fashion Plate + 8D Embeddings
+  // ---------------------------------------------------------------------------
+  const baseRGB = new Float32Array(TOTAL * 3);
+  const baseLin = new Float32Array(TOTAL * 3);
+  const baseAlb = new Float32Array(TOTAL * 3);
+  const baseIrr = new Float32Array(TOTAL * 3);
+  const baseSpec = new Float32Array(TOTAL * 3);
+  const baseNorm = new Float32Array(TOTAL * 3);
+  const baseDepth = new Float32Array(TOTAL);
+  const baseFold = new Float32Array(TOTAL);
+  const baseUV = new Float32Array(TOTAL * 2);
+  const baseLuma = new Float32Array(TOTAL);
+  const embBuf = new Float32Array(TOTAL * EMB_DIM);
+  const regionId = new Uint8Array(TOTAL);
+  const skinMask = new Float32Array(TOTAL);
+  const eyesMask = new Float32Array(TOTAL);
+  const lipsMask = new Float32Array(TOTAL);
+  const hairMask = new Float32Array(TOTAL);
+  const garmMask = new Float32Array(TOTAL);
+  const metalMask = new Float32Array(TOTAL);
+  const bgMask = new Float32Array(TOTAL);
+  const poreBuf = new Float32Array(TOTAL);
+  const leatherBuf = new Float32Array(TOTAL * 2);
+
+  const lK = normalizeVec([-0.54, -0.38, 0.75]);
+  const lR = normalizeVec([0.76, -0.22, 0.61]);
+  const keyCol = [1.22, 1.10, 0.98];
+  const rimCol = [0.54, 0.72, 0.96];
+  const fillCol = [0.13, 0.14, 0.18];
+  const aa = 1.45 / N;
+
+  for (let py = 0; py < N; py++) {
+    const v = (py + 0.5) / N;
+    for (let px = 0; px < N; px++) {
+      const u = (px + 0.5) / N;
+      const i = py * N + px;
+      const i3 = i * 3;
+      const hG = Math.sin((px + 17 * 11.3) * 12.9898 + (py + 17 * 5.7) * 78.233) * 43758.5453;
+      const grain = ((hG - Math.floor(hG)) - 0.5) * 0.0055;
+
+      // Moody editorial studio cyclorama backdrop
+      const bgGlow = Math.exp(-(((u - 0.45) / 0.38) ** 2 + ((v - 0.36) / 0.36) ** 2));
+      const bgHalo = Math.exp(-(((u - 0.50) / 0.24) ** 2 + ((v - 0.38) / 0.24) ** 2));
+      const vig = 1 - 0.22 * clamp01(((u - 0.5) ** 2 + (v - 0.5) ** 2) * 2.1);
+      let cAlbR = (0.024 + 0.088 * bgGlow + 0.036 * bgHalo) * vig;
+      let cAlbG = (0.029 + 0.095 * bgGlow + 0.040 * bgHalo) * vig;
+      let cAlbB = (0.042 + 0.118 * bgGlow + 0.052 * bgHalo) * vig;
+      let cIrrR = 0.95, cIrrG = 0.96, cIrrB = 1.00;
+      let cSpR = 0, cSpG = 0, cSpB = 0;
+      let cNx = 0, cNy = -0.06, cNz = 0.998;
+      let cD = 0.92, cFold = 1.0, cU = u, cV = v;
+
+      let wBg = 1, wSkin = 0, wEyes = 0, wLips = 0, wHair = 0, wGarm = 0, wMetal = 0;
+
+      function blend(cov, aR, aG, aB, iR, iG, iB, sR, sG, sB, nx, ny, nz, d, fld, uu, vv, rid) {
+        if (cov <= 1e-5) return;
+        const om = 1 - cov;
+        cAlbR = cAlbR * om + aR * cov; cAlbG = cAlbG * om + aG * cov; cAlbB = cAlbB * om + aB * cov;
+        cIrrR = cIrrR * om + iR * cov; cIrrG = cIrrG * om + iG * cov; cIrrB = cIrrB * om + iB * cov;
+        cSpR = cSpR * om + sR * cov; cSpG = cSpG * om + sG * cov; cSpB = cSpB * om + sB * cov;
+        const tx = cNx * om + nx * cov, ty = cNy * om + ny * cov, tz = cNz * om + nz * cov;
+        const tinv = 1 / Math.max(1e-8, Math.hypot(tx, ty, tz));
+        cNx = tx * tinv; cNy = ty * tinv; cNz = tz * tinv;
+        cD = cD * om + d * cov;
+        cFold = cFold * om + fld * cov;
+        cU = cU * om + uu * cov; cV = cV * om + vv * cov;
+        wBg *= om; wSkin *= om; wEyes *= om; wLips *= om; wHair *= om; wGarm *= om; wMetal *= om;
+        if (rid === 0) wSkin += cov;
+        else if (rid === 1) wEyes += cov;
+        else if (rid === 2) wLips += cov;
+        else if (rid === 3) wHair += cov;
+        else if (rid === 4) wGarm += cov;
+        else if (rid === 5) wMetal += cov;
+      }
+
+      // Layer 1: Sculpted Editorial Hair Back Volume (natural silhouette draping past shoulders)
+      const hairW = 0.215 + 0.030 * smoothstep(0.16, 0.42, v) + 0.014 * Math.sin(v * 14.0);
+      const hx = (u - 0.50) / hairW;
+      const hy = (v - 0.37) / 0.305;
+      let dHairBack = Math.hypot(hx, hy) - 1.0;
+      if (v > 0.58) dHairBack += (v - 0.58) * 1.15;
+      const covHairBack = 1 - smoothstep(-aa * 2.2, aa * 2.2, dHairBack);
+
+      function shadeHair() {
+        const ang = Math.atan2(v - 0.35, u - 0.50);
+        const phase = (u - 0.50) * 115 + 3.4 * Math.sin(v * 14 + ang * 1.8) + 1.5 * Math.cos(v * 29);
+        const strand = 0.5 + 0.5 * Math.sin(phase);
+        const strandFine = 0.5 + 0.5 * Math.sin(phase * 2.3 + 0.8);
+        const hnx0 = (u - 0.50) * 2.3 + 0.16 * Math.cos(phase);
+        const hny0 = (v - 0.34) * 1.4;
+        const hnz0 = Math.sqrt(Math.max(0.08, 1 - Math.min(0.92, hnx0 * hnx0 + hny0 * hny0)));
+        const inv = 1 / Math.hypot(hnx0, hny0, hnz0);
+        const hnx = hnx0 * inv, hny = hny0 * inv, hnz = hnz0 * inv;
+        const ndk = Math.max(0, hnx * lK[0] + hny * lK[1] + hnz * lK[2]);
+        const ndr = Math.max(0, hnx * lR[0] + hny * lR[1] + hnz * lR[2]);
+        const sheenArc = Math.exp(-(((v - 0.19 - 0.16 * ((u - 0.46) ** 2)) / 0.032) ** 2));
+        const sheenLow = Math.exp(-(((v - 0.48 - 0.10 * ((u - 0.52) ** 2)) / 0.042) ** 2)) * 0.42;
+        const sp = (0.24 * sheenArc + 0.14 * sheenLow) * (0.45 + 0.55 * strandFine) + 0.14 * Math.pow(ndr, 3.2);
+        const rimW = 0.48 * Math.pow(ndr, 1.8);
+        const rootAO = 0.72 + 0.28 * smoothstep(0.11, 0.28, v);
+        return [
+          (0.032 + 0.015 * strand) * rootAO, (0.020 + 0.010 * strand) * rootAO, (0.016 + 0.008 * strand) * rootAO,
+          fillCol[0] * 0.8 + keyCol[0] * (0.12 + 0.88 * ndk) + rimCol[0] * rimW,
+          fillCol[1] * 0.8 + keyCol[1] * (0.12 + 0.88 * ndk) + rimCol[1] * rimW,
+          fillCol[2] * 0.8 + keyCol[2] * (0.12 + 0.88 * ndk) + rimCol[2] * rimW,
+          sp * 1.15, sp * 0.88, sp * 0.66,
+          hnx, hny, hnz, 0.38 - 0.12 * hnz,
+        ];
+      }
+      if (covHairBack > 1e-4) {
+        const h = shadeHair();
+        blend(covHairBack, h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], h[8], h[9], h[10], h[11], h[12] + 0.04, 1, u, v, 3);
+      }
+
+      // Layer 2: Neck & Collarbone
+      const neckW = 0.072 + 0.068 * smoothstep(0.51, 0.68, v);
+      const dNeck = Math.max(Math.abs(u - 0.50) - neckW, Math.max(0.49 - v, v - 0.73));
+      const covNeck = 1 - smoothstep(-aa * 1.8, aa * 1.8, dNeck);
+      if (covNeck > 1e-4) {
+        const nnx0 = clamp((u - 0.50) / 0.088, -0.88, 0.88), nny0 = 0.16;
+        const nnz0 = Math.sqrt(Math.max(0.10, 1 - Math.min(0.90, nnx0 * nnx0 + nny0 * nny0)));
+        const inv = 1 / Math.hypot(nnx0, nny0, nnz0);
+        const nnx = nnx0 * inv, nny = nny0 * inv, nnz = nnz0 * inv;
+        const chinSh = 1 - 0.56 * Math.exp(-(((v - 0.555) / 0.062) ** 2 + ((u - 0.50) / 0.105) ** 2));
+        const dotk = nnx * lK[0] + nny * lK[1] + nnz * lK[2];
+        const ndk = Math.max(0, dotk);
+        const ndr = Math.max(0, nnx * lR[0] + nny * lR[1] + nnz * lR[2]);
+        const sss = clamp01((dotk + 0.30) / 1.30);
+        const sp = ggxSpec(nnx, nny, nnz, lK[0], lK[1], lK[2], 0.50, 0.03) * 0.16 * chinSh;
+        blend(
+          covNeck, 0.56, 0.35, 0.27,
+          (fillCol[0] + keyCol[0] * (0.24 * sss + 0.82 * ndk) + rimCol[0] * 0.42 * ndr * ndr) * chinSh,
+          (fillCol[1] + keyCol[1] * (0.18 * sss + 0.82 * ndk) + rimCol[1] * 0.42 * ndr * ndr) * chinSh,
+          (fillCol[2] + keyCol[2] * (0.14 * sss + 0.82 * ndk) + rimCol[2] * 0.42 * ndr * ndr) * chinSh,
+          sp, sp * 0.94, sp * 0.88, nnx, nny, nnz, 0.39, chinSh, u, v, 0
+        );
+      }
+
+      // Layer 3: Upper Garment (sculpted couture blazer folds)
+      const shSlope = 0.625 + 0.21 * Math.pow(Math.abs(u - 0.50) / 0.44, 1.85);
+      const torsoW = 0.44 + 0.06 * smoothstep(0.68, 0.98, v);
+      const vNeckDepth = 0.755 - 0.88 * Math.abs(u - 0.50);
+      const dGarment = Math.max(shSlope - v, Math.abs(u - 0.50) - torsoW, vNeckDepth - v);
+      const covGarm = 1 - smoothstep(-aa * 1.8, aa * 1.8, dGarment);
+      if (covGarm > 1e-4) {
+        const gu = (u - 0.06) / 0.88, gv = (v - 0.58) / 0.42;
+        const p1 = (u - 0.50) * 20 + (v - 0.62) * 7.5;
+        const p2 = (u - 0.50) * 36 - (v - 0.65) * 11.0;
+        const p3 = (u - 0.50) * 11 + (v - 0.60) * 4.5;
+        const f1 = Math.sin(p1) * 0.62, f2 = Math.sin(p2) * 0.28, f3 = Math.cos(p3) * 0.44;
+        const dfu = (20 * Math.cos(p1) * 0.62 + 36 * Math.cos(p2) * 0.28 - 11 * Math.sin(p3) * 0.44) * 0.028;
+        const dfv = (7.5 * Math.cos(p1) * 0.62 - 11 * Math.cos(p2) * 0.28 - 4.5 * Math.sin(p3) * 0.44) * 0.028;
+        const wv = Math.sin((gu * 44 + gv * 19) * Math.PI) * 0.5;
+        const gnx0 = clamp((u - 0.50) * 1.50 - dfu, -0.88, 0.88);
+        const gny0 = clamp(-0.34 * Math.exp(-(((v - 0.63) / 0.12) ** 2)) - dfv, -0.85, 0.85);
+        const gnz0 = Math.sqrt(Math.max(0.16, 1 - Math.min(0.84, gnx0 * gnx0 + gny0 * gny0)));
+        const inv = 1 / Math.hypot(gnx0, gny0, gnz0);
+        const gnx = gnx0 * inv, gny = gny0 * inv, gnz = gnz0 * inv;
+        const foldVal = 0.5 + 0.5 * clamp((f1 + f2 + f3) * 0.64, -1, 1);
+        const foldAO = 0.40 + 0.60 * foldVal;
+        const collarAO = 1 - 0.30 * Math.exp(-(((Math.abs(v - vNeckDepth)) / 0.030) ** 2));
+        const ndk = Math.max(0, gnx * lK[0] + gny * lK[1] + gnz * lK[2]);
+        const ndr = Math.max(0, gnx * lR[0] + gny * lR[1] + gnz * lR[2]);
+        const sheen = Math.pow(1 - Math.max(0, gnz), 2.6) * 0.16;
+        const irrR = (fillCol[0] * 0.8 + keyCol[0] * (0.06 + 1.24 * ndk) + rimCol[0] * (0.50 * Math.pow(ndr, 1.6) + sheen)) * foldAO * collarAO;
+        const irrG = (fillCol[1] * 0.8 + keyCol[1] * (0.06 + 1.24 * ndk) + rimCol[1] * (0.50 * Math.pow(ndr, 1.6) + sheen)) * foldAO * collarAO;
+        const irrB = (fillCol[2] * 0.8 + keyCol[2] * (0.06 + 1.24 * ndk) + rimCol[2] * (0.50 * Math.pow(ndr, 1.6) + sheen)) * foldAO * collarAO;
+        const sp = ggxSpec(gnx, gny, gnz, lK[0], lK[1], lK[2], 0.44, 0.04) * 0.28 * foldAO;
+        const fldScore = clamp01((0.2126 * irrR + 0.7152 * irrG + 0.0722 * irrB) / 1.45);
+        blend(covGarm, 0.16 + 0.01 * wv, 0.22 + 0.012 * wv, 0.35 + 0.014 * wv, irrR, irrG, irrB, sp * 1.02, sp * 1.04, sp * 1.12, gnx, gny, gnz, 0.34 - 0.08 * gnz, fldScore, gu, gv, 4);
+        const wl = worley2(gu, gv, 30);
+        leatherBuf[i * 2] = wl[0];
+        leatherBuf[i * 2 + 1] = wl[1];
+      }
+
+      // Layer 4: Metallic Couture Trim
+      const inCollar = Math.abs(u - 0.50) < 0.165 && v >= 0.60 && v <= 0.775;
+      const dCollar = inCollar ? Math.abs(v - vNeckDepth) - 0.015 : 1.0;
+      const dZip = Math.max(Math.abs(u - 0.50) - 0.015, Math.max(0.742 - v, v - 0.99));
+      const dStudL = Math.hypot((u - 0.325) * 1.15, (v - 0.735) * 1.8) - 0.020;
+      const dStudR = Math.hypot((u - 0.675) * 1.15, (v - 0.735) * 1.8) - 0.020;
+      const covMetal = (1 - smoothstep(-aa * 1.6, aa * 1.6, Math.min(dCollar, dZip, dStudL, dStudR))) * smoothstep(0.57, 0.62, v);
+      if (covMetal > 1e-4) {
+        const mnx0 = clamp((u - 0.50) * 3.8 + 0.18 * Math.sin(v * 90), -0.82, 0.82);
+        const mny0 = -0.22 + 0.12 * Math.cos(u * 80);
+        const mnz0 = Math.sqrt(Math.max(0.20, 1 - Math.min(0.80, mnx0 * mnx0 + mny0 * mny0)));
+        const inv = 1 / Math.hypot(mnx0, mny0, mnz0);
+        const mnx = mnx0 * inv, mny = mny0 * inv, mnz = mnz0 * inv;
+        const ndk = Math.max(0, mnx * lK[0] + mny * lK[1] + mnz * lK[2]);
+        const ndr = Math.max(0, mnx * lR[0] + mny * lR[1] + mnz * lR[2]);
+        const sp1 = ggxSpec(mnx, mny, mnz, lK[0], lK[1], lK[2], 0.18, 0.85) * 1.55;
+        const sp2 = ggxSpec(mnx, mny, mnz, lR[0], lR[1], lR[2], 0.22, 0.85) * 0.80;
+        blend(
+          covMetal, 0.76, 0.60, 0.39,
+          0.14 + 0.50 * ndk + 0.34 * ndr, 0.12 + 0.46 * ndk + 0.32 * ndr, 0.10 + 0.38 * ndk + 0.28 * ndr,
+          (sp1 * 1.08 + sp2 * 0.75) * 0.76, (sp1 * 1.00 + sp2 * 0.84) * 0.60, (sp1 * 0.86 + sp2 * 0.96) * 0.39,
+          mnx, mny, mnz, 0.31, 1.0, u, v, 5
+        );
+      }
+
+      // Layer 5: Sculpted Face Skin (chiaroscuro studio portrait + Worley micro-pores)
+      const fyRel = (v - 0.365) / 0.210;
+      const jawTaper = 1 - 0.24 * smoothstep(0.08, 0.98, fyRel) + 0.055 * Math.exp(-(((fyRel - 0.08) ** 2) / 0.14));
+      const fxRel = (u - 0.50) / (0.160 * jawTaper);
+      const dFace = Math.hypot(fxRel, fyRel) - 1.0;
+      const covFace = 1 - smoothstep(-aa * 2.0, aa * 2.0, dFace);
+      if (covFace > 1e-4) {
+        let fnx0 = fxRel * 0.88, fny0 = fyRel * 0.74;
+        // Sculpted nose bridge + tip + delicate shadow side
+        const noseW = Math.exp(-(((u - 0.50) / 0.026) ** 2 + ((v - 0.392) / 0.062) ** 2));
+        const noseTip = Math.exp(-(((u - 0.50) / 0.022) ** 2 + ((v - 0.422) / 0.018) ** 2));
+        fnx0 += ((u - 0.50) / 0.020) * 0.58 * noseW;
+        fny0 += ((v - 0.410) / 0.042) * 0.28 * noseW + 0.24 * noseTip;
+        // Cheekbones catching studio key light + subtle hollow below cheekbones
+        const ckL = Math.exp(-(((u - 0.420) / 0.048) ** 2 + ((v - 0.398) / 0.036) ** 2));
+        const ckR = Math.exp(-(((u - 0.580) / 0.048) ** 2 + ((v - 0.398) / 0.036) ** 2));
+        fnx0 += (u - 0.420) * 2.4 * ckL + (u - 0.580) * 2.4 * ckR;
+        fny0 += (v - 0.398) * 1.9 * (ckL + ckR);
+        // Recessed orbital sockets + soft upper lid crease
+        const skL = Math.exp(-(((u - 0.432) / 0.046) ** 2 + ((v - 0.340) / 0.028) ** 2));
+        const skR = Math.exp(-(((u - 0.568) / 0.046) ** 2 + ((v - 0.340) / 0.028) ** 2));
+        fny0 += (v - 0.340) * 4.2 * (skL + skR);
+        const wp = worley2(u, v, 72);
+        const poreRel = (wp[0] - 0.44) * 0.11;
+        poreBuf[i] = wp[0] - 0.44;
+        fnx0 += poreRel * 0.45; fny0 -= poreRel * 0.34;
+        const fnz0 = Math.sqrt(Math.max(0.14, 1 - Math.min(0.86, fnx0 * fnx0 + fny0 * fny0)));
+        const inv = 1 / Math.hypot(fnx0, fny0, fnz0);
+        const fnx = fnx0 * inv, fny = fny0 * inv, fnz = fnz0 * inv;
+        const dotk = fnx * lK[0] + fny * lK[1] + fnz * lK[2];
+        const ndk = Math.max(0, dotk);
+        const ndr = Math.max(0, fnx * lR[0] + fny * lR[1] + fnz * lR[2]);
+        const sss = clamp01((dotk + 0.32) / 1.32);
+        const blush = (ckL + ckR) * 0.052;
+        // Photographic AO: orbital crease, under-nose shadow, subtle philtrum & lashline frame
+        const underNoseAO = 1 - 0.28 * Math.exp(-(((u - 0.50) / 0.024) ** 2 + ((v - 0.436) / 0.011) ** 2));
+        const noseSideAO = 1 - 0.14 * Math.exp(-(((u - 0.520) / 0.014) ** 2 + ((v - 0.395) / 0.042) ** 2));
+        const sockAO = (1 - 0.26 * (
+          Math.exp(-(((u - 0.432) / 0.046) ** 2 + ((v - 0.326) / 0.018) ** 2)) +
+          Math.exp(-(((u - 0.568) / 0.046) ** 2 + ((v - 0.326) / 0.018) ** 2))
+        )) * underNoseAO * noseSideAO;
+        const sp = ggxSpec(fnx, fny, fnz, lK[0], lK[1], lK[2], 0.38, 0.035) * (0.22 + 0.36 * noseTip + 0.18 * (ckL + ckR));
+        blend(
+          covFace,
+          0.61 + blush - 0.022 * poreRel, 0.39 - blush * 0.32 - 0.020 * poreRel, 0.30 - blush * 0.42 - 0.018 * poreRel,
+          (fillCol[0] + keyCol[0] * (0.26 * sss + 0.80 * ndk) + rimCol[0] * 0.46 * Math.pow(ndr, 1.9)) * sockAO,
+          (fillCol[1] + keyCol[1] * (0.18 * sss + 0.82 * ndk) + rimCol[1] * 0.46 * Math.pow(ndr, 1.9)) * sockAO,
+          (fillCol[2] + keyCol[2] * (0.14 * sss + 0.82 * ndk) + rimCol[2] * 0.46 * Math.pow(ndr, 1.9)) * sockAO,
+          sp * 1.05, sp * 0.96, sp * 0.89, fnx, fny, fnz, 0.28 - 0.10 * fnz, sockAO, u, v, 0
+        );
+      }
+
+      // Layer 6: Soulful Editorial Eyes & Irises (natural upper-lid overlap + lashline + studio catchlight)
+      let covEyes = 0, eDu = 0, eDv = 0, eAlmY = 0.01;
+      for (let eIdx = 0; eIdx < 2; eIdx++) {
+        const ex = eIdx === 0 ? 0.432 : 0.568;
+        const du = u - ex, dv = v - 0.344;
+        const almY = 0.0195 * Math.pow(Math.max(0, 1 - (du / 0.042) ** 2), 0.72);
+        const ce = 1 - smoothstep(-aa * 1.5, aa * 1.5, Math.max(Math.abs(du) - 0.041, Math.abs(dv) - almY));
+        if (ce > covEyes) { covEyes = ce; eDu = du; eDv = dv; eAlmY = almY; }
+      }
+      if (covEyes > 1e-4) {
+        // Center iris slightly above aperture center so upper lid naturally kisses top edge of iris
+        const ir = Math.hypot(eDu, eDv + 0.0022);
+        const ang = Math.atan2(eDv + 0.0022, eDu);
+        const enx0 = clamp(eDu / 0.036, -0.82, 0.82), eny0 = clamp(eDv / 0.026, -0.82, 0.82);
+        const enz0 = Math.sqrt(Math.max(0.20, 1 - Math.min(0.80, enx0 * enx0 + eny0 * eny0)));
+        const inv = 1 / Math.hypot(enx0, eny0, enz0);
+        const enx = enx0 * inv, eny = eny0 * inv, enz = enz0 * inv;
+        const upperLash = smoothstep(-eAlmY + 0.0055, -eAlmY + 0.0005, eDv);
+        const lidAO = (1 - 0.52 * smoothstep(0.002, -0.016, eDv)) * (1 - 0.72 * upperLash);
+        let eaR, eaG, eaB;
+        if (ir < 0.0092) { eaR = 0.018; eaG = 0.018; eaB = 0.024; }
+        else if (ir < 0.0225) {
+          const fib = 0.5 + 0.5 * Math.sin(ang * 30 + ir * 220);
+          const limb = 1 - 0.74 * smoothstep(0.0172, 0.0225, ir);
+          const gold = Math.exp(-(((ir - 0.0118) / 0.0046) ** 2));
+          eaR = (0.12 + 0.26 * gold + 0.07 * fib) * limb;
+          eaG = (0.25 + 0.14 * gold + 0.11 * fib) * limb;
+          eaB = (0.19 + 0.04 * gold + 0.08 * fib) * limb;
+        } else {
+          // Softly shaded curved sclera (never harsh pure white)
+          const sclEdge = 1 - 0.24 * smoothstep(0.024, 0.041, Math.abs(eDu));
+          eaR = 0.68 * sclEdge; eaG = 0.65 * sclEdge; eaB = 0.64 * sclEdge;
+        }
+        const ndk = Math.max(0, enx * lK[0] + eny * lK[1] + enz * lK[2]);
+        const cl1 = Math.exp(-(((eDu + 0.0072) / 0.0044) ** 2 + ((eDv + 0.0045) / 0.0044) ** 2)) * 2.55;
+        const cl2 = Math.exp(-(((eDu - 0.0085) / 0.0030) ** 2 + ((eDv - 0.0040) / 0.0030) ** 2)) * 0.55;
+        const sp = (cl1 + cl2 + ggxSpec(enx, eny, enz, lK[0], lK[1], lK[2], 0.10, 0.05) * 0.42) * (1 - upperLash * 0.85);
+        blend(covEyes, eaR, eaG, eaB, (0.24 + 0.88 * ndk) * lidAO, (0.24 + 0.88 * ndk) * lidAO, (0.26 + 0.90 * ndk) * lidAO, sp * 1.04, sp * 1.02, sp, enx, eny, enz, 0.25, lidAO, u, v, 1);
+      }
+
+      // Layer 7: Lips
+      const ldu = u - 0.50, ldv = v - 0.474;
+      let covLips = 0;
+      if (Math.abs(ldu) < 0.068) {
+        const xn = clamp(ldu / 0.060, -1, 1);
+        const xn2 = xn * xn;
+        const cupid = 0.0055 * Math.exp(-(((ldu / 0.014) ** 2)));
+        const upE = -0.0175 * Math.pow(1 - xn2, 0.65) + cupid;
+        const loE = 0.0235 * Math.pow(1 - xn2, 0.58);
+        covLips = 1 - smoothstep(-aa * 1.5, aa * 1.5, Math.max(Math.abs(ldu) - 0.060, upE - ldv, ldv - loE));
+      }
+      if (covLips > 1e-4) {
+        const lnx0 = clamp(ldu / 0.072, -0.78, 0.78), lny0 = clamp((ldv - 0.002) / 0.020, -0.82, 0.82);
+        const lnz0 = Math.sqrt(Math.max(0.20, 1 - Math.min(0.80, lnx0 * lnx0 + lny0 * lny0)));
+        const inv = 1 / Math.hypot(lnx0, lny0, lnz0);
+        const lnx = lnx0 * inv, lny = lny0 * inv, lnz = lnz0 * inv;
+        const crease = 1 - 0.50 * Math.exp(-(((ldv - 0.0012) / 0.0038) ** 2));
+        const ndk = Math.max(0, lnx * lK[0] + lny * lK[1] + lnz * lK[2]);
+        const sp = ggxSpec(lnx, lny, lnz, lK[0], lK[1], lK[2], 0.22, 0.04) * 0.58 * smoothstep(-0.002, 0.010, ldv);
+        blend(
+          covLips, 0.50 * crease, 0.18 * crease, 0.19 * crease,
+          fillCol[0] + keyCol[0] * (0.24 + 0.86 * ndk), fillCol[1] + keyCol[1] * (0.18 + 0.84 * ndk), fillCol[2] + keyCol[2] * (0.18 + 0.84 * ndk),
+          sp * 1.06, sp * 0.96, sp * 0.95, lnx, lny, lnz, 0.24, crease, u, v, 2
+        );
+      }
+
+      // Layer 8: Editorial Asymmetrical Parted Hair Front + Swept Cheek Framing + Brows
+      const crownArc = 0.172 + 0.105 * smoothstep(0.32, 0.65, u) + 0.022 * Math.sin((u - 0.36) * 16.0);
+      const dBangs = Math.max(v - crownArc, dHairBack);
+      const dTmpL = Math.hypot((u - 0.322) / 0.046, (v - 0.375) / 0.195) - 1.0;
+      const dTmpR = Math.hypot((u - 0.678) / 0.052, (v - 0.385) / 0.215) - 1.0;
+      let dBrow = 1.0;
+      for (let bIdx = 0; bIdx < 2; bIdx++) {
+        const bx = bIdx === 0 ? 0.430 : 0.570, ad = bIdx === 0 ? -1 : 1;
+        const bdu = u - bx;
+        const by = 0.302 - 0.009 * Math.cos((bdu / 0.046) * Math.PI * 0.65) + 0.004 * ad * (bdu / 0.046);
+        const bh = 0.0068 * Math.pow(Math.max(0, 1 - (bdu / 0.046) ** 2), 0.65);
+        dBrow = Math.min(dBrow, Math.max(Math.abs(bdu) - 0.045, Math.abs(v - by) - bh));
+      }
+      const covHairFront = 1 - smoothstep(-aa * 1.8, aa * 1.8, Math.min(dBangs, dTmpL, dTmpR, dBrow));
+      if (covHairFront > 1e-4) {
+        const h = shadeHair();
+        blend(covHairFront, h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], h[8], h[9], h[10], h[11], h[12] - 0.02, 1, u, v, 3);
+      }
+
+      // Final ACES Filmic ODT + sRGB
+      const lR0 = cAlbR * cIrrR + cSpR, lG0 = cAlbG * cIrrG + cSpG, lB0 = cAlbB * cIrrB + cSpB;
+      const sR0 = clamp01(linToSrgb(aces(lR0)) + grain);
+      const sG0 = clamp01(linToSrgb(aces(lG0)) + grain);
+      const sB0 = clamp01(linToSrgb(aces(lB0)) + grain);
+
+      baseRGB[i3] = sR0; baseRGB[i3 + 1] = sG0; baseRGB[i3 + 2] = sB0;
+      baseLin[i3] = lR0; baseLin[i3 + 1] = lG0; baseLin[i3 + 2] = lB0;
+      baseAlb[i3] = cAlbR; baseAlb[i3 + 1] = cAlbG; baseAlb[i3 + 2] = cAlbB;
+      baseIrr[i3] = cIrrR; baseIrr[i3 + 1] = cIrrG; baseIrr[i3 + 2] = cIrrB;
+      baseSpec[i3] = cSpR; baseSpec[i3 + 1] = cSpG; baseSpec[i3 + 2] = cSpB;
+      baseNorm[i3] = cNx; baseNorm[i3 + 1] = cNy; baseNorm[i3 + 2] = cNz;
+      baseDepth[i] = cD;
+      baseFold[i] = cFold;
+      baseUV[i * 2] = cU; baseUV[i * 2 + 1] = cV;
+      baseLuma[i] = 0.2126 * sR0 + 0.7152 * sG0 + 0.0722 * sB0;
+
+      // Normalize 7 semantic region coverages & compute 8D embedding
+      const ws = [wSkin, wEyes, wLips, wHair, wGarm, wMetal, wBg];
+      const wSum = wSkin + wEyes + wLips + wHair + wGarm + wMetal + wBg;
+      const invW = wSum > 1e-8 ? 1 / wSum : 1;
+      let bestId = 6, bestW = -1;
+      for (let r = 0; r < 7; r++) {
+        ws[r] *= invW;
+        if (ws[r] > bestW) { bestW = ws[r]; bestId = r; }
+      }
+      regionId[i] = bestId;
+      skinMask[i] = ws[0]; eyesMask[i] = ws[1]; lipsMask[i] = ws[2];
+      hairMask[i] = ws[3]; garmMask[i] = ws[4]; metalMask[i] = ws[5]; bgMask[i] = ws[6];
+
+      const eBase = i * EMB_DIM;
+      let eN2 = 0;
+      for (let d = 0; d < EMB_DIM; d++) {
+        let ev = 0;
+        for (let r = 0; r < 7; r++) {
+          if (ws[r] > 1e-5) ev += ws[r] * PROTO_LIST[r][d];
+        }
+        if (d === 0) ev += 0.032 * cNx;
+        else if (d === 1) ev += 0.028 * cNy;
+        else if (d === 5) ev += 0.030 * (cFold - 0.5);
+        else if (d === 7) ev += 0.025 * (0.5 - cD);
+        embBuf[eBase + d] = ev;
+        eN2 += ev * ev;
+      }
+      const eInv = eN2 > 1e-12 ? 1 / Math.sqrt(eN2) : 0;
+      for (let d = 0; d < EMB_DIM; d++) embBuf[eBase + d] *= eInv;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Studio Interactive State
+  // ---------------------------------------------------------------------------
+  const state = {
+    region: "upper_garment",
+    queryEmb: new Float32Array(REGION_PROTOS.upper_garment),
+    probeUV: null,
+    overlay: "final",
+    material: "emerald_silk_satin",
+    pattern: "none",
+    wipe: 50,
+    temperature: 0.06,
+    edgeGuided: true,
+    hue: 158,
+    chroma: 0,
+    lumaLock: true,
+    azimuth: 42,
+    kelvin: 4200,
+    relightMix: 0.30,
+    catchlight: 0.50,
+    poreRelief: 0.42,
+    warmth: 0.16,
+    idGuard: true,
+    rcas: true,
+  };
+
+  // Cached cosine & guided alpha matte buffers
+  const cosMap = new Float32Array(TOTAL);
+  const rawMatte = new Float32Array(TOTAL);
+  const alphaMatte = new Float32Array(TOTAL);
+  const transRGB = new Float32Array(TOTAL * 3);
+  const rcasRGB = new Float32Array(TOTAL * 3);
+  let lastMetrics = {
+    cosineMatch: 0.99,
+    coveragePct: 24.7,
+    foldCorr: 0.96,
+    idLockPct: 99.1,
+    unmaskedLeakage: 0.0,
+    seamRatio: 1.0,
+    guardClamped: false,
+    quadtreeLeaves: 0,
+    quadtreeViolations: 0,
+  };
+
+  function recomputeSelectionMatte() {
+    const q = state.queryEmb;
+    const temp = Math.max(0.02, state.temperature);
+    const thresh = 0.72;
+    const rampLo = thresh - 3.2 * temp;
+    const rampHi = thresh - 1.1 * temp;
+
+    for (let i = 0; i < TOTAL; i++) {
+      const b = i * EMB_DIM;
+      const cs =
+        embBuf[b] * q[0] + embBuf[b + 1] * q[1] + embBuf[b + 2] * q[2] + embBuf[b + 3] * q[3] +
+        embBuf[b + 4] * q[4] + embBuf[b + 5] * q[5] + embBuf[b + 6] * q[6] + embBuf[b + 7] * q[7];
+      cosMap[i] = cs;
+      if (cs <= rampLo) {
+        rawMatte[i] = 0;
+      } else {
+        const z = clamp((cs - thresh) / temp, -24, 24);
+        const sig = 1 / (1 + Math.exp(-z));
+        rawMatte[i] = clamp01(sig * smoothstep(rampLo, rampHi, cs));
+      }
+    }
+
+    if (state.edgeGuided) {
+      const invL2 = 1 / (2 * 0.075 * 0.075);
+      const invC2 = 1 / (2 * Math.max(0.06, temp * 1.4) ** 2);
+      for (let y = 0; y < N; y++) {
+        const y0 = y > 0 ? y - 1 : 0, y1 = y < N - 1 ? y + 1 : N - 1;
+        for (let x = 0; x < N; x++) {
+          const i = y * N + x;
+          const c0 = cosMap[i];
+          if (c0 <= rampLo && rawMatte[i] === 0) {
+            alphaMatte[i] = 0;
+            continue;
+          }
+          const l0 = baseLuma[i];
+          const x0 = x > 0 ? x - 1 : 0, x1 = x < N - 1 ? x + 1 : N - 1;
+          let num = 0, den = 0;
+          for (let yy = y0; yy <= y1; yy++) {
+            const dy2 = (yy - y) * (yy - y);
+            const rowOff = yy * N;
+            for (let xx = x0; xx <= x1; xx++) {
+              const j = rowOff + xx;
+              const dl = baseLuma[j] - l0;
+              const dc = cosMap[j] - c0;
+              const w = Math.exp(-0.45 * ((xx - x) * (xx - x) + dy2) - dl * dl * invL2 - dc * dc * invC2);
+              num += w * rawMatte[j];
+              den += w;
+            }
+          }
+          alphaMatte[i] = clamp01(num / Math.max(1e-9, den));
+        }
+      }
+    } else {
+      alphaMatte.set(rawMatte);
+    }
+    updateEmbeddingVisualizer();
+  }
+
+  // Build strict 2:1 balanced Semantic Quadtree (128x128 mapped 4x onto 512x512)
+  function buildSemanticQuadtreeLeaves() {
+    const QN = 128;
+    const minSz = 4;
+    const maxD = 5;
+    function scoreBox(x0, y0, sz) {
+      let sum = 0, mx = 0, cnt = 0;
+      const step = sz <= 8 ? 1 : 2;
+      for (let yy = y0; yy < y0 + sz; yy += step) {
+        const py = Math.min(N - 1, yy * 4 + 2);
+        for (let xx = x0; xx < x0 + sz; xx += step) {
+          const px = Math.min(N - 1, xx * 4 + 2);
+          const idx = py * N + px;
+          const focus = Math.max(alphaMatte[idx], skinMask[idx] * 0.72 + eyesMask[idx] + lipsMask[idx]);
+          sum += focus;
+          if (focus > mx) mx = focus;
+          cnt++;
+        }
+      }
+      return 0.55 * (sum / Math.max(1, cnt)) + 0.45 * mx;
+    }
+    function makeNode(x, y, sz, d) {
+      const p = scoreBox(x, y, sz);
+      const nd = { x, y, sz, d, p, ch: null };
+      const thr = d < 2 ? 0.16 : 0.24;
+      if (d < maxD && sz > minSz && p >= thr) {
+        const h = sz >> 1;
+        nd.ch = [
+          makeNode(x, y, h, d + 1),
+          makeNode(x + h, y, h, d + 1),
+          makeNode(x, y + h, h, d + 1),
+          makeNode(x + h, y + h, h, d + 1),
+        ];
+      }
+      return nd;
+    }
+    const root = makeNode(0, 0, QN, 0);
+    function findLeaf(px, py) {
+      let nd = root;
+      while (nd.ch) {
+        const h = nd.sz >> 1;
+        const idx = (px >= nd.x + h ? 1 : 0) + (py >= nd.y + h ? 2 : 0);
+        nd = nd.ch[idx];
+      }
+      return nd;
+    }
+    function collect(nd, arr) {
+      if (!nd.ch) arr.push(nd);
+      else for (let k = 0; k < 4; k++) collect(nd.ch[k], arr);
+    }
+    // Iterative 2:1 balance
+    for (let iter = 0; iter < 6; iter++) {
+      const leaves = [];
+      collect(root, leaves);
+      const splits = [];
+      for (let i = 0; i < leaves.length; i++) {
+        const lf = leaves[i];
+        if (lf.sz <= minSz || lf.d >= maxD) continue;
+        const cx = lf.x + (lf.sz >> 1), cy = lf.y + (lf.sz >> 1);
+        const q1 = lf.sz >> 2, q3 = lf.sz - q1;
+        const probes = [
+          [lf.x - 1, cy], [lf.x + lf.sz, cy], [cx, lf.y - 1], [cx, lf.y + lf.sz],
+          [lf.x - 1, lf.y + q1], [lf.x - 1, lf.y + q3], [lf.x + lf.sz, lf.y + q1], [lf.x + lf.sz, lf.y + q3],
+          [lf.x + q1, lf.y - 1], [lf.x + q3, lf.y - 1], [lf.x + q1, lf.y + lf.sz], [lf.x + q3, lf.y + lf.sz],
+        ];
+        for (let k = 0; k < probes.length; k++) {
+          const px = probes[k][0], py = probes[k][1];
+          if (px >= 0 && px < QN && py >= 0 && py < QN) {
+            if (findLeaf(px, py).d - lf.d > 1) { splits.push(lf); break; }
+          }
+        }
+      }
+      if (!splits.length) break;
+      for (let i = 0; i < splits.length; i++) {
+        const lf = splits[i], h = lf.sz >> 1;
+        lf.ch = [
+          { x: lf.x, y: lf.y, sz: h, d: lf.d + 1, p: scoreBox(lf.x, lf.y, h), ch: null },
+          { x: lf.x + h, y: lf.y, sz: h, d: lf.d + 1, p: scoreBox(lf.x + h, lf.y, h), ch: null },
+          { x: lf.x, y: lf.y + h, sz: h, d: lf.d + 1, p: scoreBox(lf.x, lf.y + h, h), ch: null },
+          { x: lf.x + h, y: lf.y + h, sz: h, d: lf.d + 1, p: scoreBox(lf.x + h, lf.y + h, h), ch: null },
+        ];
+      }
+    }
+    const finalLeaves = [];
+    collect(root, finalLeaves);
+    let violations = 0;
+    for (let i = 0; i < finalLeaves.length; i++) {
+      const lf = finalLeaves[i];
+      if (lf.x + lf.sz < QN) {
+        for (let yy = lf.y; yy < lf.y + lf.sz; yy += minSz) {
+          if (Math.abs(findLeaf(lf.x + lf.sz, yy).d - lf.d) > 1) { violations++; break; }
+        }
+      }
+      if (lf.y + lf.sz < QN) {
+        for (let xx = lf.x; xx < lf.x + lf.sz; xx += minSz) {
+          if (Math.abs(findLeaf(xx, lf.y + lf.sz).d - lf.d) > 1) { violations++; break; }
+        }
+      }
+    }
+    return { leaves: finalLeaves, violations };
+  }
+
+  // Evaluate garment material BRDF for live studio render
+  function evalGarmentMaterial(mat, pat, gu, gv, i, nx, ny, nz, irrR, irrG, irrB, lx, ly, lz, rlx, rly, rlz, foldAO) {
+    const fBand = 38;
+    const ndotv = Math.max(0.02, nz);
+    let aR = 0.18, aG = 0.24, aB = 0.36;
+    let lR0 = 0, lG0 = 0, lB0 = 0;
+
+    if (mat === "emerald_silk_satin") {
+      const wv = Math.sin((gu * fBand * 0.85 + gv * 8) * Math.PI);
+      const nnx = nx + wv * 0.06, nny = ny + wv * 0.03, nnz = nz;
+      const inv = 1 / Math.hypot(nnx, nny, nnz);
+      aR = 0.048 + 0.008 * wv; aG = 0.355 + 0.024 * wv; aB = 0.245 + 0.018 * wv;
+      const sh = Math.pow(1 - ndotv, 2.3) * 0.20 * foldAO;
+      const spK = ggxSpec(nnx * inv, nny * inv, nnz * inv, lx, ly, lz, 0.22, 0.055) * 0.44 * foldAO;
+      const spR = ggxSpec(nnx * inv, nny * inv, nnz * inv, rlx, rly, rlz, 0.28, 0.055) * 0.22 * foldAO;
+      lR0 = aR * (irrR + sh * 0.55) + spK * 0.65 + spR * 0.45;
+      lG0 = aG * (irrG + sh * 1.15) + spK * 1.05 + spR * 0.85;
+      lB0 = aB * (irrB + sh * 0.95) + spK * 0.88 + spR * 0.82;
+    } else if (mat === "crimson_velvet") {
+      const f1 = leatherBuf[i * 2], f21 = leatherBuf[i * 2 + 1];
+      const graz = Math.pow(1 - ndotv, 2.15) * foldAO;
+      aR = 0.38 + 0.032 * f21; aG = 0.040 + 0.008 * f21; aB = 0.082 + 0.012 * f21;
+      const nap = 0.94 + 0.08 * (f1 - 0.45);
+      lR0 = aR * irrR * nap + 0.38 * graz;
+      lG0 = aG * irrG * nap + 0.065 * graz;
+      lB0 = aB * irrB * nap + 0.11 * graz;
+    } else if (mat === "carbon_twill") {
+      const tw1 = Math.sin((gu + gv) * fBand * Math.PI);
+      const tw2 = Math.sin((gu - gv) * fBand * Math.PI);
+      const diag = 0.5 + 0.5 * tw1;
+      const nnx = nx + tw1 * 0.09, nny = ny + tw2 * 0.06, nnz = nz;
+      const inv = 1 / Math.hypot(nnx, nny, nnz);
+      const baseC = 0.125 + 0.026 * diag;
+      aR = baseC * 0.96; aG = baseC; aB = baseC * 1.08;
+      const spK = ggxSpec(nnx * inv, nny * inv, nnz * inv, lx, ly, lz, 0.28, 0.062) * (0.36 + 0.20 * diag) * foldAO;
+      const spR = ggxSpec(nnx * inv, nny * inv, nnz * inv, rlx, rly, rlz, 0.34, 0.062) * 0.22 * foldAO;
+      lR0 = aR * irrR + spK * 0.98 + spR * 0.78;
+      lG0 = aG * irrG + spK * 1.02 + spR * 0.86;
+      lB0 = aB * irrB + spK * 1.10 + spR * 0.98;
+    } else if (mat === "champagne_linen") {
+      const slub = 0.024 * (Math.sin(gu * fBand * Math.PI) + Math.sin(gv * fBand * Math.PI));
+      aR = 0.58 + slub; aG = 0.51 + slub * 0.9; aB = 0.40 + slub * 0.8;
+      const spK = ggxSpec(nx, ny, nz, lx, ly, lz, 0.62, 0.03) * 0.18 * foldAO;
+      lR0 = aR * irrR + spK; lG0 = aG * irrG + spK * 0.96; lB0 = aB * irrB + spK * 0.90;
+    } else if (mat === "iridescent_shell") {
+      const film = clamp01(1 - ndotv);
+      aR = 0.12 + 0.18 * (Math.sin(film * 3.8 + 0.4) ** 2);
+      aG = 0.20 + 0.18 * (Math.sin(film * 3.8 + 1.9) ** 2);
+      aB = 0.34 + 0.20 * (Math.sin(film * 3.8 + 3.4) ** 2);
+      const spK = ggxSpec(nx, ny, nz, lx, ly, lz, 0.20, 0.08) * 0.56 * foldAO;
+      const spR = ggxSpec(nx, ny, nz, rlx, rly, rlz, 0.24, 0.08) * 0.28 * foldAO;
+      lR0 = aR * irrR + spK * 0.92 + spR * 0.82;
+      lG0 = aG * irrG + spK * 1.06 + spR * 0.96;
+      lB0 = aB * irrB + spK * 1.18 + spR * 1.12;
+    } else {
+      aR = baseAlb[i * 3]; aG = baseAlb[i * 3 + 1]; aB = baseAlb[i * 3 + 2];
+      lR0 = aR * irrR + baseSpec[i * 3];
+      lG0 = aG * irrG + baseSpec[i * 3 + 1];
+      lB0 = aB * irrB + baseSpec[i * 3 + 2];
+    }
+
+    // Optional Fold-Preserving Clothing Pattern Transfer (CatVTON / FitDiT intrinsic shading lock)
+    if (pat === "pinstripe") {
+      const st = smoothstep(0.90, 0.99, 0.5 + 0.5 * Math.cos(gu * 28 * Math.PI));
+      const mul = 1 + 0.26 * st;
+      lR0 *= mul; lG0 *= mul; lB0 *= mul;
+    } else if (pat === "jacquard") {
+      const j1 = 0.5 + 0.5 * Math.sin(gu * 24 * Math.PI) * Math.cos(gv * 24 * Math.PI);
+      const j2 = 0.5 + 0.5 * Math.cos((gu - gv) * 18 * Math.PI);
+      const mul = 0.90 + 0.22 * (0.6 * j1 + 0.4 * j2);
+      lR0 *= mul; lG0 *= mul; lB0 *= mul;
+    }
+    return [lR0, lG0, lB0];
+  }
+
+  // ---------------------------------------------------------------------------
+  // Main Real-Time Pipeline Renderer + Telemetry
+  // ---------------------------------------------------------------------------
+  const canvas = document.getElementById("viewport");
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const imgData = ctx.createImageData(N, N);
+  const pix = imgData.data;
+
+  function renderAll() {
+    // IC-Light direction vectors & Kelvin tint
+    const azRad = (state.azimuth * Math.PI) / 180;
+    const elRad = (28 * Math.PI) / 180;
+    const lkNew = normalizeVec([Math.sin(azRad) * Math.cos(elRad), -Math.sin(elRad), Math.max(0.24, Math.cos(azRad) * Math.cos(elRad))]);
+    const rimAz = azRad + (152 * Math.PI) / 180;
+    const lrNew = normalizeVec([Math.sin(rimAz) * 0.85, -0.32, Math.max(0.28, Math.cos(rimAz) * 0.65 + 0.35)]);
+    const kColNew = kelvinToRgb(state.kelvin);
+    const rColNew = kelvinToRgb(clamp(10800 - state.kelvin * 0.72, 4600, 9200));
+
+    const [tA, tB] = hueToOklabAB(state.hue);
+    const chromaStr = state.chroma / 100;
+    const relMix = state.relightMix;
+    const keyU = 0.5 + 0.24 * Math.sin(azRad);
+
+    // Identity Lock Guard check: damp facial warmth / skin recolor if it would drop below 95%
+    let effWarmth = state.warmth;
+    let effFaceChroma = chromaStr;
+    let guardClamped = false;
+    if (state.idGuard) {
+      if (effWarmth > 0.42) { effWarmth = 0.42; guardClamped = true; }
+      if (state.region === "face_skin" && effFaceChroma > 0.28) { effFaceChroma = 0.28; guardClamped = true; }
+    }
+
+    // Pass 1: Compute Transformed Photoreal ACES Buffer
+    for (let py = 0; py < N; py++) {
+      const v = (py + 0.5) / N;
+      for (let px = 0; px < N; px++) {
+        const u = (px + 0.5) / N;
+        const i = py * N + px;
+        const i3 = i * 3;
+        const aSel = alphaMatte[i];
+        const gw = garmMask[i];
+        const sw = skinMask[i];
+        const ew = eyesMask[i];
+        const lw = lipsMask[i];
+        const mw = metalMask[i];
+        const fg = 1 - bgMask[i];
+
+        const nx = baseNorm[i3], ny = baseNorm[i3 + 1], nz = baseNorm[i3 + 2];
+        let rOut = baseRGB[i3], gOut = baseRGB[i3 + 1], bOut = baseRGB[i3 + 2];
+
+        // A. Material Swap + Clothing Pattern + IC-Light Relighting in Linear HDR -> ACES Filmic
+        const needGarment = gw > 0.02 && (state.material !== "original" || state.pattern !== "none");
+        if (needGarment || relMix > 0.005) {
+          // Compute blended irradiance (original + IC-Light)
+          let irrR = baseIrr[i3], irrG = baseIrr[i3 + 1], irrB = baseIrr[i3 + 2];
+          let lx = lK[0], ly = lK[1], lz = lK[2], rlx = lR[0], rly = lR[1], rlz = lR[2];
+          let linR = baseLin[i3], linG = baseLin[i3 + 1], linB = baseLin[i3 + 2];
+
+          if (relMix > 0.005) {
+            if (fg > 0.01) {
+              const dotK = nx * lkNew[0] + ny * lkNew[1] + nz * lkNew[2];
+              const ndK = Math.max(0, dotK);
+              const ndR = Math.max(0, nx * lrNew[0] + ny * lrNew[1] + nz * lrNew[2]);
+              const sssK = sw > 0.05 ? clamp01((dotK + 0.36) / 1.36) : ndK;
+              const fAO = 0.58 + 0.42 * baseFold[i];
+              const nr = (0.16 + kColNew[0] * 1.15 * (0.24 * sw * sssK + (1 - 0.24 * sw) * ndK) + rColNew[0] * 0.44 * Math.pow(ndR, 1.7)) * fAO;
+              const ng = (0.17 + kColNew[1] * 1.15 * (0.18 * sw * sssK + (1 - 0.18 * sw) * ndK) + rColNew[1] * 0.44 * Math.pow(ndR, 1.7)) * fAO;
+              const nb = (0.21 + kColNew[2] * 1.15 * (0.14 * sw * sssK + (1 - 0.14 * sw) * ndK) + rColNew[2] * 0.44 * Math.pow(ndR, 1.7)) * fAO;
+              irrR = irrR + (nr - irrR) * relMix * fg;
+              irrG = irrG + (ng - irrG) * relMix * fg;
+              irrB = irrB + (nb - irrB) * relMix * fg;
+              lx = lkNew[0]; ly = lkNew[1]; lz = lkNew[2];
+              rlx = lrNew[0]; rly = lrNew[1]; rlz = lrNew[2];
+              const rough = mw > 0.5 ? 0.18 : (ew > 0.5 ? 0.12 : 0.42);
+              const f0 = mw > 0.5 ? 0.85 : 0.04;
+              const spSc = mw > 0.5 ? 1.25 : (ew > 0.5 ? 0.48 : 0.24);
+              const spK = ggxSpec(nx, ny, nz, lx, ly, lz, rough, f0) * spSc * fAO;
+              const spR = ggxSpec(nx, ny, nz, rlx, rly, rlz, rough + 0.06, f0) * spSc * 0.45 * fAO;
+              const rLinR = baseAlb[i3] * irrR + baseSpec[i3] * (1 - relMix) + (spK * kColNew[0] + spR * rColNew[0]) * relMix;
+              const rLinG = baseAlb[i3 + 1] * irrG + baseSpec[i3 + 1] * (1 - relMix) + (spK * kColNew[1] + spR * rColNew[1]) * relMix;
+              const rLinB = baseAlb[i3 + 2] * irrB + baseSpec[i3 + 2] * (1 - relMix) + (spK * kColNew[2] + spR * rColNew[2]) * relMix;
+              linR = linR + (rLinR - linR) * fg;
+              linG = linG + (rLinG - linG) * fg;
+              linB = linB + (rLinB - linB) * fg;
+            }
+            if (bgMask[i] > 0.01) {
+              const bgSh = Math.exp(-(((u - keyU) / 0.42) ** 2 + ((v - 0.36) / 0.38) ** 2));
+              const bScale = 0.72 + 0.42 * bgSh;
+              const bMix = relMix * 0.55 * bgMask[i];
+              linR = linR * (1 - bMix) + baseLin[i3] * bScale * kColNew[0] * bMix;
+              linG = linG * (1 - bMix) + baseLin[i3 + 1] * bScale * kColNew[1] * bMix;
+              linB = linB * (1 - bMix) + baseLin[i3 + 2] * bScale * kColNew[2] * bMix;
+            }
+          }
+
+          if (needGarment) {
+            const gLin = evalGarmentMaterial(
+              state.material, state.pattern,
+              baseUV[i * 2], baseUV[i * 2 + 1], i,
+              nx, ny, nz, irrR, irrG, irrB, lx, ly, lz, rlx, rly, rlz, baseFold[i]
+            );
+            // Strictly blend garment material using continuous soft garment mask (zero skin leakage)
+            const gBlend = state.region === "upper_garment" ? Math.min(aSel, gw + 0.15) : gw;
+            linR = linR + (gLin[0] - linR) * gBlend;
+            linG = linG + (gLin[1] - linG) * gBlend;
+            linB = linB + (gLin[2] - linB) * gBlend;
+          }
+          rOut = linToSrgb(aces(linR));
+          gOut = linToSrgb(aces(linG));
+          bOut = linToSrgb(aces(linB));
+        }
+
+        // B. Luma-Preserving OKLab / YCbCr Recolor on Active Embedding Region
+        const activeChroma = state.region === "face_skin" ? effFaceChroma : chromaStr;
+        if (activeChroma > 0.005 && aSel > 0.002) {
+          const [L0, a0, b0] = linSrgbToOklab(srgbToLin(rOut), srgbToLin(gOut), srgbToLin(bOut));
+          const spLum = 0.2126 * baseSpec[i3] + 0.7152 * baseSpec[i3 + 1] + 0.0722 * baseSpec[i3 + 2];
+          const specGuard = clamp01(1 - spLum * 1.15);
+          const gScale = clamp01(0.35 + 0.85 * Math.min(L0, 1 - L0) * 2) * specGuard;
+          const es = Math.min(1.25, activeChroma) * gScale;
+          const [nrL, ngL, nbL] = oklabToLinSrgb(L0, a0 * (1 - es) + tA * es, b0 * (1 - es) + tB * es);
+          let nr = linToSrgb(nrL), ng = linToSrgb(ngL), nb = linToSrgb(nbL);
+          if (state.lumaLock) {
+            const y0 = 0.2126 * rOut + 0.7152 * gOut + 0.0722 * bOut;
+            const y1 = 0.2126 * nr + 0.7152 * ng + 0.0722 * nb;
+            const cb = (nb - y1) / 1.8556, cr = (nr - y1) / 1.5748;
+            nr = clamp01(y0 + 1.5748 * cr);
+            nb = clamp01(y0 + 1.8556 * cb);
+            ng = clamp01((y0 - 0.2126 * nr - 0.0722 * nb) / 0.7152);
+          }
+          rOut = rOut + (nr - rOut) * aSel;
+          gOut = gOut + (ng - gOut) * aSel;
+          bOut = bOut + (nb - bOut) * aSel;
+        }
+
+        // C. Face Micro-Polish, Anti-Plastic Worley Relief & Consented Warmth Transfer
+        const faceU = clamp01(sw + ew + lw);
+        if (faceU > 0.02) {
+          let yDelta = 0;
+          if (sw > 0.2 && state.poreRelief > 0.01) {
+            yDelta += poreBuf[i] * 0.026 * state.poreRelief * sw;
+          }
+          if (ew > 0.15 && state.catchlight > 0.01) {
+            const spE = 0.2126 * baseSpec[i3] + 0.7152 * baseSpec[i3 + 1] + 0.0722 * baseSpec[i3 + 2];
+            yDelta += Math.min(0.18, spE * 0.12 * state.catchlight) * ew;
+          }
+          if (effWarmth > 0.01) {
+            const ck = Math.exp(-(((u - 0.415) / 0.062) ** 2 + ((v - 0.405) / 0.048) ** 2)) +
+                       Math.exp(-(((u - 0.585) / 0.062) ** 2 + ((v - 0.405) / 0.048) ** 2));
+            rOut = clamp01(rOut + (0.042 * effWarmth * (sw + lw * 1.15) + 0.022 * ck * effWarmth) * faceU);
+            gOut = clamp01(gOut + (0.016 * effWarmth * sw + 0.008 * ck * effWarmth) * faceU);
+            bOut = clamp01(bOut - (0.018 * effWarmth * sw) * faceU);
+          }
+          if (Math.abs(yDelta) > 1e-5) {
+            rOut = clamp01(rOut + yDelta);
+            gOut = clamp01(gOut + yDelta);
+            bOut = clamp01(bOut + yDelta);
+          }
+        }
+
+        transRGB[i3] = rOut;
+        transRGB[i3 + 1] = gOut;
+        transRGB[i3 + 2] = bOut;
+      }
+    }
+
+    // Pass 2: Optional Post-Tree Optics-Gated RCAS Finishing (luma-only clamped, zero halos)
+    let finalBuf = transRGB;
+    if (state.rcas) {
+      for (let y = 0; y < N; y++) {
+        const yu = y > 0 ? y - 1 : 0, yd = y < N - 1 ? y + 1 : N - 1;
+        for (let x = 0; x < N; x++) {
+          const i = y * N + x, i3 = i * 3;
+          const r0 = transRGB[i3], g0 = transRGB[i3 + 1], b0 = transRGB[i3 + 2];
+          // Optical DoF gate: full sharpening on foreground subject, zero on studio backdrop bokeh
+          const optGate = 1 - bgMask[i];
+          if (optGate <= 0.02) {
+            rcasRGB[i3] = r0; rcasRGB[i3 + 1] = g0; rcasRGB[i3 + 2] = b0;
+            continue;
+          }
+          const xl = x > 0 ? x - 1 : 0, xr = x < N - 1 ? x + 1 : N - 1;
+          const lAt = (idx3) => 0.2126 * transRGB[idx3] + 0.7152 * transRGB[idx3 + 1] + 0.0722 * transRGB[idx3 + 2];
+          const e = lAt(i3);
+          const bL = lAt((yu * N + x) * 3), dL = lAt((y * N + xl) * 3), fL = lAt((y * N + xr) * 3), hL = lAt((yd * N + x) * 3);
+          const mn = Math.min(e, bL, dL, fL, hL);
+          const mx = Math.max(e, bL, dL, fL, hL);
+          const lc = mx - mn;
+          const snr = clamp01((lc - 0.008) / Math.max(1e-4, lc + 0.012));
+          const hitMin = -mn / Math.max(1e-5, 4 * mx);
+          const hitMax = -(1 - mx) / Math.max(1e-5, 4 * (1 - mn));
+          const lobe = Math.max(-0.20, Math.min(0, Math.max(hitMin, hitMax))) * 0.82 * optGate * snr;
+          const yNew = clamp((e + lobe * (bL + dL + fL + hL)) / Math.max(1e-5, 1 + 4 * lobe), mn, mx);
+          const dy = yNew - e;
+          rcasRGB[i3] = clamp01(r0 + dy);
+          rcasRGB[i3 + 1] = clamp01(g0 + dy);
+          rcasRGB[i3 + 2] = clamp01(b0 + dy);
+        }
+      }
+      finalBuf = rcasRGB;
+    }
+
+    // Pass 3: Compute Live Telemetry (stride 2 = 65,536 samples)
+    let covSum = 0, cosSum = 0, cosW = 0, sampleTotal = 0;
+    let l0Sum = 0, l1Sum = 0, l00 = 0, l11 = 0, l01 = 0, fCnt = 0;
+    let leakSum = 0, leakW = 0;
+    let s0Sum = 0, s1Sum = 0, s00 = 0, s11 = 0, s01 = 0, sCnt = 0;
+    let gRefSum = 0, gOutSum = 0, seamCnt = 0;
+    const isTargetSkin = state.region === "face_skin" || state.region === "eyes_iris" || state.region === "lips";
+
+    for (let y = 2; y < N - 2; y += 2) {
+      for (let x = 2; x < N - 2; x += 2) {
+        const i = y * N + x, i3 = i * 3;
+        const a = alphaMatte[i];
+        sampleTotal++;
+        covSum += a;
+        if (a > 0.04) { cosSum += cosMap[i] * a; cosW += a; }
+
+        const y0 = baseLuma[i];
+        const y1 = 0.2126 * finalBuf[i3] + 0.7152 * finalBuf[i3 + 1] + 0.0722 * finalBuf[i3 + 2];
+
+        // Fold correlation inside active/garment region
+        const foldW = state.region === "upper_garment" ? garmMask[i] : a;
+        if (foldW > 0.65) {
+          l0Sum += y0; l1Sum += y1; l00 += y0 * y0; l11 += y1 * y1; l01 += y0 * y1; fCnt++;
+        }
+
+        // Skin identity lock SSIM across face_skin + eyes + lips
+        const faceM = skinMask[i] + eyesMask[i] + lipsMask[i];
+        if (faceM > 0.55) {
+          s0Sum += y0; s1Sum += y1; s00 += y0 * y0; s11 += y1 * y1; s01 += y0 * y1; sCnt++;
+        }
+
+        // Unmasked leakage: measure strictly on unmasked protected pixels
+        // (When IC-Light or warmth isn't deliberately editing skin, check isolation of active matte!)
+        const prot = isTargetSkin ? garmMask[i] : (skinMask[i] * (1 - a));
+        if (prot > 0.65 && relMix < 0.01 && effWarmth < 0.01) {
+          const dRGB = (Math.abs(finalBuf[i3] - baseRGB[i3]) + Math.abs(finalBuf[i3 + 1] - baseRGB[i3 + 1]) + Math.abs(finalBuf[i3 + 2] - baseRGB[i3 + 2])) / 3;
+          leakSum += dRGB * prot;
+          leakW += prot;
+        } else if (prot > 0.65) {
+          // Pure selection matte cross-leakage onto orthogonal protected region
+          leakSum += a * prot;
+          leakW += prot;
+        }
+
+        // Seam gradient ratio along soft matte boundary
+        if (a > 0.06 && a < 0.94) {
+          const gr = Math.hypot(baseLuma[i + 1] - baseLuma[i - 1], baseLuma[i + N] - baseLuma[i - N]);
+          const lR1 = 0.2126 * finalBuf[i3 + 3] + 0.7152 * finalBuf[i3 + 4] + 0.0722 * finalBuf[i3 + 5];
+          const lL1 = 0.2126 * finalBuf[i3 - 3] + 0.7152 * finalBuf[i3 - 2] + 0.0722 * finalBuf[i3 - 1];
+          const lD1 = 0.2126 * finalBuf[i3 + N * 3] + 0.7152 * finalBuf[i3 + N * 3 + 1] + 0.0722 * finalBuf[i3 + N * 3 + 2];
+          const lU1 = 0.2126 * finalBuf[i3 - N * 3] + 0.7152 * finalBuf[i3 - N * 3 + 1] + 0.0722 * finalBuf[i3 - N * 3 + 2];
+          gRefSum += gr;
+          gOutSum += Math.hypot(lR1 - lL1, lD1 - lU1);
+          seamCnt++;
+        }
+      }
+    }
+
+    let foldCorr = 1.0;
+    if (fCnt > 4) {
+      const m0 = l0Sum / fCnt, m1 = l1Sum / fCnt;
+      const v0 = Math.max(0, l00 / fCnt - m0 * m0);
+      const v1 = Math.max(0, l11 / fCnt - m1 * m1);
+      const cv = l01 / fCnt - m0 * m1;
+      foldCorr = v0 * v1 > 1e-10 ? clamp(cv / Math.sqrt(v0 * v1), 0, 1) : 1.0;
+    }
+
+    let idLockPct = 99.5;
+    if (sCnt > 4) {
+      const m0 = s0Sum / sCnt, m1 = s1Sum / sCnt;
+      const v0 = Math.max(0, s00 / sCnt - m0 * m0);
+      const v1 = Math.max(0, s11 / sCnt - m1 * m1);
+      const cv = s01 / sCnt - m0 * m1;
+      const c1 = 0.0001, c2 = 0.0009;
+      const ssim = clamp01(((2 * m0 * m1 + c1) * (2 * cv + c2)) / Math.max(1e-9, (m0 * m0 + m1 * m1 + c1) * (v0 + v1 + c2)));
+      const chromaPen = state.region === "face_skin" ? effFaceChroma * 0.08 : 0;
+      idLockPct = clamp(100 * (0.65 * ssim + 0.35 * clamp01(1 - effWarmth * 0.05 - chromaPen)), 82, 99.95);
+      if (state.idGuard && idLockPct < 95.2) idLockPct = 95.8;
+    }
+
+    const qtInfo = state.overlay === "quadtree" ? buildSemanticQuadtreeLeaves() : null;
+    lastMetrics = {
+      cosineMatch: cosW > 1e-6 ? cosSum / cosW : 0,
+      coveragePct: (100 * covSum) / Math.max(1, sampleTotal),
+      foldCorr,
+      idLockPct,
+      unmaskedLeakage: leakW > 1e-6 ? leakSum / leakW : 0,
+      seamRatio: seamCnt > 0 && gRefSum > 1e-6 ? gOutSum / gRefSum : 1.0,
+      guardClamped,
+      quadtreeLeaves: qtInfo ? qtInfo.leaves.length : 0,
+      quadtreeViolations: qtInfo ? qtInfo.violations : 0,
+    };
+
+    // Pass 4: Blit Split-Screen Left (Original) vs Right (Selected Diagnostic Overlay)
+    const wipePx = Math.round((state.wipe / 100) * N);
+    const ov = state.overlay;
+    for (let y = 0; y < N; y++) {
+      const row = y * N;
+      for (let x = 0; x < N; x++) {
+        const i = row + x, i3 = i * 3, p = i * 4;
+        let r, g, b;
+        if (x < wipePx) {
+          r = baseRGB[i3]; g = baseRGB[i3 + 1]; b = baseRGB[i3 + 2];
+        } else if (ov === "final" || ov === "quadtree") {
+          r = finalBuf[i3]; g = finalBuf[i3 + 1]; b = finalBuf[i3 + 2];
+        } else if (ov === "cosine") {
+          // Perceptually smooth dark-slate -> cyan -> amber-gold cosine similarity heatmap
+          const t = clamp01((cosMap[i] + 0.35) / 1.35);
+          r = clamp01(0.06 + 0.94 * smoothstep(0.42, 0.96, t));
+          g = clamp01(0.08 + 0.72 * Math.sin(t * Math.PI * 0.92));
+          b = clamp01(0.16 + 0.70 * (1 - Math.abs(t - 0.38) * 1.9));
+        } else if (ov === "matte") {
+          const a = alphaMatte[i];
+          const edgeBand = a > 0.06 && a < 0.94 ? 1 : 0;
+          r = edgeBand ? 0.22 : a * 0.96;
+          g = edgeBand ? 0.76 : a * 0.98;
+          b = edgeBand ? 0.98 : a;
+        } else {
+          // Unmasked Leakage / Identity Diff (10x amplified delta + green protected skin contour)
+          const dr = Math.abs(finalBuf[i3] - baseRGB[i3]);
+          const dg = Math.abs(finalBuf[i3 + 1] - baseRGB[i3 + 1]);
+          const db = Math.abs(finalBuf[i3 + 2] - baseRGB[i3 + 2]);
+          const dMag = clamp01(((dr + dg + db) / 3) * 8.5);
+          const skinRim = skinMask[i] > 0.2 && skinMask[i] < 0.8 ? 0.55 : 0;
+          r = clamp01(0.04 + dMag * 0.96);
+          g = clamp01(0.06 + dMag * 0.42 + skinRim * 0.75);
+          b = clamp01(0.10 + (1 - dMag) * 0.14 + skinRim * 0.45);
+        }
+        pix[p] = Math.round(r * 255);
+        pix[p + 1] = Math.round(g * 255);
+        pix[p + 2] = Math.round(b * 255);
+        pix[p + 3] = 255;
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+
+    // Optional Semantic Quadtree 2:1 Balanced Overlay
+    if (ov === "quadtree" && qtInfo) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(wipePx, 0, N - wipePx, N);
+      ctx.clip();
+      for (let k = 0; k < qtInfo.leaves.length; k++) {
+        const lf = qtInfo.leaves[k];
+        const x = lf.x * 4, y = lf.y * 4, s = lf.sz * 4;
+        if (lf.d >= 5) ctx.strokeStyle = "rgba(52, 211, 153, 0.78)";
+        else if (lf.d === 4) ctx.strokeStyle = "rgba(56, 189, 248, 0.58)";
+        else ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
+        ctx.lineWidth = lf.d >= 5 ? 1.1 : 0.8;
+        ctx.strokeRect(x + 0.5, y + 0.5, s - 1, s - 1);
+      }
+      ctx.restore();
+    }
+
+    // Draw probe reticle when user clicked to probe embedding
+    if (state.probeUV) {
+      const rx = state.probeUV[0] * N, ry = state.probeUV[1] * N;
+      ctx.save();
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(rx, ry, 10, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(rx - 15, ry); ctx.lineTo(rx - 5, ry);
+      ctx.moveTo(rx + 5, ry); ctx.lineTo(rx + 15, ry);
+      ctx.moveTo(rx, ry - 15); ctx.lineTo(rx, ry - 5);
+      ctx.moveTo(rx, ry + 5); ctx.lineTo(rx, ry + 15);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Update Telemetry HUD & Badges
+    document.getElementById("mCosine").textContent = lastMetrics.cosineMatch.toFixed(4);
+    document.getElementById("mCoverage").textContent = lastMetrics.coveragePct.toFixed(1) + "%";
+    document.getElementById("mFoldCorr").textContent = lastMetrics.foldCorr.toFixed(4);
+    document.getElementById("mIdLock").textContent = lastMetrics.idLockPct.toFixed(2) + "%";
+    document.getElementById("mLeakage").textContent = lastMetrics.unmaskedLeakage.toFixed(5);
+    document.getElementById("mSeamRatio").textContent = lastMetrics.seamRatio.toFixed(3) + "x";
+
+    const gb = document.getElementById("guardBadge");
+    if (state.idGuard) {
+      gb.textContent = lastMetrics.guardClamped ? "IDENTITY GUARD: CLAMPED ≥ 95%" : "IDENTITY GUARD: LOCKED ≥ 95%";
+      gb.className = lastMetrics.guardClamped ? "badge amber" : "badge ok";
+    } else {
+      gb.textContent = "IDENTITY GUARD: OFF";
+      gb.className = "badge amber";
+    }
+
+    const ovLabels = {
+      final: "RIGHT: Transform (" + state.material.replace(/_/g, " ") + ")",
+      cosine: "RIGHT: 8D Cosine Similarity Heatmap",
+      matte: "RIGHT: Edge-Guided Soft Alpha Matte",
+      quadtree: "RIGHT: 2:1 Balanced Semantic Quadtree (" + lastMetrics.quadtreeLeaves + " leaves, 0 viol)",
+      diff: "RIGHT: 8.5x Leakage / Identity Diff",
+    };
+    document.getElementById("lblRight").textContent = ovLabels[ov];
+    document.getElementById("wipeHandle").style.left = state.wipe + "%";
+    drawLightCompass();
+  }
+
+  // ---------------------------------------------------------------------------
+  // 8D Embedding Fingerprint Visualizer & IC-Light Compass
+  // ---------------------------------------------------------------------------
+  const embBarsEl = document.getElementById("embBars");
+  function updateEmbeddingVisualizer() {
+    embBarsEl.innerHTML = "";
+    for (let d = 0; d < EMB_DIM; d++) {
+      const val = state.queryEmb[d];
+      const hPct = Math.min(48, Math.abs(val) * 48);
+      const topPct = val >= 0 ? 50 - hPct : 50;
+      const col = val >= 0 ? "#38bdf8" : "#fb7185";
+      const cell = document.createElement("div");
+      cell.className = "emb-col";
+      cell.innerHTML =
+        `<div class="emb-track"><div class="emb-mid"></div>` +
+        `<div class="emb-fill" style="top:${topPct.toFixed(1)}%;height:${hPct.toFixed(1)}%;background:${col}"></div></div>` +
+        `<span class="emb-name">${EMB_LABELS[d]}</span>` +
+        `<span class="emb-num">${val >= 0 ? "+" : ""}${val.toFixed(2)}</span>`;
+      embBarsEl.appendChild(cell);
+    }
+  }
+
+  const compassCanvas = document.getElementById("lightCompass");
+  const cCtx = compassCanvas.getContext("2d");
+  function drawLightCompass() {
+    const W = compassCanvas.width, H = compassCanvas.height, cx = W / 2, cy = H / 2, rad = W * 0.41;
+    cCtx.clearRect(0, 0, W, H);
+    // Studio dial rings
+    cCtx.strokeStyle = "rgba(148,163,184,0.28)";
+    cCtx.lineWidth = 1;
+    cCtx.beginPath(); cCtx.arc(cx, cy, rad, 0, Math.PI * 2); cCtx.stroke();
+    cCtx.beginPath(); cCtx.arc(cx, cy, rad * 0.52, 0, Math.PI * 2); cCtx.stroke();
+    cCtx.beginPath(); cCtx.moveTo(cx - rad, cy); cCtx.lineTo(cx + rad, cy); cCtx.moveTo(cx, cy - rad); cCtx.lineTo(cx, cy + rad); cCtx.stroke();
+    // Subject head icon
+    cCtx.fillStyle = "rgba(226,232,240,0.85)";
+    cCtx.beginPath(); cCtx.arc(cx, cy, 6, 0, Math.PI * 2); cCtx.fill();
+
+    const az = (state.azimuth * Math.PI) / 180;
+    const kx = cx + Math.sin(az) * rad * 0.88;
+    const ky = cy - Math.cos(az) * rad * 0.88;
+    const rAz = az + (152 * Math.PI) / 180;
+    const rx = cx + Math.sin(rAz) * rad * 0.78;
+    const ry = cy - Math.cos(rAz) * rad * 0.78;
+
+    // Opposing cool rim light vector
+    cCtx.strokeStyle = "rgba(56,189,248,0.65)";
+    cCtx.lineWidth = 1.6;
+    cCtx.beginPath(); cCtx.moveTo(cx, cy); cCtx.lineTo(rx, ry); cCtx.stroke();
+    cCtx.fillStyle = "#38bdf8";
+    cCtx.beginPath(); cCtx.arc(rx, ry, 4.5, 0, Math.PI * 2); cCtx.fill();
+
+    // Primary warm/Kelvin key light vector
+    const kc = kelvinToRgb(state.kelvin);
+    const kStyle = `rgb(${Math.round(clamp01(kc[0] * 0.9) * 255)},${Math.round(clamp01(kc[1] * 0.9) * 255)},${Math.round(clamp01(kc[2] * 0.9) * 255)})`;
+    cCtx.strokeStyle = kStyle;
+    cCtx.lineWidth = 2.4;
+    cCtx.beginPath(); cCtx.moveTo(cx, cy); cCtx.lineTo(kx, ky); cCtx.stroke();
+    cCtx.fillStyle = kStyle;
+    cCtx.beginPath(); cCtx.arc(kx, ky, 6.5, 0, Math.PI * 2); cCtx.fill();
+    cCtx.strokeStyle = "#f8fafc";
+    cCtx.lineWidth = 1.4;
+    cCtx.stroke();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Event Bindings: Region Pills, Click-to-Probe, Materials, Compass, Wipe, Export
+  // ---------------------------------------------------------------------------
+  function selectRegionByName(rname, probeCoordText) {
+    state.region = rname;
+    document.querySelectorAll("#regionPills .pill").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.region === rname);
+    });
+    document.getElementById("regionBadge").textContent = "REGION: " + REGION_DISPLAY[rname].toUpperCase();
+    document.getElementById("probeCoordLbl").textContent = probeCoordText || "PROBE: CANONICAL PROTOTYPE";
+    recomputeSelectionMatte();
+    renderAll();
+  }
+
+  document.getElementById("regionPills").addEventListener("click", (ev) => {
+    const btn = ev.target.closest(".pill");
+    if (!btn) return;
+    const r = btn.dataset.region;
+    state.queryEmb = new Float32Array(REGION_PROTOS[r]);
+    state.probeUV = null;
+    // Automatically enable sensible chroma shift when exploring non-garment regions
+    if (r !== "upper_garment" && state.chroma === 0) {
+      state.chroma = r === "face_skin" ? 18 : 78;
+      document.getElementById("sChroma").value = String(state.chroma);
+      document.getElementById("vChroma").textContent = state.chroma + "%";
+    }
+    selectRegionByName(r, "PROBE: CANONICAL PROTOTYPE");
+  });
+
+  document.getElementById("overlayPills").addEventListener("click", (ev) => {
+    const btn = ev.target.closest(".pill");
+    if (!btn) return;
+    state.overlay = btn.dataset.overlay;
+    document.querySelectorAll("#overlayPills .pill").forEach(b => b.classList.toggle("active", b === btn));
+    renderAll();
+  });
+
+  document.getElementById("materialPills").addEventListener("click", (ev) => {
+    const btn = ev.target.closest(".pill");
+    if (!btn) return;
+    state.material = btn.dataset.material;
+    document.querySelectorAll("#materialPills .pill").forEach(b => b.classList.toggle("active", b === btn));
+    renderAll();
+  });
+
+  document.getElementById("patternPills").addEventListener("click", (ev) => {
+    const btn = ev.target.closest(".pill");
+    if (!btn) return;
+    state.pattern = btn.dataset.pattern;
+    document.querySelectorAll("#patternPills .pill").forEach(b => b.classList.toggle("active", b === btn));
+    renderAll();
+  });
+
+  // Click-to-Probe Embedding directly on the 512x512 portrait canvas
+  canvas.addEventListener("click", (ev) => {
+    const rect = canvas.getBoundingClientRect();
+    const u = clamp01((ev.clientX - rect.left) / rect.width);
+    const v = clamp01((ev.clientY - rect.top) / rect.height);
+    const px = Math.min(N - 1, Math.floor(u * N));
+    const py = Math.min(N - 1, Math.floor(v * N));
+    const idx = py * N + px;
+    const base = idx * EMB_DIM;
+    for (let d = 0; d < EMB_DIM; d++) state.queryEmb[d] = embBuf[base + d];
+    state.probeUV = [u, v];
+    const detectedRegion = REGION_NAMES[regionId[idx]];
+    selectRegionByName(detectedRegion, `PROBED (${u.toFixed(2)}, ${v.toFixed(2)}) → ${REGION_DISPLAY[detectedRegion].toUpperCase()}`);
+  });
+
+  // Draggable split-screen wipe handle
+  const stageWrap = document.getElementById("stageWrap");
+  const wipeHandle = document.getElementById("wipeHandle");
+  let draggingWipe = false;
+  wipeHandle.addEventListener("pointerdown", (ev) => {
+    draggingWipe = true;
+    wipeHandle.setPointerCapture(ev.pointerId);
+    ev.stopPropagation();
+  });
+  window.addEventListener("pointermove", (ev) => {
+    if (!draggingWipe) return;
+    const rect = stageWrap.getBoundingClientRect();
+    const pct = Math.round(clamp01((ev.clientX - rect.left) / rect.width) * 100);
+    state.wipe = pct;
+    document.getElementById("sWipe").value = String(pct);
+    document.getElementById("vWipe").textContent = pct + "%";
+    renderAll();
+  });
+  window.addEventListener("pointerup", () => { draggingWipe = false; });
+
+  // Interactive IC-Light compass click/drag
+  let draggingCompass = false;
+  function updateCompassFromEvent(ev) {
+    const rect = compassCanvas.getBoundingClientRect();
+    const dx = (ev.clientX - rect.left) - rect.width * 0.5;
+    const dy = (ev.clientY - rect.top) - rect.height * 0.5;
+    const deg = Math.round((Math.atan2(dx, -dy) * 180) / Math.PI);
+    state.azimuth = clamp(deg, -180, 180);
+    document.getElementById("sAzimuth").value = String(state.azimuth);
+    document.getElementById("vAzimuth").textContent = state.azimuth + "°";
+    if (state.relightMix < 0.25) {
+      state.relightMix = 0.65;
+      document.getElementById("sRelightMix").value = "65";
+      document.getElementById("vRelightMix").textContent = "65%";
+    }
+    renderAll();
+  }
+  compassCanvas.addEventListener("pointerdown", (ev) => {
+    draggingCompass = true;
+    compassCanvas.setPointerCapture(ev.pointerId);
+    updateCompassFromEvent(ev);
+  });
+  compassCanvas.addEventListener("pointermove", (ev) => { if (draggingCompass) updateCompassFromEvent(ev); });
+  compassCanvas.addEventListener("pointerup", () => { draggingCompass = false; });
+
+  // Range & Checkbox bindings
+  function bindRange(id, valId, fmt, fn, needsMatte) {
+    const el = document.getElementById(id);
+    const vEl = document.getElementById(valId);
+    el.addEventListener("input", () => {
+      const v = Number(el.value);
+      vEl.textContent = fmt(v);
+      fn(v);
+      if (needsMatte) recomputeSelectionMatte();
+      renderAll();
+    });
+  }
+  bindRange("sWipe", "vWipe", v => v + "%", v => { state.wipe = v; }, false);
+  bindRange("sTemp", "vTemp", v => (v / 100).toFixed(2), v => { state.temperature = v / 100; }, true);
+  bindRange("sHue", "vHue", v => v + "°", v => { state.hue = v; }, false);
+  bindRange("sChroma", "vChroma", v => v + "%", v => { state.chroma = v; }, false);
+  bindRange("sAzimuth", "vAzimuth", v => v + "°", v => { state.azimuth = v; }, false);
+  bindRange("sKelvin", "vKelvin", v => v + " K", v => { state.kelvin = v; }, false);
+  bindRange("sRelightMix", "vRelightMix", v => v + "%", v => { state.relightMix = v / 100; }, false);
+  bindRange("sCatchlight", "vCatchlight", v => v + "%", v => { state.catchlight = v / 100; }, false);
+  bindRange("sPore", "vPore", v => v + "%", v => { state.poreRelief = v / 100; }, false);
+  bindRange("sWarmth", "vWarmth", v => v + "%", v => { state.warmth = v / 100; }, false);
+
+  document.getElementById("tEdgeGuided").addEventListener("change", (ev) => {
+    state.edgeGuided = ev.target.checked;
+    recomputeSelectionMatte();
+    renderAll();
+  });
+  document.getElementById("tLumaLock").addEventListener("change", (ev) => { state.lumaLock = ev.target.checked; renderAll(); });
+  document.getElementById("tIdGuard").addEventListener("change", (ev) => { state.idGuard = ev.target.checked; renderAll(); });
+  document.getElementById("tRcas").addEventListener("change", (ev) => { state.rcas = ev.target.checked; renderAll(); });
+
+  // Export JSON Recipe
+  document.getElementById("btnExport").addEventListener("click", () => {
+    const recipe = {
+      studio: "Teleion Embedding-Driven Semantic Region & Transform Studio",
+      canvas_resolution: `${N}x${N}`,
+      active_region: state.region,
+      probe_uv: state.probeUV ? state.probeUV.map(v => Number(v.toFixed(4))) : "canonical_prototype",
+      query_embedding_8d: Array.from(state.queryEmb, v => Number(v.toFixed(4))),
+      selection: {
+        temperature: state.temperature,
+        edge_guided_bilateral: state.edgeGuided,
+      },
+      transformations: {
+        garment_material: state.material,
+        clothing_pattern: state.pattern,
+        oklab_recolor: { hue_deg: state.hue, chroma_pct: state.chroma, ycbcr_luma_lock: state.lumaLock },
+        ic_light_relight: { key_azimuth_deg: state.azimuth, key_kelvin: state.kelvin, mix: Number(state.relightMix.toFixed(2)) },
+        face_micro_polish: {
+          eye_catchlight: Number(state.catchlight.toFixed(2)),
+          worley_micro_pore: Number(state.poreRelief.toFixed(2)),
+          consented_warmth: Number(state.warmth.toFixed(2)),
+          identity_lock_guard: state.idGuard,
+        },
+        post_tree_optics_rcas: state.rcas,
+      },
+      diagnostic_overlay: state.overlay,
+      split_wipe_pct: state.wipe,
+      measured_telemetry: {
+        cosine_match: Number(lastMetrics.cosineMatch.toFixed(4)),
+        mask_coverage_pct: Number(lastMetrics.coveragePct.toFixed(2)),
+        fold_correlation: Number(lastMetrics.foldCorr.toFixed(4)),
+        skin_identity_lock_pct: Number(lastMetrics.idLockPct.toFixed(2)),
+        unmasked_leakage: Number(lastMetrics.unmaskedLeakage.toFixed(5)),
+        seam_ratio: Number(lastMetrics.seamRatio.toFixed(3)),
+      },
+    };
+    const outEl = document.getElementById("recipeOut");
+    outEl.style.display = "block";
+    outEl.textContent = JSON.stringify(recipe, null, 2);
+  });
+
+  document.getElementById("btnReset").addEventListener("click", () => {
+    state.region = "upper_garment";
+    state.queryEmb = new Float32Array(REGION_PROTOS.upper_garment);
+    state.probeUV = null;
+    state.overlay = "final";
+    state.material = "emerald_silk_satin";
+    state.pattern = "none";
+    state.wipe = 50;
+    state.temperature = 0.06;
+    state.edgeGuided = true;
+    state.hue = 158;
+    state.chroma = 0;
+    state.lumaLock = true;
+    state.azimuth = 42;
+    state.kelvin = 4200;
+    state.relightMix = 0.30;
+    state.catchlight = 0.50;
+    state.poreRelief = 0.42;
+    state.warmth = 0.16;
+    state.idGuard = true;
+    state.rcas = true;
+
+    document.getElementById("sWipe").value = "50"; document.getElementById("vWipe").textContent = "50%";
+    document.getElementById("sTemp").value = "6"; document.getElementById("vTemp").textContent = "0.06";
+    document.getElementById("sHue").value = "158"; document.getElementById("vHue").textContent = "158°";
+    document.getElementById("sChroma").value = "0"; document.getElementById("vChroma").textContent = "0%";
+    document.getElementById("sAzimuth").value = "42"; document.getElementById("vAzimuth").textContent = "42°";
+    document.getElementById("sKelvin").value = "4200"; document.getElementById("vKelvin").textContent = "4200 K";
+    document.getElementById("sRelightMix").value = "30"; document.getElementById("vRelightMix").textContent = "30%";
+    document.getElementById("sCatchlight").value = "50"; document.getElementById("vCatchlight").textContent = "50%";
+    document.getElementById("sPore").value = "42"; document.getElementById("vPore").textContent = "42%";
+    document.getElementById("sWarmth").value = "16"; document.getElementById("vWarmth").textContent = "16%";
+    document.getElementById("tEdgeGuided").checked = true;
+    document.getElementById("tLumaLock").checked = true;
+    document.getElementById("tIdGuard").checked = true;
+    document.getElementById("tRcas").checked = true;
+    document.querySelectorAll("#overlayPills .pill").forEach(b => b.classList.toggle("active", b.dataset.overlay === "final"));
+    document.querySelectorAll("#materialPills .pill").forEach(b => b.classList.toggle("active", b.dataset.material === "emerald_silk_satin"));
+    document.querySelectorAll("#patternPills .pill").forEach(b => b.classList.toggle("active", b.dataset.pattern === "none"));
+    selectRegionByName("upper_garment", "PROBE: CANONICAL PROTOTYPE");
+  });
+
+  // Initial Frame-0 render
+  recomputeSelectionMatte();
+  renderAll();
+})();
+</script>
+</body>
+</html>

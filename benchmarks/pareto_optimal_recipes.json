@@ -1,0 +1,209 @@
+{
+  "name": "Closed-Loop Multi-Objective Evolutionary Pareto Auto-Tuner",
+  "total_evaluated": 20,
+  "pareto_frontier_count": 6,
+  "profiles": {
+    "cinema_4k_archival": {
+      "params": {
+        "w_semantic": 0.1395,
+        "w_laplacian": 0.3278,
+        "w_curvature": 0.1943,
+        "w_foveation": 0.3383,
+        "w_noise": 0.3312,
+        "threshold": 0.2681,
+        "clamp_strength": 0.0571
+      },
+      "metrics": {
+        "psnr_db": 41.15,
+        "ssim": 0.9889,
+        "hf_retention": 0.9734,
+        "seam_ratio": 0.9794,
+        "compute_savings_pct": 43.95,
+        "leaf_count": 574,
+        "valid_2_to_1": true
+      }
+    },
+    "realtime_60fps_webgl": {
+      "params": {
+        "w_semantic": 0.1647,
+        "w_laplacian": 0.2993,
+        "w_curvature": 0.2759,
+        "w_foveation": 0.26,
+        "w_noise": 0.38,
+        "threshold": 0.3843,
+        "clamp_strength": 0.061
+      },
+      "metrics": {
+        "psnr_db": 39.31,
+        "ssim": 0.9852,
+        "hf_retention": 0.9641,
+        "seam_ratio": 1.0397,
+        "compute_savings_pct": 49.22,
+        "leaf_count": 520,
+        "valid_2_to_1": true
+      }
+    },
+    "macro_pbr_detail": {
+      "params": {
+        "w_semantic": 0.1395,
+        "w_laplacian": 0.3278,
+        "w_curvature": 0.1943,
+        "w_foveation": 0.3383,
+        "w_noise": 0.3312,
+        "threshold": 0.2681,
+        "clamp_strength": 0.0571
+      },
+      "metrics": {
+        "psnr_db": 41.15,
+        "ssim": 0.9889,
+        "hf_retention": 0.9734,
+        "seam_ratio": 0.9794,
+        "compute_savings_pct": 43.95,
+        "leaf_count": 574,
+        "valid_2_to_1": true
+      }
+    },
+    "balanced_knee": {
+      "params": {
+        "w_semantic": 0.1395,
+        "w_laplacian": 0.3278,
+        "w_curvature": 0.1943,
+        "w_foveation": 0.3383,
+        "w_noise": 0.3312,
+        "threshold": 0.2681,
+        "clamp_strength": 0.0571
+      },
+      "metrics": {
+        "psnr_db": 41.15,
+        "ssim": 0.9889,
+        "hf_retention": 0.9734,
+        "seam_ratio": 0.9794,
+        "compute_savings_pct": 43.95,
+        "leaf_count": 574,
+        "valid_2_to_1": true
+      }
+    }
+  },
+  "pareto_frontier": [
+    {
+      "params": {
+        "w_semantic": 0.1395,
+        "w_laplacian": 0.3278,
+        "w_curvature": 0.1943,
+        "w_foveation": 0.3383,
+        "w_noise": 0.3312,
+        "threshold": 0.2681,
+        "clamp_strength": 0.0571
+      },
+      "metrics": {
+        "psnr_db": 41.15,
+        "ssim": 0.9889,
+        "hf_retention": 0.9734,
+        "seam_ratio": 0.9794,
+        "compute_savings_pct": 43.95,
+        "leaf_count": 574,
+        "valid_2_to_1": true
+      }
+    },
+    {
+      "params": {
+        "w_semantic": 0.1647,
+        "w_laplacian": 0.2993,
+        "w_curvature": 0.2759,
+        "w_foveation": 0.26,
+        "w_noise": 0.38,
+        "threshold": 0.3843,
+        "clamp_strength": 0.061
+      },
+      "metrics": {
+        "psnr_db": 39.31,
+        "ssim": 0.9852,
+        "hf_retention": 0.9641,
+        "seam_ratio": 1.0397,
+        "compute_savings_pct": 49.22,
+        "leaf_count": 520,
+        "valid_2_to_1": true
+      }
+    },
+    {
+      "params": {
+        "w_semantic": 0.2915,
+        "w_laplacian": 0.2826,
+        "w_curvature": 0.272,
+        "w_foveation": 0.154,
+        "w_noise": 0.3224,
+        "threshold": 0.3753,
+        "clamp_strength": 0.1532
+      },
+      "metrics": {
+        "psnr_db": 35.85,
+        "ssim": 0.9772,
+        "hf_retention": 0.9312,
+        "seam_ratio": 1.5656,
+        "compute_savings_pct": 50.98,
+        "leaf_count": 502,
+        "valid_2_to_1": true
+      }
+    },
+    {
+      "params": {
+        "w_semantic": 0.3374,
+        "w_laplacian": 0.241,
+        "w_curvature": 0.2747,
+        "w_foveation": 0.1468,
+        "w_noise": 0.2703,
+        "threshold": 0.3879,
+        "clamp_strength": 0.1656
+      },
+      "metrics": {
+        "psnr_db": 34.24,
+        "ssim": 0.9715,
+        "hf_retention": 0.9185,
+        "seam_ratio": 1.4753,
+        "compute_savings_pct": 57.13,
+        "leaf_count": 439,
+        "valid_2_to_1": true
+      }
+    },
+    {
+      "params": {
+        "w_semantic": 0.3416,
+        "w_laplacian": 0.2693,
+        "w_curvature": 0.2561,
+        "w_foveation": 0.1331,
+        "w_noise": 0.3226,
+        "threshold": 0.3955,
+        "clamp_strength": 0.2062
+      },
+      "metrics": {
+        "psnr_db": 33.42,
+        "ssim": 0.9673,
+        "hf_retention": 0.9065,
+        "seam_ratio": 1.6229,
+        "compute_savings_pct": 57.71,
+        "leaf_count": 433,
+        "valid_2_to_1": true
+      }
+    },
+    {
+      "params": {
+        "w_semantic": 0.2337,
+        "w_laplacian": 0.3755,
+        "w_curvature": 0.1584,
+        "w_foveation": 0.2324,
+        "w_noise": 0.2692,
+        "threshold": 0.4197,
+        "clamp_strength": 0.3636
+      },
+      "metrics": {
+        "psnr_db": 30.37,
+        "ssim": 0.9498,
+        "hf_retention": 0.8521,
+        "seam_ratio": 2.1227,
+        "compute_savings_pct": 61.82,
+        "leaf_count": 391,
+        "valid_2_to_1": true
+      }
+    }
+  ]
+}

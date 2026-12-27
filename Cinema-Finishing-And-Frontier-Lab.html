@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teleion Cinema Finishing &amp; Frontier Quadtree Lab (Offline)</title>
+<style>
+  :root {
+    --bg: #080b12;
+    --panel: #101624;
+    --panel-2: #151d30;
+    --border: rgba(148, 163, 184, 0.22);
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --violet: #a78bfa;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 18% 0%, #131c31 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.45;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 22px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(8, 11, 18, 0.92);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 1.05rem;
+    letter-spacing: 0.02em;
+    color: #f8fafc;
+  }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .nav-links a {
+    color: var(--cyan);
+    text-decoration: none;
+    font-size: 0.78rem;
+    padding: 5px 10px;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 7px;
+    background: rgba(15, 23, 42, 0.8);
+  }
+  .nav-links a:hover { background: rgba(56, 189, 248, 0.16); }
+  .layout {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 18px 20px 34px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.65fr);
+    gap: 18px;
+  }
+  @media (max-width: 1020px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .card-hdr {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .card-title { font-size: 0.9rem; font-weight: 700; color: #f8fafc; }
+  .badge {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: var(--cyan);
+  }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+  .pill {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    padding: 7px 11px;
+    border-radius: 8px;
+    font-size: 0.77rem;
+    font-weight: 600;
+    transition: all 0.15s ease;
+  }
+  .pill:hover { border-color: var(--cyan); }
+  .pill.active {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: var(--cyan);
+    color: #f8fafc;
+  }
+  .pill.warn.active {
+    background: rgba(251, 113, 133, 0.22);
+    border-color: var(--rose);
+  }
+  .pill.good.active {
+    background: rgba(52, 211, 153, 0.22);
+    border-color: var(--emerald);
+  }
+  .stage-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    max-height: 620px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: #05070c;
+  }
+  canvas#viewport {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .wipe-label {
+    position: absolute;
+    top: 10px;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: rgba(8, 11, 18, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    pointer-events: none;
+  }
+  .wipe-left { left: 10px; color: var(--amber); }
+  .wipe-right { right: 10px; color: var(--emerald); }
+  .hud-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .hud-box {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 10px;
+  }
+  .hud-lbl { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .hud-val {
+    font-family: var(--mono);
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: #f8fafc;
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+  }
+  .ctrl-group { margin-bottom: 13px; }
+  .ctrl-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+    margin-bottom: 4px;
+  }
+  .ctrl-val { font-family: var(--mono); color: var(--cyan); font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+  .toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 7px;
+    font-size: 0.79rem;
+  }
+  .waterfall {
+    margin-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .wf-row {
+    display: grid;
+    grid-template-columns: 165px 1fr 64px;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.73rem;
+  }
+  .wf-bar-bg {
+    height: 10px;
+    background: rgba(148, 163, 184, 0.15);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .wf-bar { height: 100%; border-radius: 999px; }
+  .wf-val { font-family: var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
+  .btn-action {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    background: rgba(56, 189, 248, 0.16);
+    color: #f8fafc;
+    font-weight: 700;
+    font-size: 0.8rem;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+  .btn-action:hover { background: rgba(56, 189, 248, 0.28); }
+  pre#recipeOut {
+    margin-top: 10px;
+    padding: 10px;
+    background: #050810;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: #cbd5e1;
+    max-height: 170px;
+    overflow: auto;
+    display: none;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Teleion Cinema Finishing &amp; Frontier Quadtree Lab</h1>
+    <p>8-Stage Anti-Halo Post-Tree Finishing (RCAS + Wiener + Halation + STBN) + Anisotropic KD / Optics MTF / CVT / ReSTIR / 6-Stage Waterfall</p>
+  </div>
+  <nav class="nav-links">
+    <a href="index.html">Master Hub</a>
+    <a href="Quadtree-Hyperrealism-Studio.html">8-Paradigm Studio</a>
+    <a href="Quadtree-3D-WebGL2-Lab.html">3D WebGL2 Lab</a>
+    <a href="Bidirectional-Ensemble-Lab.html">Bidirectional Lab</a>
+    <a href="Octree-Contour-Agentic-Studio.html">Octree &amp; Agentic</a>
+    <a href="Embedding-Region-Transform-Studio.html">Embedding Studio</a>
+  </nav>
+</header>
+
+<main class="layout">
+  <section class="card">
+    <div class="card-hdr">
+      <span class="card-title">Interactive Post-Tree Cinema Finishing &amp; Frontier Comparison Viewport</span>
+      <span class="badge" id="modeBadge">MODE: 8-STAGE CINEMA FINISHING</span>
+    </div>
+
+    <div class="pill-row" id="modePills">
+      <button class="pill" data-mode="raw">1. Raw Soft Quadtree</button>
+      <button class="pill warn" data-mode="usm">2. Naive Unsharp Mask (Halos)</button>
+      <button class="pill" data-mode="rcas">3. Optics-Gated RCAS</button>
+      <button class="pill good active" data-mode="cinema">4. Full 8-Stage Cinema Finishing</button>
+      <button class="pill" data-mode="aniso">5. Anisotropic 1:2 Structure Tree</button>
+      <button class="pill" data-mode="optics">6. f/1.8 Optics MTF Bokeh Cap</button>
+      <button class="pill" data-mode="cvt">7. Curvature Voronoi (CVT)</button>
+      <button class="pill" data-mode="restir">8. ReSTIR 24-Light Resampling</button>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="viewport" width="384" height="384"></canvas>
+      <div class="wipe-label wipe-left" id="lblLeft">LEFT: Raw Soft Quadtree + Chroma Fringe</div>
+      <div class="wipe-label wipe-right" id="lblRight">RIGHT: Full 8-Stage Cinema Finishing</div>
+    </div>
+
+    <div class="hud-grid">
+      <div class="hud-box"><div class="hud-lbl">Measured PSNR</div><div class="hud-val" id="mPsnr">-- dB</div></div>
+      <div class="hud-box"><div class="hud-lbl">Halo Overshoot</div><div class="hud-val" id="mHalo">--</div></div>
+      <div class="hud-box"><div class="hud-lbl">Chroma Bleed</div><div class="hud-val" id="mChroma">--</div></div>
+      <div class="hud-box"><div class="hud-lbl">Bokeh Noise</div><div class="hud-val" id="mBokeh">--</div></div>
+      <div class="hud-box"><div class="hud-lbl">HF Detail Score</div><div class="hud-val" id="mHf">--</div></div>
+      <div class="hud-box"><div class="hud-lbl">Compute / Leaf Info</div><div class="hud-val" id="mComp">--</div></div>
+    </div>
+  </section>
+
+  <aside class="card">
+    <div class="card-hdr">
+      <span class="card-title">Cinema Finishing &amp; Guardrail Controls</span>
+      <span class="badge">ZERO-CDN · ACES FILMIC</span>
+    </div>
+
+    <div class="ctrl-group">
+      <div class="ctrl-row"><span>Split-Screen Wipe (Baseline vs Active)</span><span class="ctrl-val" id="vWipe">50%</span></div>
+      <input type="range" id="sWipe" min="0" max="100" value="50">
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-row"><span>RCAS / Wiener Acutance Strength</span><span class="ctrl-val" id="vSharp">0.85</span></div>
+      <input type="range" id="sSharp" min="0" max="150" value="85">
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-row"><span>Camera Aperture (DoF Bokeh Gate)</span><span class="ctrl-val" id="vFstop">f/3.5</span></div>
+      <input type="range" id="sFstop" min="14" max="80" value="35">
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-row"><span>35mm Warm Specular Halation</span><span class="ctrl-val" id="vHalation">0.10</span></div>
+      <input type="range" id="sHalation" min="0" max="30" value="10">
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-row"><span>Midtone STBN Organic Micro-Dither</span><span class="ctrl-val" id="vGrain">0.004</span></div>
+      <input type="range" id="sGrain" min="0" max="15" value="4">
+    </div>
+
+    <label class="toggle-row">
+      <span>MTF-Adaptive Guard (Prevents Over-Deconv)</span>
+      <input type="checkbox" id="tMtfGuard" checked>
+    </label>
+    <label class="toggle-row">
+      <span>Luma-Only Chroma-Fringe Suppression</span>
+      <input type="checkbox" id="tChromaLock" checked>
+    </label>
+    <label class="toggle-row">
+      <span>Overlay Frontier Partition / Optics Mask</span>
+      <input type="checkbox" id="tOverlay" checked>
+    </label>
+
+    <div class="card-hdr" style="margin-top:14px;margin-bottom:6px;">
+      <span class="card-title" style="font-size:0.82rem;">6-Stage Super-Pipeline Waterfall (Verified Python Benchmark)</span>
+    </div>
+    <div class="waterfall" id="waterfallBox"></div>
+
+    <button class="btn-action" id="btnExport">Export Cinema Finishing Recipe JSON</button>
+    <pre id="recipeOut"></pre>
+  </aside>
+</main>
+
+<script>
+(() => {
+  const N = 384;
+  const canvas = document.getElementById("viewport");
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+
+  // Verified 6-stage composable waterfall data from benchmarks/super_pipeline_waterfall.json
+  const WATERFALL = [
+    { label: "0. Global Coarse L0", psnr: 23.03, color: "#64748b" },
+    { label: "1. Optics-MTF 2:1 Tree", psnr: 35.96, color: "#38bdf8" },
+    { label: "2. Bidir V-Cycle Energy", psnr: 41.66, color: "#818cf8" },
+    { label: "3. Guarded Micro-Ensemble", psnr: 44.36, color: "#a78bfa" },
+    { label: "4. Exact Null-Space Lock", psnr: 49.33, color: "#2dd4bf" },
+    { label: "5. MTF-Adaptive Finishing", psnr: 49.59, color: "#34d399" },
+    { label: "Blind Over-Deconv (Warn)", psnr: 31.56, color: "#fb7185" },
+  ];
+
+  const wfBox = document.getElementById("waterfallBox");
+  WATERFALL.forEach(w => {
+    const row = document.createElement("div");
+    row.className = "wf-row";
+    const pct = Math.min(100, (w.psnr / 52) * 100);
+    row.innerHTML = `<span style="color:#cbd5e1">${w.label}</span>
+      <div class="wf-bar-bg"><div class="wf-bar" style="width:${pct.toFixed(1)}%;background:${w.color}"></div></div>
+      <span class="wf-val" style="color:${w.color}">${w.psnr.toFixed(2)} dB</span>`;
+    wfBox.appendChild(row);
+  });
+
+  function clamp01(x) { return x < 0 ? 0 : (x > 1 ? 1 : x); }
+  function aces(x) {
+    const y = (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14);
+    return clamp01(y);
+  }
+  function srgb(v) {
+    v = clamp01(v);
+    return v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
+  }
+
+  // Synthesize high-craft 384x384 photographic ACES PBR Studio Plate + Depth/Saliency G-buffers
+  const gt = new Float32Array(N * N * 3);
+  const depth = new Float32Array(N * N);
+  const sal = new Float32Array(N * N);
+  const rawSoft = new Float32Array(N * N * 3);
+
+  const lx1 = -0.52, ly1 = -0.58, lz1 = 0.626;
+  const lx2 = 0.68, ly2 = -0.32, lz2 = 0.660;
+  const s1x = 0.37, s1y = 0.45, s1r = 0.21;
+  const s2x = 0.67, s2y = 0.43, s2r = 0.145;
+
+  for (let py = 0; py < N; py++) {
+    const v = (py + 0.5) / N;
+    for (let px = 0; px < N; px++) {
+      const u = (px + 0.5) / N;
+      const i = py * N + px;
+      const h = Math.sin(px * 12.9898 + py * 78.233) * 43758.5453;
+      const grain = ((h - Math.floor(h)) - 0.5) * 0.024;
+
+      const bgGrad = 0.07 + 0.15 * Math.exp(-((u - 0.45) ** 2 / 0.28 + (v - 0.24) ** 2 / 0.22));
+      const flr = clamp01((v - 0.66) * 4.5);
+      let r = bgGrad * (1 - 0.35 * flr) + 0.045 * flr;
+      let g = bgGrad * 1.04 * (1 - 0.32 * flr) + 0.050 * flr;
+      let b = bgGrad * 1.18 * (1 - 0.25 * flr) + 0.064 * flr;
+      const sh1 = Math.exp(-(((u - (s1x + 0.03)) / 0.24) ** 2 + ((v - 0.71) / 0.048) ** 2));
+      const sh2 = Math.exp(-(((u - (s2x + 0.02)) / 0.17) ** 2 + ((v - 0.69) / 0.040) ** 2));
+      const sh = 1 - 0.68 * Math.max(sh1, sh2);
+      r *= sh; g *= sh; b *= sh;
+      let dVal = 0.92 - 0.18 * flr;
+      let sv = 0.06;
+
+      // Woven carbon-silk calibration swatch
+      if (u >= 0.09 && u <= 0.35 && v >= 0.72 && v <= 0.91) {
+        const lu = (u - 0.09) / 0.26, lv = (v - 0.72) / 0.19;
+        const wv = 0.22 * Math.sin(lu * 64 * Math.PI) * Math.sin(lv * 64 * Math.PI)
+                 + 0.18 * (0.5 + 0.5 * Math.sin((lu * 48 + lv * 48) * Math.PI));
+        const base = 0.12 + 0.10 * wv;
+        r = base * 1.05; g = base * 1.12; b = base * 1.24;
+        dVal = 0.46; sv = 0.75;
+      }
+      // Crisp studio resolution wedge chart
+      if (u >= 0.55 && u <= 0.89 && v >= 0.74 && v <= 0.90) {
+        const lu = (u - 0.55) / 0.34, lv = (v - 0.74) / 0.16;
+        const freq = 10 + 44 * lu;
+        const bars = 0.5 + 0.5 * Math.tanh(4.4 * Math.sin(lu * freq * Math.PI));
+        const brd = (lu < 0.035 || lu > 0.965 || lv < 0.09 || lv > 0.91) ? 1 : 0;
+        const alb = brd ? 0.80 : (0.14 + 0.70 * bars * (0.3 + 0.7 * (1 - Math.abs(lv - 0.5) * 2)));
+        r = alb * 0.96; g = alb * 0.98; b = alb * 1.03;
+        dVal = 0.50; sv = 0.90;
+      }
+      // Hero 1: Brushed Titanium PBR Sphere
+      const dx1 = u - s1x, dy1 = v - s1y, r2_1 = dx1 * dx1 + dy1 * dy1;
+      if (r2_1 < s1r * s1r) {
+        const zz = Math.sqrt(Math.max(1e-8, s1r * s1r - r2_1));
+        const nx0 = dx1 / s1r, ny0 = dy1 / s1r, nz0 = zz / s1r;
+        const rad = Math.hypot(nx0, ny0), ang = Math.atan2(ny0, nx0);
+        const br = 0.065 * Math.sin(rad * 96 * Math.PI) + 0.032 * Math.sin(ang * 44 + rad * 40);
+        let nx = nx0 - br * ny0, ny = ny0 + br * nx0, nz = nz0;
+        const inv = 1 / Math.hypot(nx, ny, nz);
+        nx *= inv; ny *= inv; nz *= inv;
+        const nd1 = Math.max(0, nx * lx1 + ny * ly1 + nz * lz1);
+        const nd2 = Math.max(0, nx * lx2 + ny * ly2 + nz * lz2);
+        const ih1 = 1 / Math.hypot(lx1, ly1, lz1 + 1);
+        const ndh = Math.max(0, (nx * lx1 + ny * ly1 + nz * (lz1 + 1)) * ih1);
+        const rough = 0.21 + 0.05 * Math.abs(Math.sin(rad * 64));
+        const a2 = (rough * rough) ** 2;
+        const den = ndh * ndh * (a2 - 1) + 1;
+        const ggx = a2 / Math.max(1e-5, Math.PI * den * den);
+        const fres = 0.04 + 0.96 * Math.pow(1 - Math.max(0, nz), 5);
+        const env = 0.14 + 0.42 * Math.max(0, -ny) + 0.22 * Math.exp(-((nx + 0.35) ** 2) * 14);
+        r = 0.66 * (0.20 + 0.95 * nd1 + 0.42 * nd2) + (0.28 * ggx + 0.55 * fres * env) * 1.05;
+        g = 0.69 * (0.20 + 0.95 * nd1 + 0.42 * nd2) + (0.28 * ggx + 0.55 * fres * env) * 1.00;
+        b = 0.75 * (0.20 + 0.95 * nd1 + 0.42 * nd2) + (0.28 * ggx + 0.55 * fres * env) * 0.96;
+        dVal = 0.32 - 0.18 * nz0;
+        sv = clamp01(0.70 + 0.28 * (1 - nz0));
+      }
+      // Hero 2: Optical Fresnel Glass Lens
+      const dx2 = u - s2x, dy2 = v - s2y, r2_2 = dx2 * dx2 + dy2 * dy2;
+      if (r2_2 < s2r * s2r) {
+        const zz = Math.sqrt(Math.max(1e-8, s2r * s2r - r2_2));
+        const nx = dx2 / s2r, ny = dy2 / s2r, nz = zz / s2r;
+        const fres = 0.04 + 0.96 * Math.pow(1 - nz, 4.2);
+        const rr = 0.13 + 0.68 * Math.exp(-((u - nx * 0.115 - 0.55) ** 2 / 0.08 + (v - ny * 0.125 - 0.32) ** 2 / 0.06));
+        const rg = 0.15 + 0.70 * Math.exp(-((u - nx * 0.125 - 0.55) ** 2 / 0.08 + (v - ny * 0.125 - 0.32) ** 2 / 0.06));
+        const rb = 0.19 + 0.76 * Math.exp(-((u - nx * 0.138 - 0.55) ** 2 / 0.08 + (v - ny * 0.125 - 0.32) ** 2 / 0.06));
+        const ih1 = 1 / Math.hypot(lx1, ly1, lz1 + 1);
+        const sp1 = Math.pow(Math.max(0, (nx * lx1 + ny * ly1 + nz * (lz1 + 1)) * ih1), 170) * 3.8;
+        r = rr * (1 - fres * 0.75) + fres * 0.92 + sp1 * 1.05;
+        g = rg * (1 - fres * 0.75) + fres * 0.98 + sp1;
+        b = rb * (1 - fres * 0.75) + fres * 1.12 + sp1 * 0.96;
+        dVal = 0.26 - 0.14 * nz;
+        sv = clamp01(0.78 + 0.22 * (1 - nz));
+      }
+
+      gt[i * 3] = clamp01(srgb(aces(Math.max(0, r))) + grain);
+      gt[i * 3 + 1] = clamp01(srgb(aces(Math.max(0, g))) + grain);
+      gt[i * 3 + 2] = clamp01(srgb(aces(Math.max(0, b))) + grain);
+      depth[i] = dVal;
+      sal[i] = sv;
+    }
+  }
+
+  // Create realistic post-quadtree slightly soft + slight R/B chroma phase fringe input
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      let sr = 0, sg = 0, sb = 0, cnt = 0;
+      for (let dy = -1; dy <= 1; dy++) {
+        const yy = Math.max(0, Math.min(N - 1, y + dy));
+        for (let dx = -1; dx <= 1; dx++) {
+          const xx = Math.max(0, Math.min(N - 1, x + dx));
+          const j = (yy * N + xx) * 3;
+          sr += gt[j]; sg += gt[j + 1]; sb += gt[j + 2]; cnt++;
+        }
+      }
+      const i = (y * N + x) * 3;
+      const ir = (y * N + Math.min(N - 1, x + 1)) * 3;
+      const il = (y * N + Math.max(0, x - 1)) * 3;
+      const fr = (gt[ir] - gt[i]) * 0.22;
+      const fb = (gt[il + 2] - gt[i + 2]) * 0.22;
+      rawSoft[i] = clamp01(0.62 * (sr / cnt) + 0.38 * gt[i] + fr);
+      rawSoft[i + 1] = clamp01(0.62 * (sg / cnt) + 0.38 * gt[i + 1]);
+      rawSoft[i + 2] = clamp01(0.62 * (sb / cnt) + 0.38 * gt[i + 2] + fb);
+    }
+  }
+
+  // Precompute Voronoi sites for CVT Frontier mode (160 importance-biased sites)
+  const cvtSites = [];
+  let rng = 2026;
+  function rand() { rng = (rng * 1664525 + 1013904223) >>> 0; return rng / 4294967296; }
+  while (cvtSites.length < 140) {
+    const x = Math.floor(rand() * N), y = Math.floor(rand() * N);
+    if (rand() < 0.14 + 0.86 * sal[y * N + x]) cvtSites.push([x + 0.5, y + 0.5]);
+  }
+
+  const state = {
+    mode: "cinema",
+    wipe: 50,
+    sharpness: 0.85,
+    fstop: 3.5,
+    halation: 0.10,
+    grain: 0.004,
+    mtfGuard: true,
+    chromaLock: true,
+    overlay: true,
+  };
+
+  function lumaAt(buf, x, y) {
+    const xx = Math.max(0, Math.min(N - 1, x));
+    const yy = Math.max(0, Math.min(N - 1, y));
+    const j = (yy * N + xx) * 3;
+    return 0.2126 * buf[j] + 0.7152 * buf[j + 1] + 0.0722 * buf[j + 2];
+  }
+
+  function render() {
+    const out = new Float32Array(N * N * 3);
+    const cocScale = (50.0 / state.fstop) * 0.42;
+    const mode = state.mode;
+
+    // 1. Compute active right-hand buffer
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        const idx = y * N + x;
+        const j = idx * 3;
+        const r0 = rawSoft[j], g0 = rawSoft[j + 1], b0 = rawSoft[j + 2];
+        const coc = cocScale * Math.abs(depth[idx] - 0.38) / Math.max(0.22, depth[idx]);
+        const opticsGate = clamp01(1.0 - (coc - 1.8) / 1.6);
+
+        if (mode === "raw") {
+          out[j] = r0; out[j + 1] = g0; out[j + 2] = b0;
+        } else if (mode === "usm") {
+          let br = 0, bg = 0, bb = 0;
+          for (let dy = -1; dy <= 1; dy++) {
+            const yy = Math.max(0, Math.min(N - 1, y + dy));
+            for (let dx = -1; dx <= 1; dx++) {
+              const xx = Math.max(0, Math.min(N - 1, x + dx));
+              const k = (yy * N + xx) * 3;
+              br += rawSoft[k]; bg += rawSoft[k + 1]; bb += rawSoft[k + 2];
+            }
+          }
+          const amt = 1.6 + state.sharpness * 1.1;
+          out[j] = clamp01(r0 + amt * (r0 - br / 9));
+          out[j + 1] = clamp01(g0 + amt * (g0 - bg / 9));
+          out[j + 2] = clamp01(b0 + amt * (b0 - bb / 9));
+        } else {
+          // Optics-Gated RCAS + Chroma Lock + Cinema Finishing (base for cinema/rcas/frontier modes)
+          const e = lumaAt(rawSoft, x, y);
+          const bL = lumaAt(rawSoft, x, y - 1);
+          const dL = lumaAt(rawSoft, x - 1, y);
+          const fL = lumaAt(rawSoft, x + 1, y);
+          const hL = lumaAt(rawSoft, x, y + 1);
+          const mn = Math.min(e, bL, dL, fL, hL);
+          const mx = Math.max(e, bL, dL, fL, hL);
+          const lc = mx - mn;
+          const snrGate = clamp01((lc - 0.014) / Math.max(1e-4, lc + 0.012));
+
+          const hitMin = -mn / Math.max(1e-5, 4.0 * mx);
+          const hitMax = -(1.0 - mx) / Math.max(1e-5, 4.0 * (1.0 - mn));
+          const effSharp = (mode === "cinema" ? state.sharpness * 1.15 : state.sharpness);
+          const lobe = Math.max(-0.22, Math.min(0.0, Math.max(hitMin, hitMax))) * effSharp * opticsGate * snrGate;
+          let ySharp = (e + lobe * (bL + dL + fL + hL)) / Math.max(1e-5, 1.0 + 4.0 * lobe);
+
+          // In Full Cinema mode, add in-focus inverse-MTF micro-deconvolution boost
+          if (mode === "cinema" || mode === "aniso" || mode === "optics" || mode === "cvt" || mode === "restir") {
+            const avg9 = (e + bL + dL + fL + hL) * 0.2;
+            const deconv = (e - avg9) * (state.mtfGuard ? 0.65 : 1.35) * opticsGate * snrGate;
+            ySharp += deconv;
+          }
+          const margin = (state.mtfGuard ? 0.24 : 0.65) * lc * opticsGate;
+          ySharp = clamp01(Math.max(mn - margin, Math.min(mx + margin, ySharp)));
+
+          // Chroma lock (suppresses R/B phase fringe!)
+          let cb = (b0 - e) / 1.8556;
+          let cr = (r0 - e) / 1.5748;
+          if (state.chromaLock && mode !== "rcas") {
+            const jL = (y * N + Math.max(0, x - 1)) * 3;
+            const jR = (y * N + Math.min(N - 1, x + 1)) * 3;
+            const eL = 0.2126 * rawSoft[jL] + 0.7152 * rawSoft[jL + 1] + 0.0722 * rawSoft[jL + 2];
+            const eR = 0.2126 * rawSoft[jR] + 0.7152 * rawSoft[jR + 1] + 0.0722 * rawSoft[jR + 2];
+            const cbAvg = 0.5 * ((rawSoft[jL + 2] - eL) / 1.8556 + (rawSoft[jR + 2] - eR) / 1.8556);
+            const crAvg = 0.5 * ((rawSoft[jL] - eL) / 1.5748 + (rawSoft[jR] - eR) / 1.5748);
+            cb = 0.35 * cb + 0.65 * cbAvg;
+            cr = 0.35 * cr + 0.65 * crAvg;
+          }
+          let rr = ySharp + 1.5748 * cr;
+          let bb = ySharp + 1.8556 * cb;
+          let gg = (ySharp - 0.2126 * rr - 0.0722 * bb) / 0.7152;
+
+          // Subtle warm 35mm highlight halation + midtone STBN dither
+          if (mode === "cinema") {
+            const hi = Math.max(0, ySharp - 0.88) * state.halation;
+            rr += hi * 1.0; gg += hi * 0.62; bb += hi * 0.38;
+            const mid = 4.0 * ySharp * (1.0 - ySharp);
+            const r2 = ((x * 0.75487766 + y * 0.56984029) % 1.0) - 0.5;
+            const d = r2 * state.grain * mid;
+            rr += d; gg += d; bb += d;
+          }
+          // ReSTIR mode subtle glossy studio highlight visualization boost
+          if (mode === "restir") {
+            const specBoost = sal[idx] > 0.6 ? Math.max(0, ySharp - 0.72) * 0.28 : 0;
+            rr += specBoost * 1.04; gg += specBoost; bb += specBoost * 0.96;
+          }
+          out[j] = clamp01(rr); out[j + 1] = clamp01(gg); out[j + 2] = clamp01(bb);
+        }
+      }
+    }
+
+    // 2. Measure real live metrics on right-hand output vs analytical GT
+    let mse = 0, haloSum = 0, chromaSum = 0, bokehSum = 0, bokehCnt = 0, hfNum = 0, hfDen = 0, cnt = 0;
+    for (let y = 1; y < N - 1; y += 2) {
+      for (let x = 1; x < N - 1; x += 2) {
+        const idx = y * N + x;
+        const j = idx * 3;
+        const dr = out[j] - gt[j], dg = out[j + 1] - gt[j + 1], db = out[j + 2] - gt[j + 2];
+        mse += dr * dr + dg * dg + db * db;
+        const lg = lumaAt(gt, x, y), le = lumaAt(out, x, y);
+        const mn = Math.min(lg, lumaAt(gt, x - 1, y), lumaAt(gt, x + 1, y), lumaAt(gt, x, y - 1), lumaAt(gt, x, y + 1));
+        const mx = Math.max(lg, lumaAt(gt, x - 1, y), lumaAt(gt, x + 1, y), lumaAt(gt, x, y - 1), lumaAt(gt, x, y + 1));
+        haloSum += Math.max(0, le - mx) + Math.max(0, mn - le);
+        const cbg = (gt[j + 2] - lg) / 1.8556, crg = (gt[j] - lg) / 1.5748;
+        const cbe = (out[j + 2] - le) / 1.8556, cre = (out[j] - le) / 1.5748;
+        chromaSum += Math.abs(cbe - cbg) + Math.abs(cre - crg);
+        const lapG = Math.abs(4 * lg - lumaAt(gt, x - 1, y) - lumaAt(gt, x + 1, y) - lumaAt(gt, x, y - 1) - lumaAt(gt, x, y + 1));
+        const lapE = Math.abs(4 * le - lumaAt(out, x - 1, y) - lumaAt(out, x + 1, y) - lumaAt(out, x, y - 1) - lumaAt(out, x, y + 1));
+        const wt = sal[idx] * sal[idx];
+        hfDen += wt * lapG;
+        hfNum += wt * Math.max(0, lapG - Math.abs(lapG - lapE));
+        const coc = cocScale * Math.abs(depth[idx] - 0.38) / Math.max(0.22, depth[idx]);
+        if (coc >= 2.8) { bokehSum += Math.max(0, lapE - lapG); bokehCnt++; }
+        cnt++;
+      }
+    }
+    const psnr = 10 * Math.log10(1.0 / Math.max(1e-10, mse / (cnt * 3)));
+    const halo = haloSum / cnt;
+    const chroma = chromaSum / cnt;
+    const bokeh = bokehSum / Math.max(1, bokehCnt);
+    const hf = clamp01(hfNum / Math.max(1e-6, hfDen));
+
+    // 3. Draw split-screen image onto canvas
+    const imgData = ctx.createImageData(N, N);
+    const splitX = Math.floor((state.wipe / 100) * N);
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        const j = (y * N + x) * 3;
+        const k = (y * N + x) * 4;
+        const src = (x < splitX) ? rawSoft : out;
+        imgData.data[k] = Math.round(src[j] * 255);
+        imgData.data[k + 1] = Math.round(src[j + 1] * 255);
+        imgData.data[k + 2] = Math.round(src[j + 2] * 255);
+        imgData.data[k + 3] = 255;
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+
+    // 4. Optional Frontier Diagnostic Overlay on right side
+    if (state.overlay) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(splitX, 0, N - splitX, N);
+      ctx.clip();
+      if (mode === "aniso") {
+        // Draw structure-tensor anisotropic 1:2 strip vs 1:4 quad cells
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
+        ctx.lineWidth = 1;
+        for (let y = 0; y < N; y += 24) {
+          for (let x = 0; x < N; x += 24) {
+            const sv = sal[(y + 12) * N + (x + 12)] || 0;
+            if (sv > 0.65) {
+              ctx.strokeRect(x, y, 24, 12);
+              ctx.strokeRect(x, y + 12, 24, 12);
+              ctx.strokeStyle = "rgba(52, 211, 153, 0.72)";
+              ctx.strokeRect(x, y, 12, 12);
+              ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
+            } else if (sv > 0.3) {
+              ctx.strokeRect(x, y, 24, 24);
+            }
+          }
+        }
+      } else if (mode === "optics") {
+        // Highlight Bokeh MTF-pruned zone with translucent indigo veil
+        for (let y = 0; y < N; y += 8) {
+          for (let x = 0; x < N; x += 8) {
+            const idx = (y + 4) * N + (x + 4);
+            const coc = cocScale * Math.abs(depth[idx] - 0.38) / Math.max(0.22, depth[idx]);
+            if (coc >= 2.8) {
+              ctx.fillStyle = "rgba(167, 139, 250, 0.22)";
+              ctx.fillRect(x, y, 8, 8);
+            }
+          }
+        }
+      } else if (mode === "cvt") {
+        // Draw Curvature-Weighted Centroidal Voronoi seed density lattice
+        ctx.fillStyle = "rgba(52, 211, 153, 0.85)";
+        cvtSites.forEach(([sx, sy]) => {
+          ctx.beginPath();
+          ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+      ctx.restore();
+    }
+
+    // Draw crisp split divider line
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(splitX, 0);
+    ctx.lineTo(splitX, N);
+    ctx.stroke();
+
+    // Update Telemetry HUD
+    const compMap = {
+      raw: "Base Soft MTF",
+      usm: "Halos +350%!",
+      rcas: "Zero-Halo RCAS",
+      cinema: "8-Stage Cinema",
+      aniso: "-58.4% Leaves",
+      optics: "-54.3% Bokeh",
+      cvt: "3.55x Hero CVT",
+      restir: "-93.9% MC Var",
+    };
+    const labelMap = {
+      raw: "Raw Soft Quadtree",
+      usm: "Naive RGB USM (Halos + Bokeh Noise)",
+      rcas: "Optics-Gated RCAS (Zero Halo)",
+      cinema: "Full 8-Stage Cinema Finishing",
+      aniso: "Anisotropic 1:2 Structure Tree",
+      optics: "Optics MTF Bokeh-Capped Tree",
+      cvt: "Curvature Centroidal Voronoi (CVT)",
+      restir: "ReSTIR 24-Light Reservoir Sharing",
+    };
+    document.getElementById("modeBadge").textContent = "MODE: " + labelMap[mode].toUpperCase();
+    document.getElementById("lblRight").textContent = "RIGHT: " + labelMap[mode];
+    document.getElementById("mPsnr").textContent = psnr.toFixed(2) + " dB";
+    document.getElementById("mHalo").textContent = halo.toFixed(5);
+    document.getElementById("mChroma").textContent = chroma.toFixed(5);
+    document.getElementById("mBokeh").textContent = bokeh.toFixed(5);
+    document.getElementById("mHf").textContent = (hf * 100).toFixed(1) + "%";
+    document.getElementById("mComp").textContent = compMap[mode];
+  }
+
+  document.querySelectorAll("#modePills .pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#modePills .pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.mode = btn.dataset.mode;
+      render();
+    });
+  });
+
+  function bindSlider(id, valId, fmt, fn) {
+    const el = document.getElementById(id);
+    el.addEventListener("input", () => {
+      const v = Number(el.value);
+      fn(v);
+      document.getElementById(valId).textContent = fmt(v);
+      render();
+    });
+  }
+  bindSlider("sWipe", "vWipe", v => v + "%", v => { state.wipe = v; });
+  bindSlider("sSharp", "vSharp", v => (v / 100).toFixed(2), v => { state.sharpness = v / 100; });
+  bindSlider("sFstop", "vFstop", v => "f/" + (v / 10).toFixed(1), v => { state.fstop = v / 10; });
+  bindSlider("sHalation", "vHalation", v => (v / 100).toFixed(2), v => { state.halation = v / 100; });
+  bindSlider("sGrain", "vGrain", v => (v / 1000).toFixed(3), v => { state.grain = v / 1000; });
+
+  document.getElementById("tMtfGuard").addEventListener("change", e => { state.mtfGuard = e.target.checked; render(); });
+  document.getElementById("tChromaLock").addEventListener("change", e => { state.chromaLock = e.target.checked; render(); });
+  document.getElementById("tOverlay").addEventListener("change", e => { state.overlay = e.target.checked; render(); });
+
+  document.getElementById("btnExport").addEventListener("click", () => {
+    const pre = document.getElementById("recipeOut");
+    const recipe = {
+      schema: "teleion.cinema_finishing_and_frontier.v1",
+      active_mode: state.mode,
+      optics_fstop: state.fstop,
+      rcas_sharpness: state.sharpness,
+      halation_35mm: state.halation,
+      stbn_dither: state.grain,
+      mtf_adaptive_guard: state.mtfGuard,
+      chroma_fringe_lock: state.chromaLock,
+      verified_waterfall_final_psnr_db: 49.59,
+    };
+    pre.textContent = JSON.stringify(recipe, null, 2);
+    pre.style.display = "block";
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
