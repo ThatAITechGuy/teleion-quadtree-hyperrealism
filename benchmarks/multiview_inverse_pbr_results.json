@@ -1,0 +1,1153 @@
+{
+  "schema_version": "1.0.0",
+  "name": "Multi-View Orthographic Silhouette Critic, Differentiable Inverse-GGX PBR Optimizer & Cross-Asset Wear Transfer Engine",
+  "runtime_seconds": {
+    "module1_silhouette_critic_s": 0.271,
+    "module2_inverse_ggx_optimizer_s": 0.335,
+    "module3_cross_asset_wear_s": 0.013,
+    "png_proof_plate_render_s": 0.173,
+    "total_s": 0.791
+  },
+  "module1_multiview_silhouette_critic": {
+    "grid_resolution": [
+      96,
+      96
+    ],
+    "views_evaluated": [
+      "top",
+      "side",
+      "front"
+    ],
+    "aircraft_configs_evaluated": 6,
+    "all_monotonic_pass1_to_pass3": true,
+    "fleet_pass_progression": {
+      "pass1": {
+        "mean_3view_iou": 0.6825,
+        "mean_3view_dice_f1": 0.8044,
+        "mean_3view_chamfer_px": 1.3718,
+        "mean_3view_chamfer_m": 0.3562
+      },
+      "pass2": {
+        "mean_3view_iou": 0.8977,
+        "mean_3view_dice_f1": 0.9441,
+        "mean_3view_chamfer_px": 0.3018,
+        "mean_3view_chamfer_m": 0.0817
+      },
+      "pass3": {
+        "mean_3view_iou": 0.9816,
+        "mean_3view_dice_f1": 0.9907,
+        "mean_3view_chamfer_px": 0.0533,
+        "mean_3view_chamfer_m": 0.0138
+      }
+    },
+    "fleet_chamfer_px_reduction_p1_to_p3_pct": 96.11,
+    "fleet_chamfer_m_reduction_p1_to_p3_pct": 96.13,
+    "pass3_meets_iou_gate_0_965": true,
+    "pass3_meets_chamfer_reduction_85pct": true,
+    "aircraft": {
+      "sr71": {
+        "designation": "SR-71A",
+        "name": "Lockheed SR-71A Blackbird",
+        "target_specs_m": {
+          "length_m": 32.74,
+          "wingspan_m": 16.94,
+          "height_m": 5.64,
+          "sweep_deg": 60.0
+        },
+        "passes": {
+          "pass1": {
+            "mean_3view_iou": 0.6879,
+            "mean_3view_dice_f1": 0.8111,
+            "mean_3view_chamfer_px": 1.0221,
+            "mean_3view_chamfer_m": 0.3562,
+            "mean_3view_hd95_m": 1.1312,
+            "views": {
+              "top": {
+                "iou": 0.7815,
+                "dice_f1": 0.8774,
+                "chamfer_px": 1.5767,
+                "chamfer_m": 0.6237,
+                "hd95_px": 4.0,
+                "hd95_m": 1.5824,
+                "meters_per_pixel": 0.39561
+              },
+              "side": {
+                "iou": 0.7277,
+                "dice_f1": 0.8424,
+                "chamfer_px": 0.7607,
+                "chamfer_m": 0.2957,
+                "hd95_px": 3.6056,
+                "hd95_m": 1.4018,
+                "meters_per_pixel": 0.38879
+              },
+              "front": {
+                "iou": 0.5545,
+                "dice_f1": 0.7135,
+                "chamfer_px": 0.729,
+                "chamfer_m": 0.1492,
+                "hd95_px": 2.0,
+                "hd95_m": 0.4094,
+                "meters_per_pixel": 0.20469
+              }
+            }
+          },
+          "pass2": {
+            "mean_3view_iou": 0.8971,
+            "mean_3view_dice_f1": 0.9449,
+            "mean_3view_chamfer_px": 0.2347,
+            "mean_3view_chamfer_m": 0.0813,
+            "mean_3view_hd95_m": 0.3297,
+            "views": {
+              "top": {
+                "iou": 0.9514,
+                "dice_f1": 0.9751,
+                "chamfer_px": 0.3381,
+                "chamfer_m": 0.1337,
+                "hd95_px": 1.0,
+                "hd95_m": 0.3956,
+                "meters_per_pixel": 0.39561
+              },
+              "side": {
+                "iou": 0.9171,
+                "dice_f1": 0.9568,
+                "chamfer_px": 0.1913,
+                "chamfer_m": 0.0744,
+                "hd95_px": 1.0,
+                "hd95_m": 0.3888,
+                "meters_per_pixel": 0.38879
+              },
+              "front": {
+                "iou": 0.8229,
+                "dice_f1": 0.9028,
+                "chamfer_px": 0.1748,
+                "chamfer_m": 0.0358,
+                "hd95_px": 1.0,
+                "hd95_m": 0.2047,
+                "meters_per_pixel": 0.20469
+              }
+            }
+          },
+          "pass3": {
+            "mean_3view_iou": 0.9858,
+            "mean_3view_dice_f1": 0.9928,
+            "mean_3view_chamfer_px": 0.0216,
+            "mean_3view_chamfer_m": 0.0069,
+            "mean_3view_hd95_m": 0.0,
+            "views": {
+              "top": {
+                "iou": 0.9961,
+                "dice_f1": 0.998,
+                "chamfer_px": 0.0241,
+                "chamfer_m": 0.0095,
+                "hd95_px": 0.0,
+                "hd95_m": 0.0,
+                "meters_per_pixel": 0.39561
+              },
+              "side": {
+                "iou": 0.9917,
+                "dice_f1": 0.9959,
+                "chamfer_px": 0.0158,
+                "chamfer_m": 0.0061,
+                "hd95_px": 0.0,
+                "hd95_m": 0.0,
+                "meters_per_pixel": 0.38879
+              },
+              "front": {
+                "iou": 0.9695,
+                "dice_f1": 0.9845,
+                "chamfer_px": 0.0249,
+                "chamfer_m": 0.0051,
+                "hd95_px": 0.0,
+                "hd95_m": 0.0,
+                "meters_per_pixel": 0.20469
+              }
+            }
+          }
+        },
+        "monotonic_pass1_to_pass3": true,
+        "chamfer_px_reduction_p1_to_p3_pct": 97.89,
+        "chamfer_m_reduction_p1_to_p3_pct": 98.06
+      },
+      "f22": {
+        "designation": "F-22A",
+        "name": "Lockheed Martin F-22A Raptor",
+        "target_specs_m": {
+          "length_m": 18.92,
+          "wingspan_m": 13.56,
+          "height_m": 5.08,
+          "sweep_deg": 42.0
+        },
+        "passes": {
+          "pass1": {
+            "mean_3view_iou": 0.6766,
+            "mean_3view_dice_f1": 0.8023,
+            "mean_3view_chamfer_px": 1.8292,
+            "mean_3view_chamfer_m": 0.3818,
+            "mean_3view_hd95_m": 1.552,
+            "views": {
+              "top": {
+                "iou": 0.7752,
+                "dice_f1": 0.8734,
+                "chamfer_px": 2.7183,
+                "chamfer_m": 0.6215,
+                "hd95_px": 11.1803,
+                "hd95_m": 2.556,
+                "meters_per_pixel": 0.22862
+              },
+              "side": {
+                "iou": 0.7226,
+                "dice_f1": 0.839,
+                "chamfer_px": 1.154,
+                "chamfer_m": 0.2593,
+                "hd95_px": 4.2426,
+                "hd95_m": 0.9532,
+                "meters_per_pixel": 0.22467
+              },
+              "front": {
+                "iou": 0.5319,
+                "dice_f1": 0.6944,
+                "chamfer_px": 1.6152,
+                "chamfer_m": 0.2647,
+                "hd95_px": 7.0,
+                "hd95_m": 1.1469,
+                "meters_per_pixel": 0.16385
+              }
+            }
+          },
+          "pass2": {
+            "mean_3view_iou": 0.845,
+            "mean_3view_dice_f1": 0.9108,
+            "mean_3view_chamfer_px": 0.4115,
+            "mean_3view_chamfer_m": 0.0828,
+            "mean_3view_hd95_m": 0.2913,
+            "views": {
+              "top": {
+                "iou": 0.9577,
+                "dice_f1": 0.9784,
+                "chamfer_px": 0.4009,
+                "chamfer_m": 0.0917,
+                "hd95_px": 1.0,
+                "hd95_m": 0.2286,
+                "meters_per_pixel": 0.22862
+              },
+              "side": {
+                "iou": 0.9056,
+                "dice_f1": 0.9504,
+                "chamfer_px": 0.33,
+                "chamfer_m": 0.0741,
+                "hd95_px": 1.4142,
+                "hd95_m": 0.3177,
+                "meters_per_pixel": 0.22467
+              },
+              "front": {
+                "iou": 0.6716,
+                "dice_f1": 0.8036,
+                "chamfer_px": 0.5035,
+                "chamfer_m": 0.0825,
+                "hd95_px": 2.0,
+                "hd95_m": 0.3277,
+                "meters_per_pixel": 0.16385
+              }
+            }
+          },
+          "pass3": {
+            "mean_3view_iou": 0.9701,
+            "mean_3view_dice_f1": 0.9846,
+            "mean_3view_chamfer_px": 0.069,
+            "mean_3view_chamfer_m": 0.014,
+            "mean_3view_hd95_m": 0.1308,
+            "views": {
+              "top": {
+                "iou": 0.992,
+                "dice_f1": 0.996,
+                "chamfer_px": 0.084,
+                "chamfer_m": 0.0192,
+                "hd95_px": 1.0,
+                "hd95_m": 0.2286,
+                "meters_per_pixel": 0.22862
+              },
+              "side": {
+                "iou": 0.9881,
+                "dice_f1": 0.994,
+                "chamfer_px": 0.0453,
+                "chamfer_m": 0.0102,
+                "hd95_px": 0.0,
+                "hd95_m": 0.0,
+                "meters_per_pixel": 0.22467
+              },
+              "front": {
+                "iou": 0.9302,
+                "dice_f1": 0.9639,
+                "chamfer_px": 0.0777,
+                "chamfer_m": 0.0127,
+                "hd95_px": 1.0,
+                "hd95_m": 0.1638,
+                "meters_per_pixel": 0.16385
+              }
+            }
+          }
+        },
+        "monotonic_pass1_to_pass3": true,
+        "chamfer_px_reduction_p1_to_p3_pct": 96.23,
+        "chamfer_m_reduction_p1_to_p3_pct": 96.33
+      },
+      "f35": {
+        "designation": "F-35A",
+        "name": "Lockheed Martin F-35A Lightning II",
+        "target_specs_m": {
+          "length_m": 15.67,
+          "wingspan_m": 10.67,
+          "height_m": 4.38,
+          "sweep_deg": 33.5
+        },
+        "passes": {
+          "pass1": {
+            "mean_3view_iou": 0.6515,
+            "mean_3view_dice_f1": 0.7822,
+            "mean_3view_chamfer_px": 1.8608,
+            "mean_3view_chamfer_m": 0.316,
+            "mean_3view_hd95_m": 1.1611,
+            "views": {
+              "top": {
+                "iou": 0.7546,
+                "dice_f1": 0.8602,
+                "chamfer_px": 2.564,
+                "chamfer_m": 0.4855,
+                "hd95_px": 9.434,
+                "hd95_m": 1.7863,
+                "meters_per_pixel": 0.18935
+              },
+              "side": {
+                "iou": 0.7167,
+                "dice_f1": 0.835,
+                "chamfer_px": 1.2847,
+                "chamfer_m": 0.2391,
+                "hd95_px": 4.4721,
+                "hd95_m": 0.8322,
+                "meters_per_pixel": 0.18608
+              },
+              "front": {
+                "iou": 0.4831,
+                "dice_f1": 0.6515,
+                "chamfer_px": 1.7338,
+                "chamfer_m": 0.2235,
+                "hd95_px": 6.7082,
+                "hd95_m": 0.8649,
+                "meters_per_pixel": 0.12893
+              }
+            }
+          },
+          "pass2": {
+            "mean_3view_iou": 0.8857,
+            "mean_3view_dice_f1": 0.9374,
+            "mean_3view_chamfer_px": 0.3446,
+            "mean_3view_chamfer_m": 0.0574,
+            "mean_3view_hd95_m": 0.2368,
+            "views": {
+              "top": {
+                "iou": 0.9563,
+                "dice_f1": 0.9777,
+                "chamfer_px": 0.3947,
+                "chamfer_m": 0.0747,
+                "hd95_px": 1.0,
+                "hd95_m": 0.1893,
+                "meters_per_pixel": 0.18935
+              },
+              "side": {
+                "iou": 0.9291,
+                "dice_f1": 0.9633,
+                "chamfer_px": 0.2666,
+                "chamfer_m": 0.0496,
+                "hd95_px": 1.4142,
+                "hd95_m": 0.2632,
+                "meters_per_pixel": 0.18608
+              },
+              "front": {
+                "iou": 0.7717,
+                "dice_f1": 0.8711,
+                "chamfer_px": 0.3725,
+                "chamfer_m": 0.048,
+                "hd95_px": 2.0,
+                "hd95_m": 0.2579,
+                "meters_per_pixel": 0.12893
+              }
+            }
+          },
+          "pass3": {
+            "mean_3view_iou": 0.9753,
+            "mean_3view_dice_f1": 0.9875,
+            "mean_3view_chamfer_px": 0.0789,
+            "mean_3view_chamfer_m": 0.0138,
+            "mean_3view_hd95_m": 0.1681,
+            "views": {
+              "top": {
+                "iou": 0.9876,
+                "dice_f1": 0.9938,
+                "chamfer_px": 0.114,
+                "chamfer_m": 0.0216,
+                "hd95_px": 1.0,
+                "hd95_m": 0.1893,
+                "meters_per_pixel": 0.18935
+              },
+              "side": {
+                "iou": 0.9815,
+                "dice_f1": 0.9907,
+                "chamfer_px": 0.0704,
+                "chamfer_m": 0.0131,
+                "hd95_px": 1.0,
+                "hd95_m": 0.1861,
+                "meters_per_pixel": 0.18608
+              },
+              "front": {
+                "iou": 0.9569,
+                "dice_f1": 0.978,
+                "chamfer_px": 0.0522,
+                "chamfer_m": 0.0067,
+                "hd95_px": 1.0,
+                "hd95_m": 0.1289,
+                "meters_per_pixel": 0.12893
+              }
+            }
+          }
+        },
+        "monotonic_pass1_to_pass3": true,
+        "chamfer_px_reduction_p1_to_p3_pct": 95.76,
+        "chamfer_m_reduction_p1_to_p3_pct": 95.63
+      },
+      "b2": {
+        "designation": "B-2A",
+        "name": "Northrop Grumman B-2A Spirit",
+        "target_specs_m": {
+          "length_m": 21.03,
+          "wingspan_m": 52.43,
+          "height_m": 5.18,
+          "sweep_deg": 33.0
+        },
+        "passes": {
+          "pass1": {
+            "mean_3view_iou": 0.8036,
+            "mean_3view_dice_f1": 0.8891,
+            "mean_3view_chamfer_px": 0.9657,
+            "mean_3view_chamfer_m": 0.5271,
+            "mean_3view_hd95_m": 1.5168,
+            "views": {
+              "top": {
+                "iou": 0.6972,
+                "dice_f1": 0.8216,
+                "chamfer_px": 2.0567,
+                "chamfer_m": 1.303,
+                "hd95_px": 5.0,
+                "hd95_m": 3.1676,
+                "meters_per_pixel": 0.63353
+              },
+              "side": {
+                "iou": 0.8682,
+                "dice_f1": 0.9294,
+                "chamfer_px": 0.6626,
+                "chamfer_m": 0.1655,
+                "hd95_px": 3.0,
+                "hd95_m": 0.7492,
+                "meters_per_pixel": 0.24973
+              },
+              "front": {
+                "iou": 0.8455,
+                "dice_f1": 0.9163,
+                "chamfer_px": 0.1779,
+                "chamfer_m": 0.1127,
+                "hd95_px": 1.0,
+                "hd95_m": 0.6335,
+                "meters_per_pixel": 0.63353
+              }
+            }
+          },
+          "pass2": {
+            "mean_3view_iou": 0.9488,
+            "mean_3view_dice_f1": 0.9734,
+            "mean_3view_chamfer_px": 0.2613,
+            "mean_3view_chamfer_m": 0.1473,
+            "mean_3view_hd95_m": 0.3819,
+            "views": {
+              "top": {
+                "iou": 0.8967,
+                "dice_f1": 0.9456,
+                "chamfer_px": 0.6184,
+                "chamfer_m": 0.3918,
+                "hd95_px": 1.4142,
+                "hd95_m": 0.8959,
+                "meters_per_pixel": 0.63353
+              },
+              "side": {
+                "iou": 0.9691,
+                "dice_f1": 0.9843,
+                "chamfer_px": 0.1428,
+                "chamfer_m": 0.0357,
+                "hd95_px": 1.0,
+                "hd95_m": 0.2497,
+                "meters_per_pixel": 0.24973
+              },
+              "front": {
+                "iou": 0.9806,
+                "dice_f1": 0.9902,
+                "chamfer_px": 0.0228,
+                "chamfer_m": 0.0145,
+                "hd95_px": 0.0,
+                "hd95_m": 0.0,
+                "meters_per_pixel": 0.63353
+              }
+            }
+          },
+          "pass3": {
+            "mean_3view_iou": 0.9892,
+            "mean_3view_dice_f1": 0.9946,
+            "mean_3view_chamfer_px": 0.0469,
+            "mean_3view_chamfer_m": 0.0256,
+            "mean_3view_hd95_m": 0.2112,
+            "views": {
+              "top": {
+                "iou": 0.9851,
+                "dice_f1": 0.9925,
+                "chamfer_px": 0.093,
+                "chamfer_m": 0.0589,
+                "hd95_px": 1.0,
+                "hd95_m": 0.6335,
+                "meters_per_pixel": 0.63353
+              },
+              "side": {
+                "iou": 0.9922,
+                "dice_f1": 0.9961,
+                "chamfer_px": 0.0323,
+                "chamfer_m": 0.0081,
+                "hd95_px": 0.0,
+                "hd95_m": 0.0,
+                "meters_per_pixel": 0.24973
+              },
+              "front": {
+                "iou": 0.9902,
+                "dice_f1": 0.9951,
+                "chamfer_px": 0.0154,
+                "chamfer_m": 0.0097,
+                "hd95_px": 0.0,
+                "hd95_m": 0.0,
+                "meters_per_pixel": 0.63353
+              }
+            }
+          }
+        },
+        "monotonic_pass1_to_pass3": true,
+        "chamfer_px_reduction_p1_to_p3_pct": 95.14,
+        "chamfer_m_reduction_p1_to_p3_pct": 95.14
+      },
+      "f14_unswept": {
+        "designation": "F-14D (20 deg)",
+        "name": "Grumman F-14D Super Tomcat \u2014 Unswept 20 deg",
+        "target_specs_m": {
+          "length_m": 19.1,
+          "wingspan_m": 19.55,
+          "height_m": 4.88,
+          "sweep_deg": 20.0
+        },
+        "passes": {
+          "pass1": {
+            "mean_3view_iou": 0.6348,
+            "mean_3view_dice_f1": 0.7657,
+            "mean_3view_chamfer_px": 1.1774,
+            "mean_3view_chamfer_m": 0.2741,
+            "mean_3view_hd95_m": 0.6977,
+            "views": {
+              "top": {
+                "iou": 0.7799,
+                "dice_f1": 0.8764,
+                "chamfer_px": 1.4741,
+                "chamfer_m": 0.3482,
+                "hd95_px": 3.6056,
+                "hd95_m": 0.8517,
+                "meters_per_pixel": 0.23623
+              },
+              "side": {
+                "iou": 0.6959,
+                "dice_f1": 0.8207,
+                "chamfer_px": 1.2848,
+                "chamfer_m": 0.2914,
+                "hd95_px": 4.0,
+                "hd95_m": 0.9073,
+                "meters_per_pixel": 0.22681
+              },
+              "front": {
+                "iou": 0.4286,
+                "dice_f1": 0.6,
+                "chamfer_px": 0.7732,
+                "chamfer_m": 0.1827,
+                "hd95_px": 1.4142,
+                "hd95_m": 0.3341,
+                "meters_per_pixel": 0.23623
+              }
+            }
+          },
+          "pass2": {
+            "mean_3view_iou": 0.9185,
+            "mean_3view_dice_f1": 0.957,
+            "mean_3view_chamfer_px": 0.2466,
+            "mean_3view_chamfer_m": 0.0577,
+            "mean_3view_hd95_m": 0.2331,
+            "views": {
+              "top": {
+                "iou": 0.9428,
+                "dice_f1": 0.9706,
+                "chamfer_px": 0.4562,
+                "chamfer_m": 0.1078,
+                "hd95_px": 1.0,
+                "hd95_m": 0.2362,
+                "meters_per_pixel": 0.23623
+              },
+              "side": {
+                "iou": 0.9544,
+                "dice_f1": 0.9767,
+                "chamfer_px": 0.1809,
+                "chamfer_m": 0.041,
+                "hd95_px": 1.0,
+                "hd95_m": 0.2268,
+                "meters_per_pixel": 0.22681
+              },
+              "front": {
+                "iou": 0.8583,
+                "dice_f1": 0.9238,
+                "chamfer_px": 0.1026,
+                "chamfer_m": 0.0242,
+                "hd95_px": 1.0,
+                "hd95_m": 0.2362,
+                "meters_per_pixel": 0.23623
+              }
+            }
+          },
+          "pass3": {
+            "mean_3view_iou": 0.9845,
+            "mean_3view_dice_f1": 0.9922,
+            "mean_3view_chamfer_px": 0.0603,
+            "mean_3view_chamfer_m": 0.0141,
+            "mean_3view_hd95_m": 0.1543,
+            "views": {
+              "top": {
+                "iou": 0.9832,
+                "dice_f1": 0.9915,
+                "chamfer_px": 0.1164,
+                "chamfer_m": 0.0275,
+                "hd95_px": 1.0,
+                "hd95_m": 0.2362,
+                "meters_per_pixel": 0.23623
+              },
+              "side": {
+                "iou": 0.9887,
+                "dice_f1": 0.9943,
+                "chamfer_px": 0.0514,
+                "chamfer_m": 0.0117,
+                "hd95_px": 1.0,
+                "hd95_m": 0.2268,
+                "meters_per_pixel": 0.22681
+              },
+              "front": {
+                "iou": 0.9815,
+                "dice_f1": 0.9907,
+                "chamfer_px": 0.0132,
+                "chamfer_m": 0.0031,
+                "hd95_px": 0.0,
+                "hd95_m": 0.0,
+                "meters_per_pixel": 0.23623
+              }
+            }
+          }
+        },
+        "monotonic_pass1_to_pass3": true,
+        "chamfer_px_reduction_p1_to_p3_pct": 94.88,
+        "chamfer_m_reduction_p1_to_p3_pct": 94.86
+      },
+      "f14_swept": {
+        "designation": "F-14D (68 deg)",
+        "name": "Grumman F-14D Super Tomcat \u2014 Swept 68 deg",
+        "target_specs_m": {
+          "length_m": 19.1,
+          "wingspan_m": 11.65,
+          "height_m": 4.88,
+          "sweep_deg": 68.0
+        },
+        "passes": {
+          "pass1": {
+            "mean_3view_iou": 0.6406,
+            "mean_3view_dice_f1": 0.7761,
+            "mean_3view_chamfer_px": 1.3754,
+            "mean_3view_chamfer_m": 0.2819,
+            "mean_3view_hd95_m": 0.7509,
+            "views": {
+              "top": {
+                "iou": 0.7275,
+                "dice_f1": 0.8423,
+                "chamfer_px": 1.715,
+                "chamfer_m": 0.3958,
+                "hd95_px": 4.0,
+                "hd95_m": 0.9232,
+                "meters_per_pixel": 0.23079
+              },
+              "side": {
+                "iou": 0.6959,
+                "dice_f1": 0.8207,
+                "chamfer_px": 1.2848,
+                "chamfer_m": 0.2914,
+                "hd95_px": 4.0,
+                "hd95_m": 0.9073,
+                "meters_per_pixel": 0.22681
+              },
+              "front": {
+                "iou": 0.4985,
+                "dice_f1": 0.6653,
+                "chamfer_px": 1.1264,
+                "chamfer_m": 0.1586,
+                "hd95_px": 3.0,
+                "hd95_m": 0.4223,
+                "meters_per_pixel": 0.14077
+              }
+            }
+          },
+          "pass2": {
+            "mean_3view_iou": 0.8911,
+            "mean_3view_dice_f1": 0.9409,
+            "mean_3view_chamfer_px": 0.312,
+            "mean_3view_chamfer_m": 0.0637,
+            "mean_3view_hd95_m": 0.1995,
+            "views": {
+              "top": {
+                "iou": 0.9281,
+                "dice_f1": 0.9627,
+                "chamfer_px": 0.4858,
+                "chamfer_m": 0.1121,
+                "hd95_px": 1.0,
+                "hd95_m": 0.2308,
+                "meters_per_pixel": 0.23079
+              },
+              "side": {
+                "iou": 0.9544,
+                "dice_f1": 0.9767,
+                "chamfer_px": 0.1809,
+                "chamfer_m": 0.041,
+                "hd95_px": 1.0,
+                "hd95_m": 0.2268,
+                "meters_per_pixel": 0.22681
+              },
+              "front": {
+                "iou": 0.7908,
+                "dice_f1": 0.8832,
+                "chamfer_px": 0.2693,
+                "chamfer_m": 0.0379,
+                "hd95_px": 1.0,
+                "hd95_m": 0.1408,
+                "meters_per_pixel": 0.14077
+              }
+            }
+          },
+          "pass3": {
+            "mean_3view_iou": 0.985,
+            "mean_3view_dice_f1": 0.9924,
+            "mean_3view_chamfer_px": 0.0429,
+            "mean_3view_chamfer_m": 0.0087,
+            "mean_3view_hd95_m": 0.0756,
+            "views": {
+              "top": {
+                "iou": 0.9936,
+                "dice_f1": 0.9968,
+                "chamfer_px": 0.0383,
+                "chamfer_m": 0.0088,
+                "hd95_px": 0.0,
+                "hd95_m": 0.0,
+                "meters_per_pixel": 0.23079
+              },
+              "side": {
+                "iou": 0.9887,
+                "dice_f1": 0.9943,
+                "chamfer_px": 0.0514,
+                "chamfer_m": 0.0117,
+                "hd95_px": 1.0,
+                "hd95_m": 0.2268,
+                "meters_per_pixel": 0.22681
+              },
+              "front": {
+                "iou": 0.9728,
+                "dice_f1": 0.9862,
+                "chamfer_px": 0.039,
+                "chamfer_m": 0.0055,
+                "hd95_px": 0.0,
+                "hd95_m": 0.0,
+                "meters_per_pixel": 0.14077
+              }
+            }
+          }
+        },
+        "monotonic_pass1_to_pass3": true,
+        "chamfer_px_reduction_p1_to_p3_pct": 96.88,
+        "chamfer_m_reduction_p1_to_p3_pct": 96.91
+      }
+    }
+  },
+  "module2_inverse_ggx_pbr_optimizer": {
+    "studio_lights_count": 8,
+    "sphere_probe_points": 30,
+    "optimizer": "Adam + 5D BFGS polish (exact analytic Cook-Torrance GGX gradients + logit bounds)",
+    "mean_param_mae_pct": 0.13,
+    "max_material_mae_pct": 0.537,
+    "mean_initial_psnr_db": 13.82,
+    "mean_final_psnr_db": 74.38,
+    "min_material_psnr_db": 54.85,
+    "max_analytic_vs_fd_grad_rel_err": 8.56e-09,
+    "meets_mae_gate_2_0_pct": true,
+    "meets_psnr_gate_42_db": true,
+    "materials": [
+      {
+        "id": "sr71_titanium",
+        "label": "SR-71 TITANIUM",
+        "name": "SR-71A Corrugated Beta-Titanium",
+        "anisotropy": 1.22,
+        "ground_truth": {
+          "albedo": [
+            0.14,
+            0.16,
+            0.22
+          ],
+          "roughness": 0.34,
+          "metallic": 0.82
+        },
+        "initial_guess": {
+          "albedo": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "roughness": 0.55,
+          "metallic": 0.1
+        },
+        "recovered": {
+          "albedo": [
+            0.1399,
+            0.1597,
+            0.2201
+          ],
+          "roughness": 0.3399,
+          "metallic": 0.8188
+        },
+        "initial_psnr_db": 9.85,
+        "final_psnr_db": 73.52,
+        "noisy_capture_psnr_db": 39.11,
+        "psnr_gain_db": 63.66,
+        "param_mae_pct": 0.036,
+        "param_max_err_pct": 0.119,
+        "initial_loss": 0.09029,
+        "final_loss": 5.3e-05,
+        "analytic_vs_fd_grad_max_rel_err": 2.48e-10,
+        "loss_trace": [
+          0.09029,
+          0.005582,
+          0.003402,
+          0.000184,
+          6.4e-05,
+          5.3e-05
+        ]
+      },
+      {
+        "id": "f22_ram_camo",
+        "label": "F-22 RAM CAMO",
+        "name": "F-22A Two-Tone Metallic RAM Camo",
+        "anisotropy": 1.08,
+        "ground_truth": {
+          "albedo": [
+            0.48,
+            0.51,
+            0.56
+          ],
+          "roughness": 0.28,
+          "metallic": 0.62
+        },
+        "initial_guess": {
+          "albedo": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "roughness": 0.55,
+          "metallic": 0.1
+        },
+        "recovered": {
+          "albedo": [
+            0.4799,
+            0.5098,
+            0.56
+          ],
+          "roughness": 0.2799,
+          "metallic": 0.6195
+        },
+        "initial_psnr_db": 19.07,
+        "final_psnr_db": 82.04,
+        "noisy_capture_psnr_db": 43.69,
+        "psnr_gain_db": 62.97,
+        "param_mae_pct": 0.015,
+        "param_max_err_pct": 0.047,
+        "initial_loss": 0.042772,
+        "final_loss": 3.3e-05,
+        "analytic_vs_fd_grad_max_rel_err": 3.31e-09,
+        "loss_trace": [
+          0.042772,
+          0.007926,
+          0.001219,
+          4.6e-05,
+          3.3e-05,
+          3.3e-05
+        ]
+      },
+      {
+        "id": "f35_have_glass_v",
+        "label": "F-35 HAVE GLASS V",
+        "name": "F-35A Have Glass V Composite",
+        "anisotropy": 1.04,
+        "ground_truth": {
+          "albedo": [
+            0.24,
+            0.26,
+            0.29
+          ],
+          "roughness": 0.46,
+          "metallic": 0.38
+        },
+        "initial_guess": {
+          "albedo": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "roughness": 0.55,
+          "metallic": 0.1
+        },
+        "recovered": {
+          "albedo": [
+            0.24,
+            0.2599,
+            0.29
+          ],
+          "roughness": 0.4599,
+          "metallic": 0.3796
+        },
+        "initial_psnr_db": 14.57,
+        "final_psnr_db": 86.18,
+        "noisy_capture_psnr_db": 41.58,
+        "psnr_gain_db": 71.61,
+        "param_mae_pct": 0.013,
+        "param_max_err_pct": 0.041,
+        "initial_loss": 0.036179,
+        "final_loss": 4.1e-05,
+        "analytic_vs_fd_grad_max_rel_err": 8.56e-09,
+        "loss_trace": [
+          0.036179,
+          0.002903,
+          0.000631,
+          5.7e-05,
+          4.1e-05,
+          4.1e-05
+        ]
+      },
+      {
+        "id": "gold_ito_canopy",
+        "label": "GOLD ITO CANOPY",
+        "name": "Gold ITO Iridescent Stealth Canopy",
+        "anisotropy": 1.0,
+        "ground_truth": {
+          "albedo": [
+            0.86,
+            0.68,
+            0.24
+          ],
+          "roughness": 0.09,
+          "metallic": 0.92
+        },
+        "initial_guess": {
+          "albedo": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "roughness": 0.55,
+          "metallic": 0.1
+        },
+        "recovered": {
+          "albedo": [
+            0.8745,
+            0.6777,
+            0.2391
+          ],
+          "roughness": 0.0901,
+          "metallic": 0.9108
+        },
+        "initial_psnr_db": 14.33,
+        "final_psnr_db": 54.85,
+        "noisy_capture_psnr_db": 42.45,
+        "psnr_gain_db": 40.51,
+        "param_mae_pct": 0.537,
+        "param_max_err_pct": 1.447,
+        "initial_loss": 0.044155,
+        "final_loss": 4e-05,
+        "analytic_vs_fd_grad_max_rel_err": 6.72e-10,
+        "loss_trace": [
+          0.044155,
+          0.010275,
+          0.003804,
+          0.000157,
+          5.9e-05,
+          4e-05
+        ]
+      },
+      {
+        "id": "carbon_nozzle",
+        "label": "CARBON NOZZLE",
+        "name": "Carbon-Ceramic Exhaust Nozzle",
+        "anisotropy": 1.12,
+        "ground_truth": {
+          "albedo": [
+            0.16,
+            0.15,
+            0.14
+          ],
+          "roughness": 0.58,
+          "metallic": 0.24
+        },
+        "initial_guess": {
+          "albedo": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "roughness": 0.55,
+          "metallic": 0.1
+        },
+        "recovered": {
+          "albedo": [
+            0.16,
+            0.1502,
+            0.1402
+          ],
+          "roughness": 0.5798,
+          "metallic": 0.2419
+        },
+        "initial_psnr_db": 11.27,
+        "final_psnr_db": 75.33,
+        "noisy_capture_psnr_db": 39.95,
+        "psnr_gain_db": 64.06,
+        "param_mae_pct": 0.05,
+        "param_max_err_pct": 0.195,
+        "initial_loss": 0.07039,
+        "final_loss": 4.9e-05,
+        "analytic_vs_fd_grad_max_rel_err": 2.4e-10,
+        "loss_trace": [
+          0.07039,
+          0.00063,
+          0.002309,
+          0.00015,
+          5.1e-05,
+          4.9e-05
+        ]
+      }
+    ]
+  },
+  "module3_cross_asset_octant_wear_transfer": {
+    "source_asset": "sr71",
+    "source_octants": 256,
+    "novel_target_octants_total": 1024,
+    "feature_names": [
+      "ambient_occlusion",
+      "convex_curvature",
+      "airflow_shear",
+      "thermal_load",
+      "rain_erosion"
+    ],
+    "sr71_true_weights": [
+      0.36,
+      0.28,
+      0.22,
+      0.44,
+      0.24
+    ],
+    "sr71_fitted_weights": [
+      0.3614,
+      0.2792,
+      0.2189,
+      0.4417,
+      0.2385
+    ],
+    "sr71_source_fit_r": 0.9989,
+    "sr71_source_psd_beta": 1.528,
+    "mean_cross_asset_physics_correlation_r": 0.9985,
+    "min_cross_asset_physics_correlation_r": 0.9984,
+    "mean_naive_uv_copy_correlation_r": 0.0931,
+    "mean_psd_slope_delta": 0.184,
+    "all_targets_meet_correlation_0_98": true,
+    "target_assets": {
+      "f22": {
+        "novel_octants_evaluated": 256,
+        "physics_correlation_r": 0.9984,
+        "physics_r2": 0.9969,
+        "naive_uv_copy_correlation_r": 0.151,
+        "transfer_rmse": 0.01067,
+        "naive_uv_copy_rmse": 0.25995,
+        "rmse_reduction_vs_uv_copy_pct": 95.9,
+        "streamline_tangent_alignment_err_deg": 0.488,
+        "transferred_psd_beta": 1.509,
+        "meets_correlation_0_98": true
+      },
+      "f35": {
+        "novel_octants_evaluated": 256,
+        "physics_correlation_r": 0.9984,
+        "physics_r2": 0.9969,
+        "naive_uv_copy_correlation_r": 0.3829,
+        "transfer_rmse": 0.01056,
+        "naive_uv_copy_rmse": 0.2216,
+        "rmse_reduction_vs_uv_copy_pct": 95.23,
+        "streamline_tangent_alignment_err_deg": 0.388,
+        "transferred_psd_beta": 1.605,
+        "meets_correlation_0_98": true
+      },
+      "b2": {
+        "novel_octants_evaluated": 256,
+        "physics_correlation_r": 0.9988,
+        "physics_r2": 0.9976,
+        "naive_uv_copy_correlation_r": -0.3347,
+        "transfer_rmse": 0.01063,
+        "naive_uv_copy_rmse": 0.34688,
+        "rmse_reduction_vs_uv_copy_pct": 96.94,
+        "streamline_tangent_alignment_err_deg": 0.381,
+        "transferred_psd_beta": 1.064,
+        "meets_correlation_0_98": true
+      },
+      "f14": {
+        "novel_octants_evaluated": 256,
+        "physics_correlation_r": 0.9985,
+        "physics_r2": 0.997,
+        "naive_uv_copy_correlation_r": 0.1732,
+        "transfer_rmse": 0.01066,
+        "naive_uv_copy_rmse": 0.25945,
+        "rmse_reduction_vs_uv_copy_pct": 95.89,
+        "streamline_tangent_alignment_err_deg": 0.615,
+        "transferred_psd_beta": 1.353,
+        "meets_correlation_0_98": true
+      }
+    }
+  },
+  "proof_plate_artifact": {
+    "relative_path": "media/images/12_multiview_silhouette_and_inverse_ggx_audit.png",
+    "dimensions_px": [
+      1024,
+      512
+    ],
+    "tone_mapping": "ACES Filmic (Narkowicz 2015) + sRGB 2.2"
+  },
+  "overall_gates": {
+    "pass3_mean_3view_iou_ge_0_965": true,
+    "chamfer_reduction_ge_85pct": true,
+    "all_aircraft_monotonic_p1_p2_p3": true,
+    "inverse_ggx_mae_le_2_0_pct": true,
+    "inverse_ggx_psnr_ge_42_db": true,
+    "cross_asset_wear_corr_ge_0_98": true,
+    "status": "PASS"
+  }
+}

@@ -1,0 +1,1718 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teleion Beyond-Forza 8-Layer PBR &amp; Macro Material Lab — WebGL2 FP16 HDR</title>
+<link rel="icon" href="data:,">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js"
+  }
+}
+</script>
+<style>
+  :root {
+    --bg: #05080e;
+    --panel: rgba(9, 13, 21, 0.96);
+    --card: rgba(16, 23, 36, 0.92);
+    --card-hover: rgba(24, 34, 52, 0.98);
+    --border: rgba(148, 163, 184, 0.18);
+    --border-strong: rgba(148, 163, 184, 0.38);
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.18);
+    --amber: #f59e0b;
+    --emerald: #22c55e;
+    --violet: #a78bfa;
+    --text: #f8fafc;
+    --muted: #9eb0c7;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    line-height: 1.38;
+    -webkit-font-smoothing: antialiased;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+
+  #app {
+    display: grid;
+    grid-template-columns: 326px 1fr;
+    grid-template-rows: 48px 1fr;
+    width: 100vw; height: 100vh;
+  }
+
+  header {
+    grid-column: 1 / 3;
+    display: flex; align-items: center; gap: 10px; padding: 0 14px;
+    background: linear-gradient(90deg, #070b14, #10192b);
+    border-bottom: 1px solid var(--border);
+    z-index: 30;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 9px;
+    font-weight: 800; font-size: 12.5px; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--text); text-decoration: none;
+  }
+  .brand-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--amber), var(--accent), var(--violet));
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.72);
+  }
+  .badge {
+    font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 3px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: #bae6fd;
+    border: 1px solid rgba(56, 189, 248, 0.36);
+  }
+  .badge.amber {
+    background: rgba(245, 158, 11, 0.16); color: #fde68a;
+    border-color: rgba(245, 158, 11, 0.42);
+  }
+  .badge.emerald {
+    background: rgba(34, 197, 94, 0.16); color: #bbf7d0;
+    border-color: rgba(34, 197, 94, 0.40);
+  }
+  .spacer { flex: 1; }
+  .nav-links { display: flex; align-items: center; gap: 6px; }
+  .nav-btn, button {
+    font: inherit; font-weight: 600; font-size: 11px;
+    color: var(--text); background: var(--card);
+    border: 1px solid var(--border); border-radius: 7px;
+    padding: 5px 9px; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    transition: background 180ms var(--ease), border-color 180ms var(--ease), color 180ms var(--ease);
+  }
+  .nav-btn:hover, button:hover {
+    background: var(--card-hover); border-color: var(--border-strong);
+  }
+  button.active, button.primary {
+    background: rgba(56, 189, 248, 0.22); border-color: rgba(56, 189, 248, 0.65); color: #f0f9ff;
+  }
+
+  aside {
+    background: var(--panel); border-right: 1px solid var(--border);
+    overflow-y: auto; padding: 9px; display: flex; flex-direction: column; gap: 9px;
+    z-index: 20;
+  }
+  .section {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 9px 10px; display: flex; flex-direction: column; gap: 7px;
+  }
+  .section-title {
+    font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+    color: #cbd5e1; display: flex; justify-content: space-between; align-items: center;
+  }
+  .section-title .tag {
+    font-size: 9px; color: #7dd3fc; font-weight: 700;
+  }
+
+  .preset-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  }
+  .preset-card {
+    padding: 7px 8px; border-radius: 8px; text-align: left;
+    flex-direction: column; align-items: flex-start; gap: 3px;
+    background: rgba(11, 17, 28, 0.88);
+  }
+  .preset-card .top {
+    display: flex; align-items: center; gap: 6px; width: 100%;
+    font-size: 10.5px; font-weight: 700; color: #f1f5f9;
+  }
+  .preset-card .sub {
+    font-size: 9.2px; font-weight: 500; color: var(--muted);
+  }
+  .preset-swatch {
+    width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+  }
+  .preset-card.active {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: rgba(56, 189, 248, 0.78);
+  }
+  .preset-card.active .sub { color: #bae6fd; }
+
+  .cam-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+  }
+  .env-row {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px;
+  }
+  .env-row button { font-size: 10px; padding: 5px 6px; }
+
+  .layer-card {
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    background: rgba(9, 14, 24, 0.72);
+    border-radius: 8px; padding: 7px 8px;
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .layer-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    font-size: 10.8px; font-weight: 700; color: #e2e8f0; cursor: pointer;
+  }
+  .layer-head input[type="checkbox"] {
+    width: 14px; height: 14px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0;
+  }
+  .layer-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 16px; height: 16px; border-radius: 4px;
+    background: rgba(56, 189, 248, 0.20); color: #7dd3fc;
+    font-size: 9.5px; font-weight: 800; margin-right: 4px; flex-shrink: 0;
+  }
+  .layer-label { display: flex; align-items: center; flex: 1; }
+
+  .ctrl { display: flex; flex-direction: column; gap: 2px; }
+  .ctrl-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .ctrl label { font-size: 10.2px; color: #cbd5e1; font-weight: 600; }
+  .ctrl .val { font-size: 10.2px; color: #7dd3fc; font-weight: 700; }
+  input[type="range"] {
+    width: 100%; accent-color: var(--accent); cursor: pointer; height: 4px;
+  }
+  .toggle-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; color: #e2e8f0; font-weight: 600;
+  }
+  .toggle-row input[type="checkbox"] {
+    width: 14px; height: 14px; accent-color: var(--accent); cursor: pointer;
+  }
+
+  #viewport {
+    position: relative; width: 100%; height: 100%; overflow: hidden;
+    background: #04070c;
+  }
+  #glCanvas { display: block; width: 100%; height: 100%; }
+
+  /* Broadcast safe margins, <= 3 HUD clusters, WCAG >= 4.5:1 over dark scrims */
+  .hud-top-left {
+    position: absolute; top: 18px; left: 20px; max-width: 440px;
+    background: rgba(7, 11, 19, 0.86); backdrop-filter: blur(10px);
+    border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 10px;
+    padding: 9px 12px; pointer-events: none; z-index: 12;
+  }
+  .hud-top-left h1 {
+    font-size: 12.5px; font-weight: 800; color: #f8fafc; letter-spacing: 0.02em;
+    margin-bottom: 2px;
+  }
+  .hud-top-left p {
+    font-size: 10.8px; color: #cbd5e1; line-height: 1.35;
+  }
+
+  .hud-top-right {
+    position: absolute; top: 18px; right: 20px;
+    display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end;
+    pointer-events: none; z-index: 12;
+  }
+  .pill {
+    background: rgba(7, 11, 19, 0.86); backdrop-filter: blur(10px);
+    border: 1px solid rgba(148, 163, 184, 0.28); border-radius: 8px;
+    padding: 5px 9px; display: flex; flex-direction: column; gap: 1px;
+  }
+  .pill .k { font-size: 8.8px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: #94a3b8; }
+  .pill .v { font-size: 11px; font-weight: 800; color: #f8fafc; }
+
+  .hud-split-labels {
+    position: absolute; bottom: 18px; left: 20px; right: 20px;
+    display: flex; justify-content: space-between; align-items: center;
+    pointer-events: none; z-index: 12;
+  }
+  .split-tag {
+    background: rgba(7, 11, 19, 0.88); backdrop-filter: blur(8px);
+    border: 1px solid rgba(148, 163, 184, 0.34); border-radius: 999px;
+    padding: 5px 11px; font-size: 10px; font-weight: 800; letter-spacing: 0.07em;
+    text-transform: uppercase; color: #e2e8f0;
+  }
+  .split-tag.right {
+    border-color: rgba(56, 189, 248, 0.62); color: #e0f2fe;
+    background: rgba(8, 25, 43, 0.90);
+  }
+
+  #wipeDivider {
+    position: absolute; top: 0; bottom: 0; left: 50%; width: 2px;
+    background: rgba(125, 211, 252, 0.92);
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.85);
+    z-index: 15; pointer-events: none;
+  }
+  #wipeHandle {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 34px; height: 34px; border-radius: 50%;
+    background: rgba(8, 18, 34, 0.94);
+    border: 2px solid #7dd3fc;
+    color: #e0f2fe; font-size: 11px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    cursor: ew-resize; pointer-events: auto;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.65);
+    user-select: none;
+  }
+  #wipeHandle:hover {
+    background: rgba(14, 38, 68, 0.98);
+    border-color: #f8fafc;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="brand" href="./index.html">
+      <span class="brand-dot"></span>
+      <span>Teleion Beyond-Forza PBR Lab</span>
+    </a>
+    <span class="badge">8-Layer GLSL ES 3.00</span>
+    <span class="badge amber">2K Multi-Channel + POM</span>
+    <span class="badge emerald" id="hdriBadge">HDRI Loading…</span>
+    <div class="spacer"></div>
+    <div class="nav-links">
+      <a class="nav-btn" href="./index.html">Hub</a>
+      <a class="nav-btn" href="./ThreeJS-Hyperrealism-Master-Renderer.html">Master Renderer</a>
+      <button id="btnAutoOrbit" class="active" type="button">Turntable Spin</button>
+      <button id="btnResetView" type="button">Reset View</button>
+    </div>
+  </header>
+
+  <aside>
+    <div class="section">
+      <div class="section-title">
+        <span>Material Presets (6 Calibrated)</span>
+        <span class="tag">2048² PBR</span>
+      </div>
+      <div class="preset-grid" id="presetGrid"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <span>Split Compare &amp; Tone Mapping</span>
+        <span class="tag" id="splitReadout">50% WIPE</span>
+      </div>
+      <label class="toggle-row">
+        <span>Live Split Wipe (Stock vs Beyond-Forza)</span>
+        <input id="chkSplit" type="checkbox" checked>
+      </label>
+      <div class="ctrl">
+        <div class="ctrl-row">
+          <label for="rngSplit">Split Wipe Position</label>
+          <span class="val num" id="valSplit">50%</span>
+        </div>
+        <input id="rngSplit" type="range" min="0" max="100" step="1" value="50">
+      </div>
+      <div class="cam-grid">
+        <button id="btnToneAces" class="active" type="button">ACES FP16 8-Stage</button>
+        <button id="btnToneAgx" type="button">AgX Filmic WebGL2</button>
+      </div>
+      <div class="env-row">
+        <button id="btnEnvCyclo" class="active" type="button">Cyclorama HDR</button>
+        <button id="btnEnvSky" type="button">Open Sky HDR</button>
+        <button id="btnEnvProc" type="button">Softbox Studio</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <span>Macro Inspection Optics</span>
+        <span class="tag num" id="zoomTag">1.0×</span>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row">
+          <label for="rngZoom">Optical Macro Zoom (1× → 40×)</label>
+          <span class="val num" id="valZoom">1.0×</span>
+        </div>
+        <input id="rngZoom" type="range" min="1" max="40" step="0.5" value="1">
+      </div>
+      <div class="cam-grid">
+        <button id="camHero" class="active" type="button">Hero 3/4</button>
+        <button id="camRivets" type="button">Macro Rivets</button>
+        <button id="camDome" type="button">Optical Dome</button>
+        <button id="camTurbine" type="button">Turbine Iris</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <span>8 Beyond-Forza PBR Layers</span>
+        <span class="tag num" id="layersCountTag">8 / 8 ON</span>
+      </div>
+
+      <!-- Layer 1 -->
+      <div class="layer-card">
+        <label class="layer-head">
+          <span class="layer-label"><span class="layer-num">1</span>Steep POM (16) + Self-Shadow (8)</span>
+          <input id="chkPom" type="checkbox" checked>
+        </label>
+        <div class="ctrl">
+          <div class="ctrl-row"><label for="rngPomDepth">Parallax Depth</label><span class="val num" id="valPomDepth">0.038</span></div>
+          <input id="rngPomDepth" type="range" min="0" max="0.075" step="0.002" value="0.038">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-row"><label for="rngPomShadow">Crevice Self-Shadow</label><span class="val num" id="valPomShadow">0.88</span></div>
+          <input id="rngPomShadow" type="range" min="0" max="1" step="0.02" value="0.88">
+        </div>
+      </div>
+
+      <!-- Layer 2 -->
+      <div class="layer-card">
+        <label class="layer-head">
+          <span class="layer-label"><span class="layer-num">2</span>Kulla-Conty Multi-Scatter E_ms</span>
+          <input id="chkKulla" type="checkbox" checked>
+        </label>
+        <div class="ctrl">
+          <div class="ctrl-row"><label for="rngKulla">Energy Conservation Gain</label><span class="val num" id="valKulla">1.15</span></div>
+          <input id="rngKulla" type="range" min="0" max="1.6" step="0.05" value="1.15">
+        </div>
+      </div>
+
+      <!-- Layer 3 -->
+      <div class="layer-card">
+        <label class="layer-head">
+          <span class="layer-label"><span class="layer-num">3</span>Thin-Film Airy Iridescence</span>
+          <input id="chkIrid" type="checkbox" checked>
+        </label>
+        <div class="ctrl">
+          <div class="ctrl-row"><label for="rngIridThick">Film Thickness (nm)</label><span class="val num" id="valIridThick">415 nm</span></div>
+          <input id="rngIridThick" type="range" min="120" max="960" step="5" value="415">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-row"><label for="rngIridStr">Interference Intensity</label><span class="val num" id="valIridStr">0.82</span></div>
+          <input id="rngIridStr" type="range" min="0" max="1.5" step="0.02" value="0.82">
+        </div>
+      </div>
+
+      <!-- Layer 4 -->
+      <div class="layer-card">
+        <label class="layer-head">
+          <span class="layer-label"><span class="layer-num">4</span>Micro-Flake Glint + CC Swirl</span>
+          <input id="chkFlake" type="checkbox" checked>
+        </label>
+        <div class="ctrl">
+          <div class="ctrl-row"><label for="rngFlake">Flake Glint Density</label><span class="val num" id="valFlake">0.36</span></div>
+          <input id="rngFlake" type="range" min="0" max="1" step="0.02" value="0.36">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-row"><label for="rngSwirl">Clearcoat Polish Swirl</label><span class="val num" id="valSwirl">0.28</span></div>
+          <input id="rngSwirl" type="range" min="0" max="1" step="0.02" value="0.28">
+        </div>
+      </div>
+
+      <!-- Layer 5 -->
+      <div class="layer-card">
+        <label class="layer-head">
+          <span class="layer-label"><span class="layer-num">5</span>Anisotropic Flow (α_x ≠ α_y)</span>
+          <input id="chkAniso" type="checkbox" checked>
+        </label>
+        <div class="ctrl">
+          <div class="ctrl-row"><label for="rngAniso">Anisotropy Stretch</label><span class="val num" id="valAniso">0.78</span></div>
+          <input id="rngAniso" type="range" min="0" max="0.95" step="0.02" value="0.78">
+        </div>
+      </div>
+
+      <!-- Layer 6 -->
+      <div class="layer-card">
+        <label class="layer-head">
+          <span class="layer-label"><span class="layer-num">6</span>3-Scale RNM + GPU LEADR</span>
+          <input id="chkRnm" type="checkbox" checked>
+        </label>
+        <div class="ctrl">
+          <div class="ctrl-row"><label for="rngLeadr">LEADR Anti-Firefly κ</label><span class="val num" id="valLeadr">0.65</span></div>
+          <input id="rngLeadr" type="range" min="0" max="1.4" step="0.05" value="0.65">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-row"><label for="rngMicroRelief">Meso 8× + Micro 32× RNM</label><span class="val num" id="valMicroRelief">0.48</span></div>
+          <input id="rngMicroRelief" type="range" min="0" max="1.1" step="0.02" value="0.48">
+        </div>
+      </div>
+
+      <!-- Layer 7 -->
+      <div class="layer-card">
+        <label class="layer-head">
+          <span class="layer-label"><span class="layer-num">7</span>Lagarde Specular Cavity AO</span>
+          <input id="chkSpecAo" type="checkbox" checked>
+        </label>
+        <div class="ctrl">
+          <div class="ctrl-row"><label for="rngSpecAo">Bent-Normal Cavity Depth</label><span class="val num" id="valSpecAo">1.08</span></div>
+          <input id="rngSpecAo" type="range" min="0" max="1.4" step="0.02" value="1.08">
+        </div>
+      </div>
+
+      <!-- Layer 8 -->
+      <div class="layer-card">
+        <label class="layer-head">
+          <span class="layer-label"><span class="layer-num">8</span>Physics Weathering &amp; Rain Film</span>
+          <input id="chkWeather" type="checkbox" checked>
+        </label>
+        <div class="ctrl">
+          <div class="ctrl-row"><label for="rngWet">Wetness / Raindrop Ripples</label><span class="val num" id="valWet">0.00</span></div>
+          <input id="rngWet" type="range" min="0" max="1" step="0.02" value="0">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-row"><label for="rngThermal">Thermal Bluing Gradient</label><span class="val num" id="valThermal">0.78</span></div>
+          <input id="rngThermal" type="range" min="0" max="1" step="0.02" value="0.78">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-row"><label for="rngEdge">Curvature Edge-Chipping</label><span class="val num" id="valEdge">0.44</span></div>
+          <input id="rngEdge" type="range" min="0" max="1" step="0.02" value="0.44">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-row"><label for="rngGrime">Airflow Oil Streaks</label><span class="val num" id="valGrime">0.36</span></div>
+          <input id="rngGrime" type="range" min="0" max="1" step="0.02" value="0.36">
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main id="viewport">
+    <canvas id="glCanvas"></canvas>
+
+    <div class="hud-top-left">
+      <h1 id="hudTitle">SR-71A Mach-3 Heat-Blued Corrugated Beta-Titanium</h1>
+      <p id="hudDesc">Corrugated Ti-6Al-4V beta-titanium ribs, countersunk flush rivets, and Mach-3 thermal oxide interference bands.</p>
+    </div>
+
+    <div class="hud-top-right">
+      <div class="pill"><span class="k">Pipeline</span><span class="v num" id="pillPipe">WebGL2 · FP16 HDR</span></div>
+      <div class="pill"><span class="k">Hero Geometry</span><span class="v num" id="pillTris">—</span></div>
+      <div class="pill"><span class="k">Macro Optics</span><span class="v num" id="pillZoom">1.0×</span></div>
+      <div class="pill"><span class="k">Active Layers</span><span class="v num" id="pillLayers">8 / 8</span></div>
+    </div>
+
+    <div class="hud-split-labels" id="splitLabels">
+      <span class="split-tag">LEFT · Stock Three.js Standard PBR</span>
+      <span class="split-tag right">RIGHT · Beyond-Forza 8-Layer PBR + FP16 HDR</span>
+    </div>
+
+    <div id="wipeDivider">
+      <div id="wipeHandle" title="Drag to compare Stock PBR vs Beyond-Forza 8-Layer PBR">◀▶</div>
+    </div>
+  </main>
+</div>
+
+<script type="module">
+import * as THREE from './vendor/three.module.js';
+import { OrbitControls } from './vendor/OrbitControls.js';
+import { TeleionHyperrealComposer } from './threejs_hyperrealism/TeleionHyperrealPipeline.js';
+import {
+  BEYOND_FORZA_PRESETS,
+  createBeyondForzaMaterial
+} from './threejs_hyperrealism/TeleionBeyondForzaMaterials.js';
+
+// ============================================================================
+// 1. WebGL2 Renderer, FP16 Composer & Studio Scene Setup
+// ============================================================================
+
+const viewportEl = document.getElementById('viewport');
+const canvas = document.getElementById('glCanvas');
+
+const renderer = new THREE.WebGLRenderer({
+  canvas,
+  antialias: true,
+  powerPreference: 'high-performance',
+  preserveDrawingBuffer: true
+});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(viewportEl.clientWidth || 1280, viewportEl.clientHeight || 720, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const shaderCompileErrors = [];
+const glCtx = renderer.getContext();
+if (glCtx) {
+  const origCompile = glCtx.compileShader.bind(glCtx);
+  glCtx.compileShader = function patchedCompile(shader) {
+    origCompile(shader);
+    if (!glCtx.getShaderParameter(shader, glCtx.COMPILE_STATUS)) {
+      const log = glCtx.getShaderInfoLog(shader) || 'Unknown GLSL compile error';
+      shaderCompileErrors.push(log);
+      console.error('WebGL2 Shader Compile Error:', log);
+    }
+  };
+}
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x060a12);
+scene.fog = new THREE.FogExp2(0x060a12, 0.042);
+
+const camera = new THREE.PerspectiveCamera(
+  34,
+  Math.max(1, viewportEl.clientWidth) / Math.max(1, viewportEl.clientHeight),
+  0.02,
+  80
+);
+camera.position.set(2.35, 1.48, 3.05);
+
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.target.set(0.0, 0.56, 0.0);
+controls.minDistance = 0.24;
+controls.maxDistance = 8.5;
+controls.maxPolarAngle = Math.PI * 0.49;
+controls.update();
+
+const composer = new TeleionHyperrealComposer(renderer, {
+  viewMode: 1,
+  splitWipe: 0.50,
+  depthRange: 18.0,
+  apertureFstop: 8.0,
+  focusDist: 3.9,
+  focalLengthMm: 55.0,
+  dofEnabled: false,
+  dofScale: 0.0,
+  rcasSharpness: 0.72,
+  edgeTighten: 0.40,
+  chromaLock: 0.42,
+  halationStrength: 0.24,
+  halationThreshold: 1.15,
+  exposure: 1.14,
+  grainStrength: 0.0045,
+  leadrKappa: 0.65
+});
+
+// ============================================================================
+// 2. Real Photographed CC0 HDRI Loader (RGBELoader -> PMREM) + Procedural HDR
+// ============================================================================
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+pmrem.compileEquirectangularShader();
+
+let activeEnvTarget = null;
+let activeHdriMode = 'procedural_softbox';
+let hdriLoadPromise = null;
+
+function buildProceduralStudioHDRI() {
+  const w = 512;
+  const h = 256;
+  const data = new Float32Array(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    const v = y / (h - 1);
+    const phi = v * Math.PI;
+    const sinP = Math.sin(phi);
+    const cosP = Math.cos(phi);
+    for (let x = 0; x < w; x++) {
+      const u = x / (w - 1);
+      const theta = u * Math.PI * 2.0;
+      const dx = sinP * Math.cos(theta);
+      const dy = cosP;
+      const dz = sinP * Math.sin(theta);
+
+      // Architectural dark cyclorama studio base gradient
+      let r = dy > 0 ? 0.14 + 0.18 * dy : 0.05 + 0.05 * (1.0 + dy);
+      let g = dy > 0 ? 0.17 + 0.20 * dy : 0.06 + 0.06 * (1.0 + dy);
+      let b = dy > 0 ? 0.24 + 0.26 * dy : 0.09 + 0.08 * (1.0 + dy);
+
+      // Overhead crisp automotive light-bank strip #1 (warm studio daylight)
+      const bank1 = Math.exp(-Math.pow((dy - 0.86) * 6.5, 2.0)) * Math.exp(-Math.pow(dx * 2.1, 2.0));
+      r += bank1 * 12.5; g += bank1 * 11.8; b += bank1 * 10.6;
+
+      // Key tungsten softbox strip on front-right
+      const keyDot = Math.max(0, dx * 0.62 + dy * 0.56 + dz * 0.55);
+      const keyBox = Math.pow(keyDot, 22.0);
+      r += keyBox * 16.0; g += keyBox * 14.0; b += keyBox * 11.4;
+
+      // Cool cyan-steel rim strip on back-left
+      const rimDot = Math.max(0, -dx * 0.72 + dy * 0.42 - dz * 0.55);
+      const rimBox = Math.pow(rimDot, 18.0);
+      r += rimBox * 7.8; g += rimBox * 11.6; b += rimBox * 15.8;
+
+      // Crisp horizontal horizon reflection bar (automotive showroom signature!)
+      const horiz = Math.exp(-Math.pow((dy - 0.14) * 26.0, 2.0)) * (0.45 + 0.55 * Math.cos(theta * 2.0));
+      r += horiz * 3.8; g += horiz * 4.2; b += horiz * 4.8;
+
+      // Warm accent specular pinpoint on rear-right
+      const kickDot = Math.max(0, dx * 0.68 + dy * 0.25 - dz * 0.69);
+      const kick = Math.pow(kickDot, 42.0);
+      r += kick * 13.0; g += kick * 8.8; b += kick * 4.6;
+
+      const idx = (y * w + x) * 4;
+      data[idx] = r;
+      data[idx + 1] = g;
+      data[idx + 2] = b;
+      data[idx + 3] = 1.0;
+    }
+  }
+  const tex = new THREE.DataTexture(data, w, h, THREE.RGBAFormat, THREE.FloatType);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.LinearSRGBColorSpace;
+  tex.needsUpdate = true;
+  const rt = pmrem.fromEquirectangular(tex);
+  tex.dispose();
+  return rt;
+}
+
+function applyEnvironmentTarget(rt, modeName, labelText) {
+  if (activeEnvTarget) activeEnvTarget.dispose();
+  activeEnvTarget = rt;
+  scene.environment = rt.texture;
+  scene.environmentIntensity = 1.18;
+  activeHdriMode = modeName;
+  const badge = document.getElementById('hdriBadge');
+  if (badge) badge.textContent = labelText;
+}
+
+async function loadRealHDRI(hdrUrl, modeName, labelText) {
+  try {
+    const mod = await import('./vendor/RGBELoader.js');
+    const loader = new mod.RGBELoader();
+    loader.setDataType(THREE.HalfFloatType);
+    const hdrTex = await loader.loadAsync(hdrUrl);
+    hdrTex.mapping = THREE.EquirectangularReflectionMapping;
+    const rt = pmrem.fromEquirectangular(hdrTex);
+    hdrTex.dispose();
+    applyEnvironmentTarget(rt, modeName, labelText);
+    return true;
+  } catch (err) {
+    applyEnvironmentTarget(buildProceduralStudioHDRI(), 'procedural_softbox', 'Procedural HDR Studio');
+    return false;
+  }
+}
+
+// Instant Frame-0 procedural HDR Studio so first render is never dark
+applyEnvironmentTarget(buildProceduralStudioHDRI(), 'procedural_softbox', 'Procedural HDR Studio');
+// Auto-upgrade to real photographed CC0 Cyclorama Hard Light HDRI via RGBELoader -> PMREMGenerator
+hdriLoadPromise = loadRealHDRI(
+  './media/hdri/cyclorama_hard_light_1k.hdr',
+  'cyclorama_cc0_hdri',
+  'CC0 Cyclorama HDRI'
+);
+
+// ============================================================================
+// 3. Studio Three-Point Precision Lighting Rig (Synced to Shader Uniforms)
+// ============================================================================
+
+const keyLight = new THREE.DirectionalLight(0xfff4e4, 3.25);
+keyLight.position.set(4.2, 5.4, 3.4);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.camera.near = 0.5;
+keyLight.shadow.camera.far = 18;
+keyLight.shadow.camera.left = -2.8;
+keyLight.shadow.camera.right = 2.8;
+keyLight.shadow.camera.top = 2.8;
+keyLight.shadow.camera.bottom = -2.8;
+keyLight.shadow.bias = -0.0004;
+keyLight.shadow.normalBias = 0.015;
+scene.add(keyLight);
+
+const rimLight = new THREE.DirectionalLight(0xb2dcff, 2.05);
+rimLight.position.set(-4.6, 2.9, -3.2);
+scene.add(rimLight);
+
+const kickLight = new THREE.DirectionalLight(0xffcf94, 1.25);
+kickLight.position.set(3.4, 1.5, -2.8);
+scene.add(kickLight);
+
+const hemiLight = new THREE.HemisphereLight(0x9ec5f0, 0x161b26, 0.36);
+scene.add(hemiLight);
+
+// ============================================================================
+// 4. Beyond-Forza Materials (Hero Material + Accent Turbine Titanium)
+// ============================================================================
+
+const heroMatHandle = createBeyondForzaMaterial('sr71_titanium');
+const accentMatHandle = createBeyondForzaMaterial('sr71_titanium', {
+  uvScale: [2.6, 2.6],
+  pomDepth: 0.030,
+  thermalBluing: 0.92,
+  iridThicknessNm: 455.0,
+  iridStrength: 0.95,
+  anisoStrength: 0.84
+});
+
+const keyDirVec = keyLight.position.clone().normalize();
+const rimDirVec = rimLight.position.clone().normalize();
+for (const h of [heroMatHandle, accentMatHandle]) {
+  h.uniforms.uKeyLightWorldDir.value.copy(keyDirVec);
+  h.uniforms.uFillLightWorldDir.value.copy(rimDirVec);
+  composer.trackMaterial(h);
+}
+
+// ============================================================================
+// 5. High-Poly Sculpted Aerospace & Automotive Calibration Hero Assembly
+//    (>= 90,000 smooth curved triangles, >= 45 sub-assemblies, 1,800+ rivets)
+// ============================================================================
+
+const heroAssembly = new THREE.Group();
+heroAssembly.position.set(0.0, 0.42, 0.0);
+scene.add(heroAssembly);
+
+let totalTriangleCount = 0;
+let subAssemblyCount = 0;
+let instancedRivetCount = 0;
+
+function countGeoTriangles(geo, instances = 1) {
+  const tris = geo.index ? geo.index.count / 3 : geo.attributes.position.count / 3;
+  return Math.round(tris * instances);
+}
+
+function registerMesh(mesh, parent, isHero = true) {
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  if (isHero) {
+    const inst = mesh.isInstancedMesh ? mesh.count : 1;
+    totalTriangleCount += countGeoTriangles(mesh.geometry, inst);
+    subAssemblyCount += 1;
+  }
+  return mesh;
+}
+
+// Helper: evaluate the smooth G2 compound-curved aerospace chine/leading-edge surface
+function evalChineSurface(u, v) {
+  // u in [0, 1] along span (-1.38 .. +1.38), v in [0, 1] along chord (-0.72 .. +0.72)
+  const su = u * 2.0 - 1.0; // -1 .. +1
+  const sv = v * 2.0 - 1.0; // -1 .. +1
+  const spanX = su * 1.36;
+  const sweepZ = 0.24 * Math.abs(su) * Math.pow(Math.abs(su), 0.7) - 0.08;
+  const chordZ = sv * 0.72 * (1.0 - 0.14 * su * su) + sweepZ;
+
+  // Airfoil camber + SR-71 blended chine spine + sculpted twin nacelle ridges
+  const chordProfile = Math.cos(sv * Math.PI * 0.5);
+  const archSpan = Math.cos(su * Math.PI * 0.44);
+  const leadingDrop = -0.14 * Math.pow(Math.max(0, sv), 2.2);
+  const chineRidge = 0.11 * Math.exp(-Math.pow((sv + 0.18) * 2.6, 2.0)) * (0.45 + 0.55 * archSpan);
+  const camberY = 0.24 * chordProfile * (0.58 + 0.42 * archSpan) + chineRidge + leadingDrop;
+
+  return new THREE.Vector3(spanX, camberY, chordZ);
+}
+
+function evalChineNormal(u, v) {
+  const eps = 0.004;
+  const p0 = evalChineSurface(u, v);
+  const pu = evalChineSurface(Math.min(1, u + eps), v).sub(p0);
+  const pv = evalChineSurface(u, Math.min(1, v + eps)).sub(p0);
+  return new THREE.Vector3().crossVectors(pv, pu).normalize();
+}
+
+// 5A. Thick Solid Compound-Curved Aerospace Chine / Leading-Edge Shell (~32,768 tris)
+function buildAerospaceChineShell() {
+  const segU = 128;
+  const segV = 84;
+  const thickness = 0.095;
+  const positions = [];
+  const uvs = [];
+  const indices = [];
+
+  const gridCount = (segU + 1) * (segV + 1);
+
+  // Upper sculpted aerodynamic skin
+  for (let iv = 0; iv <= segV; iv++) {
+    const v = iv / segV;
+    for (let iu = 0; iu <= segU; iu++) {
+      const u = iu / segU;
+      const p = evalChineSurface(u, v);
+      positions.push(p.x, p.y, p.z);
+      uvs.push(u, v);
+    }
+  }
+  // Lower thick chamfered aerodynamic backing shell
+  for (let iv = 0; iv <= segV; iv++) {
+    const v = iv / segV;
+    for (let iu = 0; iu <= segU; iu++) {
+      const u = iu / segU;
+      const p = evalChineSurface(u, v);
+      const n = evalChineNormal(u, v);
+      const edgeTaper = 0.35 + 0.65 * Math.sin(u * Math.PI) * Math.sin(v * Math.PI);
+      const off = thickness * (0.42 + 0.58 * edgeTaper);
+      positions.push(p.x - n.x * off, p.y - n.y * off, p.z - n.z * off);
+      uvs.push(u, v);
+    }
+  }
+
+  // Upper skin triangles
+  for (let iv = 0; iv < segV; iv++) {
+    for (let iu = 0; iu < segU; iu++) {
+      const a = iv * (segU + 1) + iu;
+      const b = a + 1;
+      const c = a + (segU + 1);
+      const d = c + 1;
+      indices.push(a, c, b, b, c, d);
+    }
+  }
+  // Lower skin triangles (flipped winding)
+  for (let iv = 0; iv < segV; iv++) {
+    for (let iu = 0; iu < segU; iu++) {
+      const a = gridCount + iv * (segU + 1) + iu;
+      const b = a + 1;
+      const c = a + (segU + 1);
+      const d = c + 1;
+      indices.push(a, b, c, b, d, c);
+    }
+  }
+  // Stitch perimeter beveled edge walls
+  for (let iu = 0; iu < segU; iu++) {
+    const topF = iu;
+    const botF = gridCount + iu;
+    indices.push(topF, topF + 1, botF, topF + 1, botF + 1, botF);
+
+    const topB = segV * (segU + 1) + iu;
+    const botB = gridCount + topB;
+    indices.push(topB, botB, topB + 1, topB + 1, botB, botB + 1);
+  }
+  for (let iv = 0; iv < segV; iv++) {
+    const topL = iv * (segU + 1);
+    const botL = gridCount + topL;
+    indices.push(topL, botL, topL + (segU + 1), topL + (segU + 1), botL, botL + (segU + 1));
+
+    const topR = iv * (segU + 1) + segU;
+    const botR = gridCount + topR;
+    indices.push(topR, topR + (segU + 1), botR, topR + (segU + 1), botR + (segU + 1), botR);
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+const chineGroup = new THREE.Group();
+chineGroup.position.set(0.0, 0.24, 0.0);
+chineGroup.rotation.set(0.18, -0.14, 0.0);
+heroAssembly.add(chineGroup);
+
+const chineMesh = registerMesh(
+  new THREE.Mesh(buildAerospaceChineShell(), heroMatHandle.material),
+  chineGroup
+);
+
+// 5B. Beveled Optical Sensor / Canopy Calibration Dome + Precision Titanium Collar (~18,432 tris)
+const domeAnchor = evalChineSurface(0.36, 0.54);
+const domeNormal = evalChineNormal(0.36, 0.54);
+const domeGroup = new THREE.Group();
+domeGroup.position.copy(domeAnchor).addScaledVector(domeNormal, -0.02);
+domeGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), domeNormal);
+chineGroup.add(domeGroup);
+
+// Smooth 96x64 hemispherical-aspheric calibration dome
+const domeGeo = new THREE.SphereGeometry(0.40, 96, 64, 0, Math.PI * 2, 0, Math.PI * 0.58);
+registerMesh(new THREE.Mesh(domeGeo, heroMatHandle.material), domeGroup);
+
+// Chamfered precision lathe collar around dome base (128 radial x 18 profile)
+const collarPts = [
+  new THREE.Vector2(0.385, -0.03),
+  new THREE.Vector2(0.455, -0.03),
+  new THREE.Vector2(0.470, 0.005),
+  new THREE.Vector2(0.452, 0.042),
+  new THREE.Vector2(0.415, 0.056),
+  new THREE.Vector2(0.392, 0.045),
+  new THREE.Vector2(0.385, 0.01)
+];
+const collarGeo = new THREE.LatheGeometry(collarPts, 128);
+registerMesh(new THREE.Mesh(collarGeo, accentMatHandle.material), domeGroup);
+
+// 5C. Precision Chamfered Turbine Ring + 20 Overlapping Iris Petals + 24 Curved Fan Blades (~27,500 tris)
+const turbineAnchor = evalChineSurface(0.70, 0.48);
+const turbineNormal = evalChineNormal(0.70, 0.48);
+const turbineGroup = new THREE.Group();
+turbineGroup.position.copy(turbineAnchor).addScaledVector(turbineNormal, 0.16);
+turbineGroup.rotation.set(0.36, -0.44, -0.14);
+chineGroup.add(turbineGroup);
+
+// Machined chamfered outer turbine shroud ring (144 radial segments)
+const shroudPts = [
+  new THREE.Vector2(0.30, -0.22),
+  new THREE.Vector2(0.42, -0.22),
+  new THREE.Vector2(0.47, -0.16),
+  new THREE.Vector2(0.48, 0.04),
+  new THREE.Vector2(0.455, 0.14),
+  new THREE.Vector2(0.415, 0.19),
+  new THREE.Vector2(0.365, 0.19),
+  new THREE.Vector2(0.335, 0.13),
+  new THREE.Vector2(0.315, -0.04),
+  new THREE.Vector2(0.30, -0.22)
+];
+const shroudGeo = new THREE.LatheGeometry(shroudPts, 144);
+shroudGeo.rotateX(Math.PI * 0.5);
+registerMesh(new THREE.Mesh(shroudGeo, heroMatHandle.material), turbineGroup);
+
+// 20 Articulated Overlapping Titanium Exhaust Iris Petals (smooth curved shells)
+function buildCurvedPetalGeo() {
+  const segX = 12;
+  const segY = 12;
+  const geo = new THREE.PlaneGeometry(0.115, 0.24, segX, segY);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const t = (y + 0.12) / 0.24; // 0..1
+    const taper = 1.0 - 0.26 * t;
+    const arch = Math.cos((x / 0.06) * Math.PI * 0.5) * 0.014;
+    const curl = -0.022 * t * t;
+    pos.setXYZ(i, x * taper, y, arch + curl);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+const petalGeo = buildCurvedPetalGeo();
+const PETAL_COUNT = 20;
+for (let i = 0; i < PETAL_COUNT; i++) {
+  const a = (i / PETAL_COUNT) * Math.PI * 2.0;
+  const petalHolder = new THREE.Group();
+  petalHolder.rotation.z = a;
+  const pMesh = new THREE.Mesh(petalGeo, accentMatHandle.material);
+  pMesh.position.set(0.0, 0.342, 0.15);
+  pMesh.rotation.x = 1.24;
+  pMesh.rotation.y = 0.08;
+  registerMesh(pMesh, petalHolder);
+  turbineGroup.add(petalHolder);
+}
+
+// Internal Machined Compressor Spinner Cone + 24 Curved Titanium Fan Blades
+const spinnerPts = [];
+for (let i = 0; i <= 24; i++) {
+  const t = i / 24;
+  spinnerPts.push(new THREE.Vector2(0.125 * Math.sin(t * Math.PI * 0.5), 0.11 - t * 0.22));
+}
+const spinnerGeo = new THREE.LatheGeometry(spinnerPts, 64);
+spinnerGeo.rotateX(Math.PI * 0.5);
+const spinnerMesh = new THREE.Mesh(spinnerGeo, accentMatHandle.material);
+spinnerMesh.position.z = -0.02;
+registerMesh(spinnerMesh, turbineGroup);
+
+const bladeGeo = new THREE.BoxGeometry(0.022, 0.21, 0.085, 4, 10, 4);
+const bPos = bladeGeo.attributes.position;
+for (let i = 0; i < bPos.count; i++) {
+  const x = bPos.getX(i);
+  const y = bPos.getY(i);
+  const z = bPos.getZ(i);
+  const rNorm = (y + 0.105) / 0.21;
+  const twist = rNorm * 0.62;
+  const nx = x * Math.cos(twist) - z * Math.sin(twist);
+  const nz = x * Math.sin(twist) + z * Math.cos(twist);
+  bPos.setXYZ(i, nx, y, nz);
+}
+bladeGeo.computeVertexNormals();
+const fanHub = new THREE.Group();
+fanHub.position.z = -0.06;
+turbineGroup.add(fanHub);
+for (let i = 0; i < 24; i++) {
+  const ang = (i / 24) * Math.PI * 2.0;
+  const holder = new THREE.Group();
+  holder.rotation.z = ang;
+  const bm = new THREE.Mesh(bladeGeo, accentMatHandle.material);
+  bm.position.set(0.0, 0.205, 0.0);
+  registerMesh(bm, holder);
+  fanHub.add(holder);
+}
+
+// 5D. Sculpted Recessed Inspection Hatch & 8-Vane Aerodynamic Micro-Louvers (~9,600 tris)
+const hatchAnchor = evalChineSurface(0.22, 0.26);
+const hatchNormal = evalChineNormal(0.22, 0.26);
+const hatchGroup = new THREE.Group();
+hatchGroup.position.copy(hatchAnchor).addScaledVector(hatchNormal, 0.012);
+hatchGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), hatchNormal);
+chineGroup.add(hatchGroup);
+
+const hatchFrameGeo = new THREE.TorusGeometry(0.23, 0.022, 24, 72);
+hatchFrameGeo.rotateX(Math.PI * 0.5);
+registerMesh(new THREE.Mesh(hatchFrameGeo, accentMatHandle.material), hatchGroup);
+
+const hatchPlateGeo = new THREE.CylinderGeometry(0.215, 0.225, 0.024, 64, 1);
+registerMesh(new THREE.Mesh(hatchPlateGeo, heroMatHandle.material), hatchGroup);
+
+// 8 Beveled Aerodynamic Cooling Louver Vanes along center-forward ridge
+const louverAnchor = evalChineSurface(0.54, 0.22);
+const louverNormal = evalChineNormal(0.54, 0.22);
+const louverGroup = new THREE.Group();
+louverGroup.position.copy(louverAnchor).addScaledVector(louverNormal, 0.014);
+louverGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), louverNormal);
+chineGroup.add(louverGroup);
+
+const vaneGeo = new THREE.CylinderGeometry(0.012, 0.016, 0.34, 24, 8);
+vaneGeo.rotateZ(Math.PI * 0.5);
+for (let i = 0; i < 8; i++) {
+  const vm = new THREE.Mesh(vaneGeo, accentMatHandle.material);
+  vm.position.set(0.0, 0.008, (i - 3.5) * 0.044);
+  vm.rotation.x = 0.28;
+  registerMesh(vm, louverGroup);
+}
+
+// 5E. Precision Billet Titanium Mounting Cradles
+const darkAlloyMat = new THREE.MeshPhysicalMaterial({
+  color: 0x1b2230,
+  metalness: 0.88,
+  roughness: 0.30,
+  clearcoat: 0.25,
+  clearcoatRoughness: 0.28,
+  envMapIntensity: 1.3
+});
+const cradleGeo = new THREE.CylinderGeometry(0.055, 0.088, 0.38, 36, 8);
+for (const cx of [-0.74, 0.74]) {
+  const strut = new THREE.Mesh(cradleGeo, darkAlloyMat);
+  strut.position.set(cx, 0.14, -0.02);
+  registerMesh(strut, heroAssembly);
+}
+
+// 5F. 1,800+ Instanced 3D Flush Countersunk Titanium Fasteners / Rivets (Single Draw Call!)
+function buildInstancedRivetField() {
+  const rivetPoints = [];
+  const upVec = new THREE.Vector3(0, 1, 0);
+
+  // Leading-edge & trailing-edge double rivet rows + structural rib lines on chine
+  const ribUs = [0.08, 0.20, 0.34, 0.50, 0.66, 0.80, 0.92];
+  for (const u of ribUs) {
+    for (let i = 0; i < 64; i++) {
+      const v = 0.06 + (i / 63) * 0.88;
+      // Avoid dome and turbine footprints
+      const dDome = Math.hypot(u - 0.36, v - 0.54);
+      const dTurb = Math.hypot(u - 0.70, v - 0.48);
+      if (dDome < 0.17 || dTurb < 0.18) continue;
+      rivetPoints.push({ pos: evalChineSurface(u, v), norm: evalChineNormal(u, v) });
+      if (u + 0.016 < 0.97) {
+        rivetPoints.push({ pos: evalChineSurface(u + 0.016, v), norm: evalChineNormal(u + 0.016, v) });
+      }
+    }
+  }
+  // Spanwise spar rivet rows
+  const sparVs = [0.08, 0.12, 0.42, 0.72, 0.88, 0.92];
+  for (const v of sparVs) {
+    for (let i = 0; i < 160; i++) {
+      const u = 0.04 + (i / 159) * 0.92;
+      const dDome = Math.hypot(u - 0.36, v - 0.54);
+      const dTurb = Math.hypot(u - 0.70, v - 0.48);
+      if (dDome < 0.17 || dTurb < 0.18) continue;
+      rivetPoints.push({ pos: evalChineSurface(u, v), norm: evalChineNormal(u, v) });
+    }
+  }
+
+  // Smooth 24-segment flush countersunk titanium rivet cap geometry
+  const rGeo = new THREE.CylinderGeometry(0.0085, 0.0105, 0.0055, 24, 1);
+  const rivetMat = new THREE.MeshPhysicalMaterial({
+    color: 0xc2ccd8,
+    metalness: 0.96,
+    roughness: 0.22,
+    clearcoat: 0.18,
+    clearcoatRoughness: 0.24,
+    envMapIntensity: 1.5
+  });
+
+  const mesh = new THREE.InstancedMesh(rGeo, rivetMat, rivetPoints.length);
+  const dummy = new THREE.Object3D();
+  for (let i = 0; i < rivetPoints.length; i++) {
+    const rp = rivetPoints[i];
+    dummy.position.copy(rp.pos).addScaledVector(rp.norm, 0.0018);
+    dummy.quaternion.setFromUnitVectors(upVec, rp.norm);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(i, dummy.matrix);
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+  instancedRivetCount = rivetPoints.length;
+  registerMesh(mesh, chineGroup);
+
+  // Additional 48 perimeter hex-socket bolts around Optical Dome collar
+  const boltGeo = new THREE.CylinderGeometry(0.011, 0.011, 0.012, 24, 1);
+  const boltInst = new THREE.InstancedMesh(boltGeo, rivetMat, 48);
+  for (let i = 0; i < 48; i++) {
+    const a = (i / 48) * Math.PI * 2.0;
+    dummy.position.set(Math.cos(a) * 0.434, 0.052, Math.sin(a) * 0.434);
+    dummy.quaternion.identity();
+    dummy.updateMatrix();
+    boltInst.setMatrixAt(i, dummy.matrix);
+  }
+  boltInst.instanceMatrix.needsUpdate = true;
+  instancedRivetCount += 48;
+  registerMesh(boltInst, domeGroup);
+}
+buildInstancedRivetField();
+
+// ============================================================================
+// 6. Brushed Dark Architectural Turntable & Studio Cyclorama Environment
+// ============================================================================
+
+function makeTurntableTexture() {
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 1024;
+  const ctx = c.getContext('2d');
+  const cx = 512;
+  const cy = 512;
+
+  const grad = ctx.createRadialGradient(cx, cy, 40, cx, cy, 512);
+  grad.addColorStop(0.0, '#18202d');
+  grad.addColorStop(0.74, '#101622');
+  grad.addColorStop(0.95, '#1d2738');
+  grad.addColorStop(1.0, '#0a0f18');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 1024, 1024);
+
+  // Concentric brushed lathe rings
+  for (let r = 24; r < 508; r += 3) {
+    const a = 0.025 + ((r * 17) % 10) * 0.005;
+    ctx.strokeStyle = `rgba(180,205,235,${a})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // Calibrated 5-degree perimeter protractor ticks
+  ctx.strokeStyle = 'rgba(125,211,252,0.42)';
+  for (let deg = 0; deg < 360; deg += 5) {
+    const rad = (deg * Math.PI) / 180;
+    const major = deg % 30 === 0;
+    const r0 = major ? 446 : 464;
+    const r1 = 482;
+    ctx.lineWidth = major ? 2.4 : 1.2;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(rad) * r0, cy + Math.sin(rad) * r0);
+    ctx.lineTo(cx + Math.cos(rad) * r1, cy + Math.sin(rad) * r1);
+    ctx.stroke();
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+const turntableGroup = new THREE.Group();
+scene.add(turntableGroup);
+
+const turntableDeckMat = new THREE.MeshPhysicalMaterial({
+  map: makeTurntableTexture(),
+  metalness: 0.72,
+  roughness: 0.34,
+  clearcoat: 0.28,
+  clearcoatRoughness: 0.26,
+  envMapIntensity: 1.15
+});
+const deckGeo = new THREE.CylinderGeometry(2.05, 2.16, 0.16, 144, 4);
+const deckMesh = new THREE.Mesh(deckGeo, turntableDeckMat);
+deckMesh.position.y = 0.08;
+deckMesh.receiveShadow = true;
+deckMesh.castShadow = true;
+turntableGroup.add(deckMesh);
+
+const rimTrimGeo = new THREE.TorusGeometry(2.05, 0.022, 24, 144);
+rimTrimGeo.rotateX(Math.PI * 0.5);
+const rimTrimMesh = new THREE.Mesh(rimTrimGeo, darkAlloyMat);
+rimTrimMesh.position.y = 0.158;
+turntableGroup.add(rimTrimMesh);
+
+// Dark architectural studio cyclorama floor & seamless curved cove
+const studioFloorMat = new THREE.MeshPhysicalMaterial({
+  color: 0x0b1019,
+  metalness: 0.18,
+  roughness: 0.62,
+  envMapIntensity: 0.65
+});
+const studioFloor = new THREE.Mesh(new THREE.CircleGeometry(24, 96), studioFloorMat);
+studioFloor.rotation.x = -Math.PI * 0.5;
+studioFloor.receiveShadow = true;
+scene.add(studioFloor);
+
+// Luminous linear HDR studio softbox light-bars (for crisp reflections & subtle halation)
+const lightBars = [
+  { pos: [-3.4, 2.5, -4.6], rotY: 0.32, color: new THREE.Color(1.4, 1.9, 2.5), w: 0.14, h: 3.6 },
+  { pos: [3.2, 2.6, -4.4], rotY: -0.34, color: new THREE.Color(2.4, 1.9, 1.35), w: 0.14, h: 3.6 },
+  { pos: [0.0, 4.3, -2.6], rotY: 0.0, color: new THREE.Color(2.1, 2.2, 2.4), w: 3.4, h: 0.16 }
+];
+for (const lb of lightBars) {
+  const mat = new THREE.MeshBasicMaterial({ color: lb.color });
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(lb.w, lb.h, 0.06), mat);
+  bar.position.set(lb.pos[0], lb.pos[1], lb.pos[2]);
+  bar.rotation.y = lb.rotY;
+  scene.add(bar);
+}
+
+// ============================================================================
+// 7. Interactive State, UI Controls & Draggable Split-Wipe Divider
+// ============================================================================
+
+const state = {
+  presetId: 'sr71_titanium',
+  splitEnabled: true,
+  splitPosition: 0.50,
+  toneMapping: 'aces_fp16',
+  zoom: 1.0,
+  autoOrbit: true,
+  paused: false,
+  frameCount: 0,
+  layers: {
+    pom: true,
+    kulla: true,
+    iridescence: true,
+    flakes: true,
+    anisotropy: true,
+    rnmLeadr: true,
+    specAo: true,
+    weathering: true
+  }
+};
+
+const CAMERA_VIEWS = {
+  hero: { pos: new THREE.Vector3(2.28, 1.48, 2.98), target: new THREE.Vector3(0.0, 0.58, 0.0) },
+  rivets: { pos: new THREE.Vector3(0.44, 1.18, 0.92), target: new THREE.Vector3(0.02, 0.68, 0.26) },
+  dome: { pos: new THREE.Vector3(-0.78, 1.48, 1.38), target: new THREE.Vector3(-0.34, 0.92, 0.32) },
+  turbine: { pos: new THREE.Vector3(1.52, 1.24, 1.22), target: new THREE.Vector3(0.56, 0.86, 0.02) }
+};
+
+let baseCamPos = CAMERA_VIEWS.hero.pos.clone();
+let baseCamTarget = CAMERA_VIEWS.hero.target.clone();
+
+function updateHudAndDivider() {
+  const activeCount = Object.values(state.layers).filter(Boolean).length;
+  document.getElementById('pillTris').textContent = `${totalTriangleCount.toLocaleString()} tris`;
+  document.getElementById('pillZoom').textContent = `${state.zoom.toFixed(1)}×`;
+  document.getElementById('pillLayers').textContent = `${activeCount} / 8`;
+  document.getElementById('layersCountTag').textContent = `${activeCount} / 8 ON`;
+  document.getElementById('zoomTag').textContent = `${state.zoom.toFixed(1)}×`;
+  document.getElementById('valZoom').textContent = `${state.zoom.toFixed(1)}×`;
+  document.getElementById('rngZoom').value = String(state.zoom);
+
+  const pct = Math.round(state.splitPosition * 100);
+  document.getElementById('valSplit').textContent = `${pct}%`;
+  document.getElementById('splitReadout').textContent = state.splitEnabled ? `${pct}% WIPE` : 'FULL BF';
+  document.getElementById('rngSplit').value = String(pct);
+  document.getElementById('chkSplit').checked = state.splitEnabled;
+
+  const divider = document.getElementById('wipeDivider');
+  const labels = document.getElementById('splitLabels');
+  const showSplit = state.splitEnabled && state.toneMapping === 'aces_fp16';
+  divider.style.display = showSplit ? 'block' : 'none';
+  divider.style.left = `${state.splitPosition * 100}%`;
+  labels.style.display = showSplit ? 'flex' : 'none';
+}
+
+function syncComposerSplit() {
+  const useSplit = state.splitEnabled && state.toneMapping === 'aces_fp16';
+  composer.setParams({
+    viewMode: useSplit ? 1 : 0,
+    splitWipe: state.splitPosition
+  });
+  updateHudAndDivider();
+}
+
+function applyZoomToCamera(zoomFactor) {
+  state.zoom = Math.max(1.0, Math.min(40.0, Number(zoomFactor) || 1.0));
+  const dir = baseCamPos.clone().sub(baseCamTarget);
+  const baseDist = dir.length();
+  // Logarithmic optical macro magnification curve: 1x -> full assembly, 40x -> 0.24m microscope
+  const targetDist = Math.max(0.24, baseDist / Math.pow(state.zoom, 0.72));
+  dir.normalize().multiplyScalar(targetDist);
+  camera.position.copy(baseCamTarget).add(dir);
+  controls.target.copy(baseCamTarget);
+  controls.update();
+  composer.setParams({ focusDist: Math.max(0.5, targetDist) });
+  updateHudAndDivider();
+}
+
+function setCameraView(viewKey) {
+  const v = CAMERA_VIEWS[viewKey] || CAMERA_VIEWS.hero;
+  baseCamPos = v.pos.clone();
+  baseCamTarget = v.target.clone();
+  for (const id of ['camHero', 'camRivets', 'camDome', 'camTurbine']) {
+    document.getElementById(id).classList.remove('active');
+  }
+  const mapBtn = { hero: 'camHero', rivets: 'camRivets', dome: 'camDome', turbine: 'camTurbine' };
+  if (mapBtn[viewKey]) document.getElementById(mapBtn[viewKey]).classList.add('active');
+  applyZoomToCamera(state.zoom);
+}
+
+function syncSlidersFromMaterial() {
+  const u = heroMatHandle.uniforms;
+  const setCtrl = (rngId, valId, numVal, fmt) => {
+    const el = document.getElementById(rngId);
+    if (el) el.value = String(numVal);
+    const vel = document.getElementById(valId);
+    if (vel) vel.textContent = fmt(numVal);
+  };
+  setCtrl('rngPomDepth', 'valPomDepth', u.uPomDepth.value, (v) => v.toFixed(3));
+  setCtrl('rngPomShadow', 'valPomShadow', u.uPomShadowStrength.value, (v) => v.toFixed(2));
+  setCtrl('rngKulla', 'valKulla', u.uKullaStrength.value, (v) => v.toFixed(2));
+  setCtrl('rngIridThick', 'valIridThick', u.uIridThicknessNm.value, (v) => `${Math.round(v)} nm`);
+  setCtrl('rngIridStr', 'valIridStr', u.uIridStrength.value, (v) => v.toFixed(2));
+  setCtrl('rngFlake', 'valFlake', u.uFlakeDensity.value, (v) => v.toFixed(2));
+  setCtrl('rngSwirl', 'valSwirl', u.uClearcoatSwirl.value, (v) => v.toFixed(2));
+  setCtrl('rngAniso', 'valAniso', u.uAnisoStrength.value, (v) => v.toFixed(2));
+  setCtrl('rngLeadr', 'valLeadr', u.uLeadrKappa.value, (v) => v.toFixed(2));
+  setCtrl('rngMicroRelief', 'valMicroRelief', u.uMesoStrength.value, (v) => v.toFixed(2));
+  setCtrl('rngSpecAo', 'valSpecAo', u.uSpecAoStrength.value, (v) => v.toFixed(2));
+  setCtrl('rngWet', 'valWet', u.uWetness.value, (v) => v.toFixed(2));
+  setCtrl('rngThermal', 'valThermal', u.uThermalBluing.value, (v) => v.toFixed(2));
+  setCtrl('rngEdge', 'valEdge', u.uEdgeWear.value, (v) => v.toFixed(2));
+  setCtrl('rngGrime', 'valGrime', u.uGrimeStreaks.value, (v) => v.toFixed(2));
+}
+
+function setPreset(presetId) {
+  const preset = heroMatHandle.applyPreset(presetId);
+  state.presetId = preset.id;
+  // Keep layer toggles preserved across preset swaps
+  for (const [k, on] of Object.entries(state.layers)) {
+    applyLayerToggleUniforms(k, on);
+  }
+  document.getElementById('hudTitle').textContent = preset.name;
+  document.getElementById('hudDesc').textContent = preset.description;
+
+  for (const btn of document.querySelectorAll('.preset-card')) {
+    btn.classList.toggle('active', btn.dataset.preset === preset.id);
+  }
+  syncSlidersFromMaterial();
+  updateHudAndDivider();
+  return preset;
+}
+
+const LAYER_ALIASES = {
+  pom: 'pom',
+  kulla: 'kulla',
+  kullaConty: 'kulla',
+  iridescence: 'iridescence',
+  irid: 'iridescence',
+  flakes: 'flakes',
+  microFlakes: 'flakes',
+  anisotropy: 'anisotropy',
+  aniso: 'anisotropy',
+  rnmLeadr: 'rnmLeadr',
+  rnm: 'rnmLeadr',
+  leadr: 'rnmLeadr',
+  specAo: 'specAo',
+  cavityAo: 'specAo',
+  weathering: 'weathering',
+  wetness: 'weathering'
+};
+
+const LAYER_CHECKBOX_IDS = {
+  pom: 'chkPom',
+  kulla: 'chkKulla',
+  iridescence: 'chkIrid',
+  flakes: 'chkFlake',
+  anisotropy: 'chkAniso',
+  rnmLeadr: 'chkRnm',
+  specAo: 'chkSpecAo',
+  weathering: 'chkWeather'
+};
+
+function applyLayerToggleUniforms(canonKey, enabled) {
+  const v = enabled ? 1.0 : 0.0;
+  for (const h of [heroMatHandle, accentMatHandle]) {
+    const u = h.uniforms;
+    if (canonKey === 'pom') u.uPomEnabled.value = v;
+    else if (canonKey === 'kulla') u.uKullaEnabled.value = v;
+    else if (canonKey === 'iridescence') u.uIridEnabled.value = v;
+    else if (canonKey === 'flakes') u.uFlakeEnabled.value = v;
+    else if (canonKey === 'anisotropy') u.uAnisoEnabled.value = v;
+    else if (canonKey === 'rnmLeadr') u.uRnmLeadrEnabled.value = v;
+    else if (canonKey === 'specAo') u.uSpecAoEnabled.value = v;
+    else if (canonKey === 'weathering') u.uWeatherEnabled.value = v;
+  }
+}
+
+function setLayerToggle(layerKey, enabled) {
+  const canon = LAYER_ALIASES[layerKey] || layerKey;
+  if (!(canon in state.layers)) return false;
+  const flag = Boolean(enabled);
+  state.layers[canon] = flag;
+  applyLayerToggleUniforms(canon, flag);
+  const chk = document.getElementById(LAYER_CHECKBOX_IDS[canon]);
+  if (chk) chk.checked = flag;
+  updateHudAndDivider();
+  return true;
+}
+
+function setUniformBoth(key, val) {
+  heroMatHandle.uniforms[key].value = val;
+  accentMatHandle.uniforms[key].value = val;
+}
+
+function setWetness(amount) {
+  const w = Math.max(0.0, Math.min(1.0, Number(amount) || 0.0));
+  setUniformBoth('uWetness', w);
+  if (w > 0.01 && !state.layers.weathering) {
+    setLayerToggle('weathering', true);
+  }
+  document.getElementById('rngWet').value = String(w);
+  document.getElementById('valWet').textContent = w.toFixed(2);
+}
+
+// Build 6 Material Preset Cards
+const presetGrid = document.getElementById('presetGrid');
+for (const preset of Object.values(BEYOND_FORZA_PRESETS)) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'preset-card' + (preset.id === state.presetId ? ' active' : '');
+  btn.dataset.preset = preset.id;
+  btn.innerHTML = `
+    <span class="top">
+      <span class="preset-swatch" style="background:linear-gradient(135deg,${preset.swatch[0]},${preset.swatch[1]},${preset.swatch[2]})"></span>
+      <span>${preset.shortName}</span>
+    </span>
+    <span class="sub">${preset.category}</span>
+  `;
+  btn.addEventListener('click', () => setPreset(preset.id));
+  presetGrid.appendChild(btn);
+}
+
+// Wire checkboxes & sliders
+for (const [canonKey, chkId] of Object.entries(LAYER_CHECKBOX_IDS)) {
+  document.getElementById(chkId).addEventListener('change', (e) => {
+    setLayerToggle(canonKey, e.target.checked);
+  });
+}
+
+function bindSlider(rngId, valId, fmt, onInput) {
+  const el = document.getElementById(rngId);
+  el.addEventListener('input', () => {
+    const v = parseFloat(el.value);
+    document.getElementById(valId).textContent = fmt(v);
+    onInput(v);
+  });
+}
+
+bindSlider('rngPomDepth', 'valPomDepth', (v) => v.toFixed(3), (v) => setUniformBoth('uPomDepth', v));
+bindSlider('rngPomShadow', 'valPomShadow', (v) => v.toFixed(2), (v) => setUniformBoth('uPomShadowStrength', v));
+bindSlider('rngKulla', 'valKulla', (v) => v.toFixed(2), (v) => setUniformBoth('uKullaStrength', v));
+bindSlider('rngIridThick', 'valIridThick', (v) => `${Math.round(v)} nm`, (v) => setUniformBoth('uIridThicknessNm', v));
+bindSlider('rngIridStr', 'valIridStr', (v) => v.toFixed(2), (v) => setUniformBoth('uIridStrength', v));
+bindSlider('rngFlake', 'valFlake', (v) => v.toFixed(2), (v) => setUniformBoth('uFlakeDensity', v));
+bindSlider('rngSwirl', 'valSwirl', (v) => v.toFixed(2), (v) => setUniformBoth('uClearcoatSwirl', v));
+bindSlider('rngAniso', 'valAniso', (v) => v.toFixed(2), (v) => setUniformBoth('uAnisoStrength', v));
+bindSlider('rngLeadr', 'valLeadr', (v) => v.toFixed(2), (v) => {
+  setUniformBoth('uLeadrKappa', v);
+  composer.setParams({ leadrKappa: v });
+});
+bindSlider('rngMicroRelief', 'valMicroRelief', (v) => v.toFixed(2), (v) => {
+  setUniformBoth('uMesoStrength', v);
+  setUniformBoth('uMicroStrength', v * 0.88);
+});
+bindSlider('rngSpecAo', 'valSpecAo', (v) => v.toFixed(2), (v) => setUniformBoth('uSpecAoStrength', v));
+bindSlider('rngWet', 'valWet', (v) => v.toFixed(2), (v) => setWetness(v));
+bindSlider('rngThermal', 'valThermal', (v) => v.toFixed(2), (v) => setUniformBoth('uThermalBluing', v));
+bindSlider('rngEdge', 'valEdge', (v) => v.toFixed(2), (v) => setUniformBoth('uEdgeWear', v));
+bindSlider('rngGrime', 'valGrime', (v) => v.toFixed(2), (v) => setUniformBoth('uGrimeStreaks', v));
+
+// Split-Wipe Controls + Direct Canvas Handle Drag
+document.getElementById('chkSplit').addEventListener('change', (e) => {
+  state.splitEnabled = e.target.checked;
+  syncComposerSplit();
+});
+document.getElementById('rngSplit').addEventListener('input', (e) => {
+  state.splitPosition = Math.max(0, Math.min(1, parseFloat(e.target.value) / 100));
+  state.splitEnabled = true;
+  syncComposerSplit();
+});
+
+let draggingWipe = false;
+const wipeHandle = document.getElementById('wipeHandle');
+wipeHandle.addEventListener('pointerdown', (e) => {
+  draggingWipe = true;
+  controls.enabled = false;
+  wipeHandle.setPointerCapture(e.pointerId);
+  e.stopPropagation();
+});
+window.addEventListener('pointermove', (e) => {
+  if (!draggingWipe) return;
+  const rect = viewportEl.getBoundingClientRect();
+  state.splitPosition = Math.max(0.02, Math.min(0.98, (e.clientX - rect.left) / Math.max(1, rect.width)));
+  syncComposerSplit();
+});
+window.addEventListener('pointerup', () => {
+  if (!draggingWipe) return;
+  draggingWipe = false;
+  controls.enabled = true;
+});
+
+// Macro Zoom & Camera Presets
+document.getElementById('rngZoom').addEventListener('input', (e) => applyZoomToCamera(parseFloat(e.target.value)));
+document.getElementById('camHero').addEventListener('click', () => setCameraView('hero'));
+document.getElementById('camRivets').addEventListener('click', () => setCameraView('rivets'));
+document.getElementById('camDome').addEventListener('click', () => setCameraView('dome'));
+document.getElementById('camTurbine').addEventListener('click', () => setCameraView('turbine'));
+
+// Tone Mapping Switch (ACES Filmic FP16 8-Stage vs AgX WebGL2)
+function setToneMapping(mode) {
+  state.toneMapping = mode === 'agx' ? 'agx' : 'aces_fp16';
+  document.getElementById('btnToneAces').classList.toggle('active', state.toneMapping === 'aces_fp16');
+  document.getElementById('btnToneAgx').classList.toggle('active', state.toneMapping === 'agx');
+  if (state.toneMapping === 'agx' && typeof THREE.AgXToneMapping !== 'undefined') {
+    renderer.toneMapping = THREE.AgXToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    document.getElementById('pillPipe').textContent = 'WebGL2 · AgX Filmic';
+  } else {
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    document.getElementById('pillPipe').textContent = 'WebGL2 · FP16 HDR';
+  }
+  syncComposerSplit();
+}
+document.getElementById('btnToneAces').addEventListener('click', () => setToneMapping('aces_fp16'));
+document.getElementById('btnToneAgx').addEventListener('click', () => setToneMapping('agx'));
+
+// HDRI Environment Buttons
+function setEnvButtonActive(id) {
+  for (const b of ['btnEnvCyclo', 'btnEnvSky', 'btnEnvProc']) {
+    document.getElementById(b).classList.toggle('active', b === id);
+  }
+}
+document.getElementById('btnEnvCyclo').addEventListener('click', () => {
+  setEnvButtonActive('btnEnvCyclo');
+  loadRealHDRI('./media/hdri/cyclorama_hard_light_1k.hdr', 'cyclorama_cc0_hdri', 'CC0 Cyclorama HDRI');
+});
+document.getElementById('btnEnvSky').addEventListener('click', () => {
+  setEnvButtonActive('btnEnvSky');
+  loadRealHDRI('./media/hdri/kloppenheim_06_puresky_1k.hdr', 'puresky_cc0_hdri', 'CC0 Open Sky HDRI');
+});
+document.getElementById('btnEnvProc').addEventListener('click', () => {
+  setEnvButtonActive('btnEnvProc');
+  applyEnvironmentTarget(buildProceduralStudioHDRI(), 'procedural_softbox', 'Procedural HDR Studio');
+});
+
+document.getElementById('btnAutoOrbit').addEventListener('click', (e) => {
+  state.autoOrbit = !state.autoOrbit;
+  e.currentTarget.classList.toggle('active', state.autoOrbit);
+});
+document.getElementById('btnResetView').addEventListener('click', () => {
+  state.zoom = 1.0;
+  heroAssembly.rotation.y = 0.0;
+  setCameraView('hero');
+});
+
+// ============================================================================
+// 8. Resize & Deterministic Render Loop
+// ============================================================================
+
+function handleResize() {
+  const w = Math.max(2, viewportEl.clientWidth);
+  const h = Math.max(2, viewportEl.clientHeight);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h, false);
+  composer.setSize(w, h);
+}
+window.addEventListener('resize', handleResize);
+
+const clock = new THREE.Clock();
+let simTime = 0.0;
+
+function renderFrame(dt = 0.0) {
+  simTime += dt;
+  heroMatHandle.uniforms.uTime.value = simTime;
+  accentMatHandle.uniforms.uTime.value = simTime;
+
+  if (state.autoOrbit && dt > 0) {
+    heroAssembly.rotation.y += dt * 0.18;
+    fanHub.rotation.z -= dt * 1.15;
+  }
+  controls.update();
+
+  if (state.toneMapping === 'agx') {
+    renderer.setRenderTarget(null);
+    renderer.render(scene, camera);
+  } else {
+    composer.render(scene, camera);
+  }
+  state.frameCount += 1;
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  if (state.paused) return;
+  const dt = Math.min(0.05, clock.getDelta());
+  renderFrame(dt);
+}
+
+// ============================================================================
+// 9. Public Automation & Verification API (`window.__TELEION_BEYOND_FORZA__`)
+// ============================================================================
+
+window.__TELEION_BEYOND_FORZA__ = {
+  setPreset(presetId) {
+    const p = setPreset(presetId);
+    renderFrame(0);
+    return p.id;
+  },
+  setSplit(value) {
+    if (typeof value === 'object' && value !== null) {
+      if (value.enabled !== undefined) state.splitEnabled = Boolean(value.enabled);
+      if (value.position !== undefined) state.splitPosition = Math.max(0, Math.min(1, Number(value.position)));
+    } else if (typeof value === 'boolean') {
+      state.splitEnabled = value;
+    } else {
+      const pos = Math.max(0, Math.min(1, Number(value)));
+      state.splitPosition = pos;
+      state.splitEnabled = pos > 0.001 && pos < 0.999 ? true : pos >= 0.999;
+    }
+    syncComposerSplit();
+    renderFrame(0);
+    return { splitEnabled: state.splitEnabled, splitPosition: state.splitPosition };
+  },
+  setLayerToggle(layerKey, enabled) {
+    const ok = setLayerToggle(layerKey, enabled);
+    renderFrame(0);
+    return ok;
+  },
+  setZoom(zoomFactor) {
+    applyZoomToCamera(zoomFactor);
+    renderFrame(0);
+    return state.zoom;
+  },
+  setWetness(amount) {
+    setWetness(amount);
+    renderFrame(0);
+    return heroMatHandle.uniforms.uWetness.value;
+  },
+  setParam(key, val) {
+    if (key === 'autoOrbit') {
+      state.autoOrbit = Boolean(val);
+      document.getElementById('btnAutoOrbit').classList.toggle('active', state.autoOrbit);
+    } else if (key === 'paused') {
+      state.paused = Boolean(val);
+    } else if (key === 'cameraView') {
+      setCameraView(String(val));
+    } else if (key === 'toneMapping') {
+      setToneMapping(String(val));
+    } else if (key === 'grainStrength') {
+      composer.setParams({ grainStrength: Number(val) });
+    } else if (key === 'heroYaw') {
+      heroAssembly.rotation.y = Number(val);
+    } else if (key in heroMatHandle.uniforms) {
+      setUniformBoth(key, Number(val));
+    }
+    renderFrame(0);
+  },
+  renderNow() {
+    renderFrame(0);
+  },
+  async waitForHdri() {
+    if (hdriLoadPromise) await hdriLoadPromise;
+    renderFrame(0);
+    return activeHdriMode;
+  },
+  getState() {
+    return {
+      isWebGL2: Boolean(renderer.capabilities && renderer.capabilities.isWebGL2),
+      halfFloatSupported: composer.halfFloatSupported,
+      toneMapping: state.toneMapping,
+      presetId: state.presetId,
+      presets: Object.keys(BEYOND_FORZA_PRESETS),
+      splitEnabled: state.splitEnabled,
+      splitPosition: state.splitPosition,
+      zoom: state.zoom,
+      wetness: heroMatHandle.uniforms.uWetness.value,
+      textureResolution: heroMatHandle.textures.resolution,
+      triangleCount: totalTriangleCount,
+      subAssemblyCount,
+      rivetCount: instancedRivetCount,
+      activeLayers: Object.values(state.layers).filter(Boolean).length,
+      layers: { ...state.layers },
+      hdriMode: activeHdriMode,
+      frameCount: state.frameCount,
+      shaderCompileErrors: [...shaderCompileErrors]
+    };
+  }
+};
+
+// Initialize UI state & start live loop
+syncSlidersFromMaterial();
+syncComposerSplit();
+handleResize();
+renderFrame(0);
+animate();
+</script>
+</body>
+</html>

@@ -1,0 +1,2134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teleion Mach 3+ Hyperreal 3D Flight Simulator — SR-71A, F-22A, F-35A, B-2A, F-14D</title>
+<link rel="icon" href="data:,">
+<script type="importmap">
+{
+  "imports": {
+    "three": "../vendor/three.module.js",
+    "three/addons/controls/OrbitControls.js": "../vendor/OrbitControls.js"
+  }
+}
+</script>
+<style>
+  :root {
+    --bg: #070b14;
+    --scrim: rgba(7, 12, 22, 0.78);
+    --scrim-strong: rgba(8, 13, 24, 0.88);
+    --border: rgba(148, 163, 184, 0.24);
+    --border-active: rgba(56, 189, 248, 0.72);
+    --accent: #38bdf8;
+    --gold: #f59e0b;
+    --emerald: #22c55e;
+    --text: #f8fafc;
+    --muted: #cbd5e1;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    line-height: 1.35;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+
+  #viewport {
+    position: fixed; inset: 0; width: 100vw; height: 100vh;
+  }
+  #viewport canvas {
+    display: block; width: 100%; height: 100%;
+  }
+
+  /* Broadcast 5% Title-Safe HUD Layer (strictly <= 3 clean clusters) */
+  #hudLayer {
+    position: fixed; inset: 0; pointer-events: none; z-index: 10;
+  }
+
+  /* Cluster 1: Top-Left Fleet, World & Camera Command Deck */
+  .hud-top-left {
+    position: absolute; top: 20px; left: 24px;
+    display: flex; flex-direction: column; gap: 8px;
+    pointer-events: auto;
+    max-width: 540px;
+  }
+  .brand-bar {
+    display: inline-flex; align-items: center; gap: 9px;
+    background: var(--scrim-strong);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 12px;
+    backdrop-filter: blur(10px);
+    width: fit-content;
+  }
+  .brand-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
+  }
+  .brand-title {
+    font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text);
+  }
+  .brand-sub {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+    color: #7dd3fc; padding: 2px 7px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.36);
+  }
+
+  .pill-row {
+    display: flex; flex-wrap: wrap; gap: 5px;
+    background: var(--scrim);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 5px;
+    backdrop-filter: blur(10px);
+    width: fit-content;
+  }
+  .pill-btn {
+    font: inherit; font-size: 11px; font-weight: 700; letter-spacing: 0.03em;
+    color: var(--muted); background: rgba(15, 23, 42, 0.62);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 7px; padding: 5px 9px; cursor: pointer;
+    transition: background 180ms var(--ease), border-color 180ms var(--ease), color 180ms var(--ease);
+  }
+  .pill-btn:hover {
+    color: var(--text); background: rgba(30, 41, 59, 0.88);
+    border-color: rgba(148, 163, 184, 0.42);
+  }
+  .pill-btn.active {
+    color: #e0f2fe; background: rgba(14, 116, 144, 0.52);
+    border-color: var(--border-active);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.28);
+  }
+
+  /* Cluster 2: Top-Right Aviation Telemetry & Quick Toggles */
+  .hud-top-right {
+    position: absolute; top: 20px; right: 24px;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+    pointer-events: auto;
+  }
+  .telem-card {
+    display: grid; grid-template-columns: repeat(4, minmax(70px, auto)); gap: 10px;
+    background: var(--scrim-strong);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 14px;
+    backdrop-filter: blur(10px);
+  }
+  .telem-cell { display: flex; flex-direction: column; gap: 1px; }
+  .telem-label {
+    font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: #94a3b8;
+  }
+  .telem-val {
+    font-size: 15px; font-weight: 800; color: var(--text); letter-spacing: 0.02em;
+  }
+  .telem-val.accent { color: #7dd3fc; }
+  .telem-val.gold { color: #fcd34d; }
+  .telem-val.emerald { color: #4ade80; }
+
+  .action-row {
+    display: flex; gap: 6px;
+  }
+
+  /* Cluster 3: Bottom-Center Flight Attitude Strip & Legend */
+  .hud-bottom {
+    position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    pointer-events: none;
+  }
+  .dim-strip {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: var(--scrim-strong);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 14px;
+    backdrop-filter: blur(10px);
+    font-size: 11px; font-weight: 600; color: var(--muted);
+  }
+  .dim-strip strong { color: var(--text); font-weight: 800; }
+  .key-strip {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.03em;
+    color: #cbd5e1;
+    background: rgba(7, 12, 22, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 999px;
+    padding: 4px 12px;
+    backdrop-filter: blur(8px);
+  }
+
+  /* Center HUD Reticle (subtle aviation velocity vector) */
+  #reticle {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 44px; height: 44px; pointer-events: none; opacity: 0.52;
+    transition: opacity 220ms var(--ease);
+  }
+  #reticle svg { width: 100%; height: 100%; }
+
+  /* Broadcast Cinema Capture Badge (shown ONLY when ?capture=1) */
+  #captureBadge {
+    display: none;
+    position: fixed; left: 5%; bottom: 6%; z-index: 20; pointer-events: none;
+    background: rgba(7, 12, 22, 0.80);
+    border: 1px solid rgba(148, 163, 184, 0.34);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 10px 16px;
+    backdrop-filter: blur(10px);
+  }
+  .cap-eyebrow {
+    font-size: 10px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+    color: #7dd3fc; margin-bottom: 2px;
+  }
+  .cap-title {
+    font-size: 18px; font-weight: 800; letter-spacing: 0.02em; color: #f8fafc;
+  }
+  .cap-meta {
+    font-size: 11px; font-weight: 600; color: #cbd5e1; margin-top: 3px;
+  }
+
+  body.capture-mode #hudLayer,
+  body.capture-mode #reticle {
+    display: none;
+  }
+  body.capture-mode #captureBadge {
+    display: block;
+  }
+
+  /* Gate Clear Toast */
+  #gateToast {
+    position: fixed; top: 88px; left: 50%; transform: translateX(-50%);
+    background: rgba(16, 185, 129, 0.24);
+    border: 1px solid rgba(52, 211, 153, 0.72);
+    color: #d1fae5; font-size: 13px; font-weight: 800; letter-spacing: 0.08em;
+    padding: 6px 16px; border-radius: 999px;
+    opacity: 0; pointer-events: none; z-index: 15;
+    transition: opacity 240ms var(--ease);
+  }
+  #gateToast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="viewport"></div>
+
+<div id="reticle" aria-hidden="true">
+  <svg viewBox="0 0 44 44" fill="none">
+    <circle cx="22" cy="22" r="6" stroke="#7dd3fc" stroke-width="1.5"/>
+    <line x1="2" y1="22" x2="14" y2="22" stroke="#7dd3fc" stroke-width="1.5"/>
+    <line x1="30" y1="22" x2="42" y2="22" stroke="#7dd3fc" stroke-width="1.5"/>
+    <line x1="22" y1="9" x2="22" y2="15" stroke="#7dd3fc" stroke-width="1.5"/>
+  </svg>
+</div>
+
+<div id="gateToast" class="num">GATE CLEARED +250</div>
+
+<div id="hudLayer">
+  <div class="hud-top-left">
+    <div class="brand-bar">
+      <span class="brand-dot"></span>
+      <span class="brand-title">Teleion Mach 3+ Flight Studio</span>
+      <span class="brand-sub">1:1 Metric ACES PBR + LEADR</span>
+    </div>
+    <div class="pill-row" id="aircraftPills">
+      <button class="pill-btn active" data-aircraft="sr71">1 · SR-71A</button>
+      <button class="pill-btn" data-aircraft="f22">2 · F-22A</button>
+      <button class="pill-btn" data-aircraft="f35">3 · F-35A</button>
+      <button class="pill-btn" data-aircraft="b2">4 · B-2A</button>
+      <button class="pill-btn" data-aircraft="f14">5 · F-14D</button>
+    </div>
+    <div class="pill-row">
+      <button class="pill-btn active" data-world="canyon">Alpine Canyon</button>
+      <button class="pill-btn" data-world="ocean">Carrier Ocean</button>
+      <button class="pill-btn" data-world="stratosphere">Mach 3.2 Stratosphere</button>
+      <span style="width:1px;background:rgba(148,163,184,0.25);margin:2px 3px;"></span>
+      <button class="pill-btn active" data-cam="chase">Chase</button>
+      <button class="pill-btn" data-cam="wingman">Wingman</button>
+      <button class="pill-btn" data-cam="flyby">Flyby</button>
+      <button class="pill-btn" data-cam="hangar">Hangar 360°</button>
+    </div>
+  </div>
+
+  <div class="hud-top-right">
+    <div class="telem-card">
+      <div class="telem-cell">
+        <span class="telem-label">Speed</span>
+        <span class="telem-val accent num" id="valMach">M 1.42</span>
+      </div>
+      <div class="telem-cell">
+        <span class="telem-label">Altitude</span>
+        <span class="telem-val num" id="valAlt">4,200 ft</span>
+      </div>
+      <div class="telem-cell">
+        <span class="telem-label" id="lblAux">G-Load</span>
+        <span class="telem-val gold num" id="valAux">1.4 G</span>
+      </div>
+      <div class="telem-cell">
+        <span class="telem-label">Gates</span>
+        <span class="telem-val emerald num" id="valScore">0 · 1x</span>
+      </div>
+    </div>
+    <div class="action-row">
+      <button class="pill-btn active" id="btnAutopilot">Autopilot [P]: ON</button>
+      <button class="pill-btn" id="btnAudio">Jet Audio: OFF</button>
+    </div>
+  </div>
+
+  <div class="hud-bottom">
+    <div class="dim-strip num" id="dimStrip">
+      <strong id="craftName">Lockheed SR-71A Blackbird</strong>
+      <span id="craftDims">L 32.74 m × W 16.94 m × H 5.64 m</span>
+      <span id="craftMeta">Sweep 60° · Afterburner Ready</span>
+    </div>
+    <div class="key-strip">
+      W/S or ↑/↓ Pitch · A/D or ←/→ Roll · Q/E Yaw · Shift Afterburner · 1–5 Fleet · C Camera · M World · P Auto-Pilot
+    </div>
+  </div>
+</div>
+
+<div id="captureBadge">
+  <div class="cap-eyebrow" id="capEyebrow">TELEION 1:1 METRIC AEROSPACE FLEET · ACES PBR + GPU LEADR</div>
+  <div class="cap-title" id="capTitle">Lockheed SR-71A Blackbird</div>
+  <div class="cap-meta num" id="capMeta">32.74 m L × 16.94 m W × 5.64 m H · Mach 3.20 · 85,000 ft Stratosphere</div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import {
+  FLEET_METADATA,
+  FLEET_ORDER,
+  auditAllFleetDimensions,
+  buildAircraft
+} from './aircraft_fleet_builder.js';
+
+// ---------------------------------------------------------------------------
+// Query Parameter Mode Setup (?capture=1 for clean broadcast video/still frame)
+// ---------------------------------------------------------------------------
+const URL_PARAMS = new URLSearchParams(window.location.search);
+const IS_CAPTURE_MODE = URL_PARAMS.get('capture') === '1';
+if (IS_CAPTURE_MODE) {
+  document.body.classList.add('capture-mode');
+}
+
+// ---------------------------------------------------------------------------
+// Core WebGL2 Renderer with ACES Filmic Tone Mapping & PCFSoftShadowMap
+// ---------------------------------------------------------------------------
+const container = document.getElementById('viewport');
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  powerPreference: 'high-performance',
+  preserveDrawingBuffer: true
+});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.18;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+container.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1f3a60);
+
+const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.25, 18000);
+camera.position.set(16, 8, 28);
+
+const orbitControls = new OrbitControls(camera, renderer.domElement);
+orbitControls.enableDamping = true;
+orbitControls.dampingFactor = 0.06;
+orbitControls.maxDistance = 140;
+orbitControls.minDistance = 8;
+orbitControls.enabled = false;
+
+// ---------------------------------------------------------------------------
+// Procedural HDR Sky & Studio PMREM Environment Generator (Per World)
+// ---------------------------------------------------------------------------
+const pmremGen = new THREE.PMREMGenerator(renderer);
+pmremGen.compileEquirectangularShader();
+
+const ENV_CACHE = new Map();
+
+function buildProceduralEnvMap(worldId) {
+  if (ENV_CACHE.has(worldId)) return ENV_CACHE.get(worldId);
+
+  const envScene = new THREE.Scene();
+  const isStrat = worldId === 'stratosphere';
+  const isOcean = worldId === 'ocean';
+  const isHangar = worldId === 'hangar';
+
+  const skyGeo = new THREE.SphereGeometry(120, 48, 32);
+  const topColor = isStrat ? new THREE.Color(0x0b1f48) : isOcean ? new THREE.Color(0x1c3d72) : isHangar ? new THREE.Color(0x2d3c52) : new THREE.Color(0x225a9e);
+  const midColor = isStrat ? new THREE.Color(0x46b3ff) : isOcean ? new THREE.Color(0xf49d62) : isHangar ? new THREE.Color(0x64748b) : new THREE.Color(0x8bc7f2);
+  const botColor = isStrat ? new THREE.Color(0x1b4274) : isOcean ? new THREE.Color(0x19344c) : isHangar ? new THREE.Color(0x1e293b) : new THREE.Color(0x4f6478);
+
+  const skyMat = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    uniforms: {
+      uTop: { value: topColor },
+      uMid: { value: midColor },
+      uBot: { value: botColor }
+    },
+    vertexShader: /* glsl */ `
+      varying vec3 vDir;
+      void main() {
+        vDir = normalize(position);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      varying vec3 vDir;
+      uniform vec3 uTop;
+      uniform vec3 uMid;
+      uniform vec3 uBot;
+      void main() {
+        float h = vDir.y;
+        vec3 col = h >= 0.0
+          ? mix(uMid, uTop, pow(h, 0.55))
+          : mix(uMid, uBot, pow(-h, 0.45));
+        gl_FragColor = vec4(col * 1.45, 1.0);
+      }
+    `
+  });
+  envScene.add(new THREE.Mesh(skyGeo, skyMat));
+
+  // Bright HDR specular sun / overhead studio softboxes for metallic & gold ITO reflections!
+  const sunDisc = new THREE.Mesh(
+    new THREE.SphereGeometry(14, 32, 24),
+    new THREE.MeshBasicMaterial({ color: isOcean ? new THREE.Color(6.0, 3.6, 1.8) : new THREE.Color(5.5, 5.1, 4.4) })
+  );
+  sunDisc.position.set(isOcean ? 65 : 55, isOcean ? 26 : 52, isOcean ? -60 : -45);
+  envScene.add(sunDisc);
+
+  const rimPanel = new THREE.Mesh(
+    new THREE.SphereGeometry(18, 32, 24),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(1.8, 2.4, 3.4) })
+  );
+  rimPanel.position.set(-55, 24, 52);
+  envScene.add(rimPanel);
+
+  if (isHangar) {
+    for (const sx of [-28, 0, 28]) {
+      const strip = new THREE.Mesh(
+        new THREE.BoxGeometry(10, 1.5, 62),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(4.0, 4.3, 4.8) })
+      );
+      strip.position.set(sx, 48, 0);
+      envScene.add(strip);
+    }
+  }
+
+  const rt = pmremGen.fromScene(envScene, 0.03);
+  ENV_CACHE.set(worldId, rt.texture);
+  return rt.texture;
+}
+
+// ---------------------------------------------------------------------------
+// Dynamic Lighting Rig (Key Sun + Hemi Sky/Ground + Rim Fill)
+// ---------------------------------------------------------------------------
+const sunLight = new THREE.DirectionalLight(0xfff4e0, 3.1);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(2048, 2048);
+sunLight.shadow.camera.near = 10;
+sunLight.shadow.camera.far = 360;
+const shadowBounds = 65;
+sunLight.shadow.camera.left = -shadowBounds;
+sunLight.shadow.camera.right = shadowBounds;
+sunLight.shadow.camera.top = shadowBounds;
+sunLight.shadow.camera.bottom = -shadowBounds;
+sunLight.shadow.bias = -0.0005;
+scene.add(sunLight);
+scene.add(sunLight.target);
+
+const hemiLight = new THREE.HemisphereLight(0xaad4ff, 0x3b4d66, 1.35);
+scene.add(hemiLight);
+
+const rimLight = new THREE.DirectionalLight(0x7cc8ff, 1.25);
+rimLight.position.set(-90, 45, 95);
+scene.add(rimLight);
+
+// ---------------------------------------------------------------------------
+// Atmospheric Sky Dome (Smooth Rayleigh-Mie Horizon Gradient + Sun Glow)
+// ---------------------------------------------------------------------------
+const skyUniforms = {
+  uZenith: { value: new THREE.Color(0x164488) },
+  uHorizon: { value: new THREE.Color(0x8ec8f6) },
+  uGround: { value: new THREE.Color(0x3a526e) },
+  uSunDir: { value: new THREE.Vector3(0.55, 0.42, -0.72).normalize() },
+  uSunColor: { value: new THREE.Color(0xfff1d6) }
+};
+
+const skyDome = new THREE.Mesh(
+  new THREE.SphereGeometry(9500, 64, 40),
+  new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    depthWrite: false,
+    uniforms: skyUniforms,
+    vertexShader: /* glsl */ `
+      varying vec3 vWorldDir;
+      void main() {
+        vWorldDir = normalize(position);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      varying vec3 vWorldDir;
+      uniform vec3 uZenith;
+      uniform vec3 uHorizon;
+      uniform vec3 uGround;
+      uniform vec3 uSunDir;
+      uniform vec3 uSunColor;
+      void main() {
+        vec3 dir = normalize(vWorldDir);
+        float h = dir.y;
+        vec3 sky = h >= 0.0
+          ? mix(uHorizon, uZenith, pow(clamp(h, 0.0, 1.0), 0.52))
+          : mix(uHorizon, uGround, pow(clamp(-h, 0.0, 1.0), 0.38));
+
+        // Mie forward scattering sun halo + crisp solar disc
+        float sDot = max(dot(dir, normalize(uSunDir)), 0.0);
+        float mie = pow(sDot, 10.0) * 0.45 + pow(sDot, 96.0) * 1.15;
+        float disc = smoothstep(0.9985, 0.9996, sDot) * 2.4;
+        sky += uSunColor * (mie + disc);
+
+        // Soft luminous horizon scattering band
+        float horizonGlow = exp(-abs(h) * 8.5) * 0.22;
+        sky += mix(uHorizon, uSunColor, 0.45) * horizonGlow;
+
+        gl_FragColor = vec4(sky, 1.0);
+      }
+    `
+  })
+);
+scene.add(skyDome);
+
+// ---------------------------------------------------------------------------
+// World 1: Alpine Canyon Gate Run (160x160 Smooth Sculpted Terrain + River)
+// ---------------------------------------------------------------------------
+const worldGroups = {
+  canyon: new THREE.Group(),
+  ocean: new THREE.Group(),
+  stratosphere: new THREE.Group(),
+  hangar: new THREE.Group()
+};
+for (const wg of Object.values(worldGroups)) {
+  wg.visible = false;
+  scene.add(wg);
+}
+
+function canyonCenterX(z) {
+  return Math.sin(z * 0.00175) * 320.0 + Math.cos(z * 0.00072) * 145.0;
+}
+
+function createAlpineStrataTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#c8c8c8';
+  ctx.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 512; y += 3) {
+    const shade = Math.round(178 + Math.sin(y * 0.09) * 28 + Math.cos(y * 0.27) * 18);
+    ctx.fillStyle = `rgb(${shade},${shade},${shade})`;
+    ctx.fillRect(0, y, 512, 3);
+  }
+  for (let i = 0; i < 420; i++) {
+    const x = (i * 197) % 512;
+    const y = (i * 113) % 512;
+    const r = 6 + (i % 18);
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(92,98,104,0.16)' : 'rgba(235,240,248,0.14)';
+    ctx.beginPath();
+    ctx.ellipse(x, y, r * 2.2, r * 0.7, 0.12, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(14, 14);
+  tex.anisotropy = 8;
+  return tex;
+}
+
+function createSoftCloudTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, 512, 256);
+  const puffs = [
+    [130, 128, 120, 66, 0.34],
+    [225, 118, 145, 76, 0.44],
+    [325, 132, 130, 68, 0.36],
+    [256, 136, 175, 52, 0.28]
+  ];
+  for (const [cx, cy, rx, ry, a] of puffs) {
+    const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, rx);
+    g.addColorStop(0, `rgba(245, 251, 255, ${a})`);
+    g.addColorStop(0.55, `rgba(225, 242, 255, ${a * 0.45})`);
+    g.addColorStop(1, 'rgba(225, 242, 255, 0.0)');
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createCarrierWakeTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, 256, 512);
+  const g = ctx.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0.0, 'rgba(230, 245, 255, 0.62)');
+  g.addColorStop(0.35, 'rgba(215, 238, 252, 0.36)');
+  g.addColorStop(1.0, 'rgba(200, 230, 250, 0.0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(106, 0);
+  ctx.lineTo(150, 0);
+  ctx.lineTo(246, 512);
+  ctx.lineTo(10, 512);
+  ctx.closePath();
+  ctx.fill();
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function buildAlpineCanyonWorld() {
+  const wg = worldGroups.canyon;
+  const size = 4400;
+  const segs = 160;
+  const geo = new THREE.PlaneGeometry(size, size, segs, segs);
+  geo.rotateX(-Math.PI / 2);
+
+  const pos = geo.attributes.position;
+  const colors = new Float32Array(pos.count * 3);
+  const cRiver = new THREE.Color(0x1f5a7a);
+  const cValley = new THREE.Color(0x365b4c);
+  const cGranite = new THREE.Color(0x6d7076);
+  const cWarmRock = new THREE.Color(0x8b7462);
+  const cSnow = new THREE.Color(0xe6eef6);
+  const tmpCol = new THREE.Color();
+
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const z = pos.getZ(i);
+    const cx = canyonCenterX(z);
+    const distFromCenter = Math.abs(x - cx);
+
+    // Smooth S-shaped canyon gorge profile carved through soaring alpine ridges
+    const valleyHalfWidth = 175.0 + 36.0 * Math.sin(z * 0.0029);
+    const wallT = THREE.MathUtils.smoothstep(distFromCenter, valleyHalfWidth * 0.45, valleyHalfWidth * 2.45);
+    const outerPeak = THREE.MathUtils.smoothstep(distFromCenter, valleyHalfWidth * 1.1, valleyHalfWidth * 5.2);
+
+    // Multi-frequency trigonometric alpine ridgelines (smooth analytical C-infinity heightfield)
+    const ridge1 = Math.abs(Math.sin(x * 0.0031 + z * 0.0021) * Math.cos(z * 0.0028 - x * 0.0014));
+    const ridge2 = 0.5 + 0.5 * Math.sin(x * 0.0074 - z * 0.0053);
+    const ridge3 = 0.5 + 0.5 * Math.cos(x * 0.0152 + z * 0.0138);
+    const terraces = Math.sin(wallT * Math.PI * 5.0) * 14.0 * wallT;
+
+    const h = -125.0 + wallT * 260.0 + outerPeak * (290.0 + ridge1 * 320.0 + ridge2 * 115.0 + ridge3 * 38.0) + terraces;
+    pos.setY(i, h);
+
+    // Natural elevation + slope strata coloring
+    if (h < -102) {
+      tmpCol.copy(cRiver).lerp(cValley, THREE.MathUtils.clamp((h + 125) / 23, 0, 1));
+    } else if (h < 30) {
+      tmpCol.copy(cValley).lerp(cWarmRock, THREE.MathUtils.clamp((h + 102) / 132, 0, 1));
+    } else if (h < 235) {
+      tmpCol.copy(cWarmRock).lerp(cGranite, THREE.MathUtils.clamp((h - 30) / 205, 0, 1));
+    } else {
+      tmpCol.copy(cGranite).lerp(cSnow, THREE.MathUtils.smoothstep(h, 235, 365));
+    }
+    colors[i * 3] = tmpCol.r;
+    colors[i * 3 + 1] = tmpCol.g;
+    colors[i * 3 + 2] = tmpCol.b;
+  }
+
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geo.computeVertexNormals();
+
+  const strataTex = createAlpineStrataTexture();
+  const terrainMat = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    map: strataTex,
+    roughness: 0.86,
+    metalness: 0.05
+  });
+  const terrainMesh = new THREE.Mesh(geo, terrainMat);
+  terrainMesh.receiveShadow = true;
+  wg.add(terrainMesh);
+
+  // Shimmering alpine canyon river plane along gorge floor
+  const riverMat = new THREE.MeshPhysicalMaterial({
+    color: 0x1a688d,
+    roughness: 0.14,
+    metalness: 0.18,
+    clearcoat: 0.9,
+    clearcoatRoughness: 0.08
+  });
+  const river = new THREE.Mesh(new THREE.PlaneGeometry(4400, 4400, 32, 32), riverMat);
+  river.rotateX(-Math.PI / 2);
+  river.position.y = -114.0;
+  wg.add(river);
+}
+buildAlpineCanyonWorld();
+
+// ---------------------------------------------------------------------------
+// World 2: Sunset Carrier Ocean Patrol (GLSL Gerstner Ocean + 3D Carrier)
+// ---------------------------------------------------------------------------
+const oceanUniforms = {
+  uTime: { value: 0.0 },
+  uSunDir: { value: new THREE.Vector3(0.58, 0.20, -0.78).normalize() },
+  uSunColor: { value: new THREE.Color(0xffb56b) },
+  uSkyColor: { value: new THREE.Color(0x5288c4) },
+  uDeepColor: { value: new THREE.Color(0x0b2a44) }
+};
+
+function buildCarrierOceanWorld() {
+  const wg = worldGroups.ocean;
+
+  const oceanGeo = new THREE.PlaneGeometry(6400, 6400, 140, 140);
+  oceanGeo.rotateX(-Math.PI / 2);
+  const oceanMat = new THREE.ShaderMaterial({
+    uniforms: oceanUniforms,
+    vertexShader: /* glsl */ `
+      uniform float uTime;
+      varying vec3 vWorldPos;
+      varying float vWaveH;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        float w1 = sin(wp.x * 0.022 + wp.z * 0.015 + uTime * 1.65) * 1.45;
+        float w2 = cos(wp.x * 0.014 - wp.z * 0.029 + uTime * 1.25) * 1.15;
+        float w3 = sin((wp.x + wp.z) * 0.048 - uTime * 2.35) * 0.48;
+        wp.y += (w1 + w2 + w3);
+        vWaveH = w1 + w2 + w3;
+        vWorldPos = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      uniform vec3 uSunDir;
+      uniform vec3 uSunColor;
+      uniform vec3 uSkyColor;
+      uniform vec3 uDeepColor;
+      varying vec3 vWorldPos;
+      varying float vWaveH;
+
+      void main() {
+        // 5 non-orthogonal rotated Gerstner swells + distance-attenuated ripples (zero checkerboard moire!)
+        vec2 p = vWorldPos.xz;
+        float dist = length(cameraPosition - vWorldPos);
+        float detailFade = exp(-dist * 0.00085);
+
+        vec2 d1 = vec2(0.84, 0.54);
+        vec2 d2 = vec2(-0.62, 0.78);
+        vec2 d3 = vec2(0.29, -0.96);
+        vec2 d4 = vec2(0.95, -0.31);
+        vec2 d5 = vec2(-0.41, -0.91);
+
+        vec2 grad = vec2(0.0);
+        grad += d1 * cos(dot(p, d1) * 0.017 + uTime * 1.45) * 0.036;
+        grad += d2 * cos(dot(p, d2) * 0.029 - uTime * 1.15) * 0.028;
+        grad += d3 * cos(dot(p, d3) * 0.053 + uTime * 2.10) * 0.024 * detailFade;
+        grad += d4 * cos(dot(p, d4) * 0.097 - uTime * 2.85) * 0.018 * detailFade;
+        grad += d5 * cos(dot(p, d5) * 0.163 + uTime * 3.40) * 0.012 * detailFade * detailFade;
+
+        vec3 N = normalize(vec3(-grad.x, 1.0, -grad.y));
+        vec3 V = normalize(cameraPosition - vWorldPos);
+        vec3 L = normalize(uSunDir);
+        vec3 H = normalize(L + V);
+
+        float fresnel = pow(1.0 - max(dot(N, V), 0.0), 4.2);
+        vec3 baseCol = mix(uDeepColor, vec3(0.09, 0.32, 0.46), clamp(vWaveH * 0.14 + 0.42, 0.0, 1.0));
+        vec3 reflCol = mix(uSkyColor, uSunColor, 0.44);
+        vec3 col = mix(baseCol, reflCol, clamp(0.20 + fresnel * 0.76, 0.0, 0.94));
+
+        // Crisp golden solar glitter path across rolling ocean swells
+        float specBroad = pow(max(dot(N, H), 0.0), 38.0) * 0.85;
+        float specTight = pow(max(dot(N, H), 0.0), 220.0) * 2.8 * (0.35 + 0.65 * detailFade);
+        col += uSunColor * (specBroad + specTight);
+
+        // Distance atmospheric sunset haze blend
+        float fogF = 1.0 - exp(-pow(dist * 0.00038, 2.0));
+        col = mix(col, mix(uSkyColor, uSunColor, 0.58), clamp(fogF, 0.0, 0.94));
+
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `
+  });
+  const oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
+  oceanMesh.position.y = -68.0;
+  wg.add(oceanMesh);
+
+  // Detailed 1:1 Scale Aircraft Carrier (333 m Nimitz/Ford class) cruising cleanly in midground!
+  const carrier = new THREE.Group();
+  carrier.position.set(165, -66.5, 220);
+  carrier.rotation.y = -0.28;
+
+  // Painted Flight Deck Canvas Texture
+  const dCanvas = document.createElement('canvas');
+  dCanvas.width = 512;
+  dCanvas.height = 1024;
+  const dctx = dCanvas.getContext('2d');
+  dctx.fillStyle = '#333b46';
+  dctx.fillRect(0, 0, 512, 1024);
+  // Runway centerline & angled landing box
+  dctx.strokeStyle = '#f8fafc';
+  dctx.lineWidth = 8;
+  dctx.setLineDash([36, 26]);
+  dctx.beginPath();
+  dctx.moveTo(290, 960);
+  dctx.lineTo(155, 80);
+  dctx.stroke();
+  dctx.setLineDash([]);
+  dctx.strokeStyle = '#f59e0b';
+  dctx.lineWidth = 6;
+  dctx.strokeRect(48, 30, 416, 964);
+  dctx.fillStyle = '#f8fafc';
+  dctx.font = 'bold 74px sans-serif';
+  dctx.fillText('78', 325, 130);
+  const deckTex = new THREE.CanvasTexture(dCanvas);
+  deckTex.colorSpace = THREE.SRGBColorSpace;
+  deckTex.anisotropy = 8;
+
+  const hullMat = new THREE.MeshStandardMaterial({ color: 0x475261, roughness: 0.65, metalness: 0.25 });
+  const deckMat = new THREE.MeshStandardMaterial({ map: deckTex, roughness: 0.72, metalness: 0.15 });
+  const redBootMat = new THREE.MeshStandardMaterial({ color: 0x7c2d2d, roughness: 0.7 });
+
+  const lowerHull = new THREE.Mesh(new THREE.BoxGeometry(44, 16, 310), hullMat);
+  lowerHull.position.y = 8;
+  carrier.add(lowerHull);
+
+  const waterline = new THREE.Mesh(new THREE.BoxGeometry(44.5, 4, 312), redBootMat);
+  waterline.position.y = 1.5;
+  carrier.add(waterline);
+
+  const flightDeck = new THREE.Mesh(new THREE.BoxGeometry(74, 3.2, 333), deckMat);
+  flightDeck.position.y = 17.5;
+  carrier.add(flightDeck);
+
+  // Island superstructure + phased-array radar mast
+  const island = new THREE.Mesh(new THREE.BoxGeometry(11, 24, 36), hullMat);
+  island.position.set(28, 30, 52);
+  carrier.add(island);
+
+  const bridgeGlass = new THREE.Mesh(
+    new THREE.BoxGeometry(11.4, 3.2, 16),
+    new THREE.MeshPhysicalMaterial({ color: 0x16293d, roughness: 0.08, metalness: 0.4, clearcoat: 1.0 })
+  );
+  bridgeGlass.position.set(28, 36, 46);
+  carrier.add(bridgeGlass);
+
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 1.3, 18, 32), hullMat);
+  mast.position.set(28, 50, 55);
+  carrier.add(mast);
+
+  // Soft feathered V-shaped Kelvin foam wake trail behind the carrier
+  const wakeMat = new THREE.MeshBasicMaterial({
+    map: createCarrierWakeTexture(),
+    transparent: true,
+    opacity: 0.75,
+    depthWrite: false
+  });
+  const wakeGeo = new THREE.PlaneGeometry(110, 460);
+  wakeGeo.rotateX(-Math.PI / 2);
+  const wake = new THREE.Mesh(wakeGeo, wakeMat);
+  wake.position.set(0, 0.6, 390);
+  carrier.add(wake);
+
+  wg.add(carrier);
+}
+buildCarrierOceanWorld();
+
+// ---------------------------------------------------------------------------
+// World 3: Mach 3.2 Stratosphere (Curved Earth Limb + Cloud Deck + Air Motes)
+// ---------------------------------------------------------------------------
+function createEarthLimbTexture() {
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 512;
+  const ctx = c.getContext('2d');
+
+  // Deep sunlit oceanic earth base
+  const grad = ctx.createLinearGradient(0, 0, 0, 512);
+  grad.addColorStop(0, '#1a4c8a');
+  grad.addColorStop(0.5, '#133d73');
+  grad.addColorStop(1, '#1d5696');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 1024, 512);
+
+  // Sunlit continental landforms (desert ochre + alpine green)
+  const lands = [
+    [180, 170, 210, 95, '#6d785e'],
+    [480, 140, 260, 115, '#7f725a'],
+    [770, 220, 190, 90, '#627358'],
+    [90, 290, 170, 80, '#857860']
+  ];
+  for (const [lx, ly, lw, lh, col] of lands) {
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.ellipse(lx, ly, lw * 0.5, lh * 0.5, 0.25, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Bright sweeping stratospheric weather fronts & sunlit cloud bands
+  ctx.fillStyle = 'rgba(242, 249, 255, 0.72)';
+  for (let i = 0; i < 42; i++) {
+    const cx = ((i * 173) % 1024);
+    const cy = 60 + ((i * 97) % 390);
+    const rx = 55 + (i % 5) * 32;
+    const ry = 12 + (i % 4) * 9;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, (i % 7 - 3) * 0.14, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+let earthSphere = null;
+let stratStreaks = null;
+
+function buildStratosphereWorld() {
+  const wg = worldGroups.stratosphere;
+  const earthTex = createEarthLimbTexture();
+
+  // Giant curved Earth sphere far below aircraft (72x48 smooth segments)
+  earthSphere = new THREE.Mesh(
+    new THREE.SphereGeometry(4800, 72, 48),
+    new THREE.MeshStandardMaterial({
+      map: earthTex,
+      roughness: 0.78,
+      metalness: 0.08
+    })
+  );
+  earthSphere.position.set(0, -4965, -450);
+  wg.add(earthSphere);
+
+  // Luminous Rayleigh-blue atmospheric halo shell hugging the Earth's curved horizon!
+  const atmoHalo = new THREE.Mesh(
+    new THREE.SphereGeometry(4872, 72, 48),
+    new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.FrontSide,
+      vertexShader: /* glsl */ `
+        varying vec3 vNormalW;
+        varying vec3 vViewW;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vNormalW = normalize(mat3(modelMatrix) * normal);
+          vViewW = normalize(cameraPosition - wp.xyz);
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        varying vec3 vNormalW;
+        varying vec3 vViewW;
+        void main() {
+          float rim = pow(1.0 - clamp(dot(vNormalW, vViewW), 0.0, 1.0), 3.4);
+          vec3 col = mix(vec3(0.24, 0.66, 1.0), vec3(0.75, 0.93, 1.0), rim);
+          gl_FragColor = vec4(col * 1.45, rim * 0.85);
+        }
+      `
+    })
+  );
+  atmoHalo.position.copy(earthSphere.position);
+  wg.add(atmoHalo);
+
+  // Soft radial-feathered high-altitude cirrus cloud wisps below the Mach 3.2 flight corridor
+  const cloudTex = createSoftCloudTexture();
+  const cirrusMat = new THREE.MeshBasicMaterial({
+    map: cloudTex,
+    transparent: true,
+    opacity: 0.68,
+    depthWrite: false,
+    side: THREE.DoubleSide
+  });
+  for (let i = 0; i < 18; i++) {
+    const ribbon = new THREE.Mesh(new THREE.PlaneGeometry(680 + (i % 4) * 220, 260 + (i % 3) * 80), cirrusMat);
+    ribbon.rotateX(-Math.PI / 2);
+    ribbon.position.set((i % 5 - 2) * 380, -185 - (i % 3) * 24, -1500 + i * 210);
+    wg.add(ribbon);
+  }
+
+  // Subtle Mach 3.2 supersonic air-mote streaks rushing past the aircraft
+  const streakCount = 120;
+  const sPos = new Float32Array(streakCount * 6);
+  for (let i = 0; i < streakCount; i++) {
+    const sx = (Math.sin(i * 19.3) * 0.5 + Math.cos(i * 7.1) * 0.5) * 180;
+    const sy = (Math.cos(i * 13.7) * 0.5) * 90;
+    const sz = -450 + ((i * 37.5) % 900);
+    sPos[i * 6] = sx;
+    sPos[i * 6 + 1] = sy;
+    sPos[i * 6 + 2] = sz;
+    sPos[i * 6 + 3] = sx;
+    sPos[i * 6 + 4] = sy;
+    sPos[i * 6 + 5] = sz + 26.0;
+  }
+  const sGeo = new THREE.BufferGeometry();
+  sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+  stratStreaks = new THREE.LineSegments(
+    sGeo,
+    new THREE.LineBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.34 })
+  );
+  wg.add(stratStreaks);
+}
+buildStratosphereWorld();
+
+// ---------------------------------------------------------------------------
+// World 4: Hangar 360° Turntable Showcase Stage
+// ---------------------------------------------------------------------------
+function buildHangarWorld() {
+  const wg = worldGroups.hangar;
+  const plinth = new THREE.Mesh(
+    new THREE.CylinderGeometry(36, 38, 1.4, 64),
+    new THREE.MeshPhysicalMaterial({
+      color: 0x263142,
+      roughness: 0.28,
+      metalness: 0.35,
+      clearcoat: 0.55,
+      clearcoatRoughness: 0.22
+    })
+  );
+  plinth.position.y = -4.2;
+  plinth.receiveShadow = true;
+  wg.add(plinth);
+
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(35.4, 0.24, 24, 64),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+  );
+  ring.rotateX(Math.PI / 2);
+  ring.position.y = -3.45;
+  wg.add(ring);
+
+  const outerFloor = new THREE.Mesh(
+    new THREE.CylinderGeometry(180, 180, 0.4, 64),
+    new THREE.MeshStandardMaterial({ color: 0x18202c, roughness: 0.62, metalness: 0.2 })
+  );
+  outerFloor.position.y = -5.1;
+  outerFloor.receiveShadow = true;
+  wg.add(outerFloor);
+}
+buildHangarWorld();
+
+// ---------------------------------------------------------------------------
+// Glowing 3D Aerial Ring Gates (Score + Combo Gameplay!)
+// ---------------------------------------------------------------------------
+const gateGroup = new THREE.Group();
+scene.add(gateGroup);
+const gates = [];
+
+function rebuildAerialGates(worldId) {
+  while (gateGroup.children.length > 0) {
+    gateGroup.remove(gateGroup.children[0]);
+  }
+  gates.length = 0;
+
+  if (worldId === 'hangar') return;
+
+  const count = 10;
+  for (let i = 0; i < count; i++) {
+    const z = -220 - i * 320;
+    let x = 0;
+    let y = 32;
+    if (worldId === 'canyon') {
+      x = canyonCenterX(z) + Math.sin(i * 1.1) * 28;
+      y = 18 + Math.cos(i * 0.9) * 24;
+    } else if (worldId === 'ocean') {
+      x = Math.sin(i * 0.72) * 85;
+      y = 22 + Math.sin(i * 1.3) * 18;
+    } else {
+      x = Math.sin(i * 0.65) * 65;
+      y = 12 + Math.cos(i * 0.85) * 20;
+    }
+
+    const torusMat = new THREE.MeshPhysicalMaterial({
+      color: 0x38bdf8,
+      emissive: 0x0ea5e9,
+      emissiveIntensity: 1.4,
+      roughness: 0.2,
+      metalness: 0.6,
+      transparent: true,
+      opacity: 0.86
+    });
+    const ringMesh = new THREE.Mesh(new THREE.TorusGeometry(28, 0.85, 24, 64), torusMat);
+    ringMesh.position.set(x, y, z);
+    gateGroup.add(ringMesh);
+    gates.push({ mesh: ringMesh, mat: torusMat, cleared: false, idx: i });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Aerodynamic Flight FX: Wingtip Contrail Ribbons + Prandtl-Glauert Vapor Cone
+// ---------------------------------------------------------------------------
+class WingtipContrailRibbon {
+  constructor(maxSegments = 72) {
+    this.maxSegments = maxSegments;
+    this.points = [];
+    const vertCount = maxSegments * 2;
+    this.positions = new Float32Array(vertCount * 3);
+    this.alphas = new Float32Array(vertCount);
+    const indices = [];
+    for (let i = 0; i < maxSegments - 1; i++) {
+      const a = i * 2;
+      const b = a + 1;
+      const c = a + 2;
+      const d = a + 3;
+      indices.push(a, c, b, b, c, d);
+    }
+    this.geo = new THREE.BufferGeometry();
+    this.geo.setAttribute('position', new THREE.BufferAttribute(this.positions, 3));
+    this.geo.setAttribute('aAlpha', new THREE.BufferAttribute(this.alphas, 1));
+    this.geo.setIndex(indices);
+
+    this.mat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      uniforms: {
+        uOpacity: { value: 0.55 },
+        uColor: { value: new THREE.Color(0xeaf6ff) }
+      },
+      vertexShader: /* glsl */ `
+        attribute float aAlpha;
+        varying float vAlpha;
+        void main() {
+          vAlpha = aAlpha;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform float uOpacity;
+        uniform vec3 uColor;
+        varying float vAlpha;
+        void main() {
+          gl_FragColor = vec4(uColor, clamp(vAlpha * uOpacity, 0.0, 0.85));
+        }
+      `
+    });
+    this.mesh = new THREE.Mesh(this.geo, this.mat);
+    this.mesh.frustumCulled = false;
+  }
+
+  reset(worldPos) {
+    this.points.length = 0;
+    this.needsSeed = true;
+    for (let i = 0; i < this.maxSegments; i++) {
+      this.points.push(worldPos.clone());
+    }
+    this._syncBuffers(0.0);
+  }
+
+  seedTrailing(tipPos, trailDir, stepM = 1.8, halfWidth = 0.22, intensity = 0.55) {
+    this.points.length = 0;
+    for (let i = 0; i < this.maxSegments; i++) {
+      this.points.push(tipPos.clone().addScaledVector(trailDir, i * stepM));
+    }
+    this._syncBuffers(intensity, halfWidth);
+  }
+
+  push(worldPos, halfWidth = 0.24, intensity = 0.65) {
+    this.points.unshift(worldPos.clone());
+    if (this.points.length > this.maxSegments) {
+      this.points.pop();
+    }
+    while (this.points.length < this.maxSegments) {
+      this.points.push(worldPos.clone());
+    }
+    this._syncBuffers(intensity, halfWidth);
+  }
+
+  _syncBuffers(intensity, halfWidth = 0.24) {
+    for (let i = 0; i < this.maxSegments; i++) {
+      const p = this.points[i];
+      const frac = 1.0 - i / Math.max(1, this.maxSegments - 1);
+      const w = halfWidth * (0.35 + (1.0 - frac) * 2.2);
+      const a = Math.pow(frac, 1.65) * intensity;
+      const vi = i * 2;
+      this.positions[vi * 3] = p.x - w;
+      this.positions[vi * 3 + 1] = p.y;
+      this.positions[vi * 3 + 2] = p.z;
+      this.positions[(vi + 1) * 3] = p.x + w;
+      this.positions[(vi + 1) * 3 + 1] = p.y;
+      this.positions[(vi + 1) * 3 + 2] = p.z;
+      this.alphas[vi] = a;
+      this.alphas[vi + 1] = a;
+    }
+    this.geo.attributes.position.needsUpdate = true;
+    this.geo.attributes.aAlpha.needsUpdate = true;
+  }
+}
+
+const leftRibbon = new WingtipContrailRibbon(72);
+const rightRibbon = new WingtipContrailRibbon(72);
+scene.add(leftRibbon.mesh, rightRibbon.mesh);
+
+// Prandtl-Glauert Transonic Vapor Cone (blooms cleanly around Mach 0.96..1.06!)
+const vaporUniforms = {
+  uTime: { value: 0.0 },
+  uIntensity: { value: 0.0 }
+};
+const vaporConeGeo = new THREE.ConeGeometry(7.2, 6.2, 56, 24, true);
+vaporConeGeo.rotateX(-Math.PI / 2); // apex points forward toward -Z
+const vaporConeMesh = new THREE.Mesh(
+  vaporConeGeo,
+  new THREE.ShaderMaterial({
+    uniforms: vaporUniforms,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      varying vec3 vNormalV;
+      varying vec3 vViewV;
+      void main() {
+        vUv = uv;
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vNormalV = normalize(normalMatrix * normal);
+        vViewV = normalize(-mv.xyz);
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      uniform float uIntensity;
+      varying vec2 vUv;
+      varying vec3 vNormalV;
+      varying vec3 vViewV;
+      void main() {
+        if (uIntensity < 0.01) discard;
+        float streak = 0.72 + 0.28 * sin(vUv.x * 50.0 + uTime * 9.0) * cos(vUv.y * 14.0 - uTime * 18.0);
+        float edgeFade = smoothstep(0.0, 0.22, vUv.y) * (1.0 - smoothstep(0.55, 1.0, vUv.y));
+        float soft = pow(abs(dot(normalize(vNormalV), normalize(vViewV))), 0.65);
+        float alpha = clamp(edgeFade * streak * soft * uIntensity * 0.72, 0.0, 0.78);
+        vec3 col = mix(vec3(0.88, 0.95, 1.0), vec3(1.0, 0.98, 0.95), vUv.y);
+        gl_FragColor = vec4(col, alpha);
+      }
+    `
+  })
+);
+vaporConeMesh.visible = false;
+
+// ---------------------------------------------------------------------------
+// Active Fleet & Flight Simulation State
+// ---------------------------------------------------------------------------
+const aircraftContainer = new THREE.Group();
+scene.add(aircraftContainer);
+
+const sim = {
+  aircraftId: URL_PARAMS.get('aircraft') || 'sr71',
+  worldId: URL_PARAMS.get('world') || 'stratosphere',
+  cameraMode: URL_PARAMS.get('cam') || 'chase',
+  autopilot: true,
+  audioEnabled: false,
+  timeSec: 0.0,
+  frameCount: 0,
+  pos: new THREE.Vector3(0, 28, 0),
+  pitch: 0.0,
+  roll: 0.0,
+  yaw: 0.0,
+  pitchInput: 0.0,
+  rollInput: 0.0,
+  yawInput: 0.0,
+  throttle: 0.85,
+  afterburner: 0.75,
+  mach: 3.20,
+  gLoad: 1.0,
+  score: 0,
+  combo: 1,
+  activeCraft: null,
+  activeDims: null
+};
+
+let craftEnvMap = buildProceduralEnvMap(sim.worldId);
+const BUILT_FLEET_CACHE = new Map();
+
+function getOrBuildCraft(id) {
+  if (!BUILT_FLEET_CACHE.has(id)) {
+    BUILT_FLEET_CACHE.set(id, buildAircraft(id, craftEnvMap));
+  }
+  return BUILT_FLEET_CACHE.get(id);
+}
+
+function applyWorldEnvironment(worldId) {
+  sim.worldId = worldId;
+  for (const [wid, wg] of Object.entries(worldGroups)) {
+    wg.visible = wid === worldId;
+  }
+
+  craftEnvMap = buildProceduralEnvMap(worldId);
+  scene.environment = craftEnvMap;
+
+  if (worldId === 'stratosphere') {
+    skyUniforms.uZenith.value.setHex(0x0c214b);
+    skyUniforms.uHorizon.value.setHex(0x78c8fa);
+    skyUniforms.uGround.value.setHex(0x1f4b82);
+    skyUniforms.uSunDir.value.set(0.54, 0.36, -0.76).normalize();
+    skyUniforms.uSunColor.value.setHex(0xfff4df);
+    sunLight.color.setHex(0xfff6e5);
+    sunLight.intensity = 3.45;
+    hemiLight.color.setHex(0x88c4ff);
+    hemiLight.groundColor.setHex(0x2a5280);
+    hemiLight.intensity = 1.45;
+    rimLight.color.setHex(0x90d6ff);
+    rimLight.intensity = 1.45;
+    scene.fog = null;
+  } else if (worldId === 'ocean') {
+    skyUniforms.uZenith.value.setHex(0x1a3e72);
+    skyUniforms.uHorizon.value.setHex(0xf3a36a);
+    skyUniforms.uGround.value.setHex(0x224869);
+    skyUniforms.uSunDir.value.set(0.58, 0.20, -0.78).normalize();
+    skyUniforms.uSunColor.value.setHex(0xffbe78);
+    sunLight.color.setHex(0xffca8a);
+    sunLight.intensity = 3.25;
+    hemiLight.color.setHex(0x8dbbf0);
+    hemiLight.groundColor.setHex(0x2f5370);
+    hemiLight.intensity = 1.40;
+    rimLight.color.setHex(0x7cb8ff);
+    rimLight.intensity = 1.35;
+    scene.fog = new THREE.FogExp2(0xc89e82, 0.00028);
+  } else if (worldId === 'hangar') {
+    skyUniforms.uZenith.value.setHex(0x1c2c44);
+    skyUniforms.uHorizon.value.setHex(0x526b88);
+    skyUniforms.uGround.value.setHex(0x1b2432);
+    skyUniforms.uSunDir.value.set(0.45, 0.68, 0.55).normalize();
+    skyUniforms.uSunColor.value.setHex(0xfff5e4);
+    sunLight.color.setHex(0xfff7ea);
+    sunLight.intensity = 3.15;
+    hemiLight.color.setHex(0xbcd8f8);
+    hemiLight.groundColor.setHex(0x3a4960);
+    hemiLight.intensity = 1.65;
+    rimLight.color.setHex(0x78c4ff);
+    rimLight.intensity = 1.55;
+    scene.fog = null;
+  } else {
+    // canyon (Alpine Canyon Gate Run)
+    skyUniforms.uZenith.value.setHex(0x1c5296);
+    skyUniforms.uHorizon.value.setHex(0x9bd2f8);
+    skyUniforms.uGround.value.setHex(0x526a82);
+    skyUniforms.uSunDir.value.set(0.58, 0.44, -0.68).normalize();
+    skyUniforms.uSunColor.value.setHex(0xfff0d2);
+    sunLight.color.setHex(0xfff1d6);
+    sunLight.intensity = 3.2;
+    hemiLight.color.setHex(0xa8d4ff);
+    hemiLight.groundColor.setHex(0x5a685e);
+    hemiLight.intensity = 1.48;
+    rimLight.color.setHex(0x82c8ff);
+    rimLight.intensity = 1.25;
+    scene.fog = new THREE.FogExp2(0x8cc0e8, 0.00026);
+  }
+
+  // Propagate updated PMREM environment map to cached aircraft skins
+  for (const craft of BUILT_FLEET_CACHE.values()) {
+    craft.group.traverse((obj) => {
+      if (obj.isMesh && obj.material && 'envMap' in obj.material) {
+        obj.material.envMap = craftEnvMap;
+      }
+    });
+  }
+
+  rebuildAerialGates(worldId);
+  syncActiveButtons();
+}
+
+function selectAircraft(id) {
+  const validId = FLEET_METADATA[id] ? id : 'sr71';
+  sim.aircraftId = validId;
+
+  while (aircraftContainer.children.length > 0) {
+    aircraftContainer.remove(aircraftContainer.children[0]);
+  }
+  const craft = getOrBuildCraft(validId);
+  sim.activeCraft = craft;
+  aircraftContainer.add(craft.group);
+  aircraftContainer.add(vaporConeMesh);
+
+  const meta = craft.metadata;
+  vaporConeMesh.scale.setScalar(meta.vaporScale || 1.0);
+  vaporConeMesh.position.set(0, 0.1, 0.8);
+
+  sim.mach = meta.cruiseMach;
+  if (validId === 'f14') {
+    craft.controls.setSweepDeg(20.0);
+  } else {
+    craft.controls.setMach(sim.mach);
+  }
+  sim.activeDims = craft.measureDimensions();
+
+  leftRibbon.reset(sim.pos);
+  rightRibbon.reset(sim.pos);
+  updateHUDStatic();
+  syncActiveButtons();
+}
+
+function setCameraMode(mode) {
+  sim.cameraMode = mode;
+  orbitControls.enabled = mode === 'hangar';
+  if (mode === 'hangar') {
+    applyWorldEnvironment('hangar');
+    sim.pos.set(0, 0.5, 0);
+    sim.pitch = 0;
+    sim.roll = 0;
+    sim.yaw = 0;
+    const d = (sim.activeCraft ? sim.activeCraft.metadata.hangarDist : 28);
+    camera.position.set(d * 0.72, d * 0.34, -d * 0.78);
+    orbitControls.target.set(0, 0.6, 0);
+    orbitControls.update();
+  } else if (sim.worldId === 'hangar') {
+    applyWorldEnvironment('canyon');
+  }
+  document.getElementById('reticle').style.opacity = mode === 'chase' ? '0.52' : '0.0';
+  syncActiveButtons();
+}
+
+function syncActiveButtons() {
+  document.querySelectorAll('[data-aircraft]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.aircraft === sim.aircraftId);
+  });
+  document.querySelectorAll('[data-world]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.world === sim.worldId);
+  });
+  document.querySelectorAll('[data-cam]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.cam === sim.cameraMode);
+  });
+  const btnAuto = document.getElementById('btnAutopilot');
+  if (btnAuto) {
+    btnAuto.classList.toggle('active', sim.autopilot);
+    btnAuto.textContent = `Autopilot [P]: ${sim.autopilot ? 'ON' : 'MANUAL'}`;
+  }
+}
+
+function updateHUDStatic() {
+  if (!sim.activeCraft) return;
+  const m = sim.activeCraft.metadata;
+  const d = sim.activeDims;
+  document.getElementById('craftName').textContent = m.name;
+  document.getElementById('craftDims').textContent =
+    `Box3: ${d.length_m.toFixed(2)} m L × ${d.wingspan_m.toFixed(2)} m W × ${d.height_m.toFixed(2)} m H`;
+  document.getElementById('craftMeta').textContent = `${m.role} · Max Mach ${m.maxMach.toFixed(2)}`;
+  document.getElementById('capTitle').textContent = m.name;
+  document.getElementById('captureBadge').style.borderLeftColor = m.accentHex || '#38bdf8';
+}
+
+// ---------------------------------------------------------------------------
+// Optional Pure Web Audio API Jet-Turbine Sound (OFF Until User Clicks!)
+// ---------------------------------------------------------------------------
+let audioCtx = null;
+let audioMaster = null;
+let jetFilter = null;
+let turbineOsc = null;
+let turbineGain = null;
+
+function toggleJetAudio() {
+  const btn = document.getElementById('btnAudio');
+  if (!sim.audioEnabled) {
+    const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+    if (!audioCtx && AudioContextCtor) {
+      audioCtx = new AudioContextCtor();
+      audioMaster = audioCtx.createGain();
+      audioMaster.gain.value = 0.22;
+      audioMaster.connect(audioCtx.destination);
+
+      // Filtered brown/pink noise jet roar buffer
+      const bufSize = audioCtx.sampleRate * 2;
+      const noiseBuf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      let lastOut = 0.0;
+      for (let i = 0; i < bufSize; i++) {
+        const white = Math.random() * 2 - 1;
+        lastOut = (lastOut + 0.04 * white) / 1.04;
+        data[i] = lastOut * 2.8;
+      }
+      const noiseSrc = audioCtx.createBufferSource();
+      noiseSrc.buffer = noiseBuf;
+      noiseSrc.loop = true;
+
+      jetFilter = audioCtx.createBiquadFilter();
+      jetFilter.type = 'lowpass';
+      jetFilter.frequency.value = 420;
+      noiseSrc.connect(jetFilter);
+      jetFilter.connect(audioMaster);
+      noiseSrc.start();
+
+      // Subtle turbine compressor spool whine
+      turbineOsc = audioCtx.createOscillator();
+      turbineOsc.type = 'sine';
+      turbineOsc.frequency.value = 260;
+      turbineGain = audioCtx.createGain();
+      turbineGain.gain.value = 0.05;
+      turbineOsc.connect(turbineGain);
+      turbineGain.connect(audioMaster);
+      turbineOsc.start();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    sim.audioEnabled = true;
+    if (audioMaster) audioMaster.gain.value = 0.22;
+    btn.classList.add('active');
+    btn.textContent = 'Jet Audio: ON';
+  } else {
+    sim.audioEnabled = false;
+    if (audioMaster) audioMaster.gain.value = 0.0;
+    btn.classList.remove('active');
+    btn.textContent = 'Jet Audio: OFF';
+  }
+}
+
+function playGateChime() {
+  if (!sim.audioEnabled || !audioCtx) return;
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(523.25, now);
+  osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
+  g.gain.setValueAtTime(0.16, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+  osc.connect(g);
+  g.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + 0.30);
+}
+
+// ---------------------------------------------------------------------------
+// Keyboard & UI Event Wiring
+// ---------------------------------------------------------------------------
+const keys = new Set();
+
+window.addEventListener('keydown', (e) => {
+  const k = e.key.toLowerCase();
+  keys.add(k);
+
+  if (['w', 's', 'a', 'd', 'q', 'e', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
+    if (sim.autopilot && sim.cameraMode !== 'hangar') {
+      sim.autopilot = false;
+      syncActiveButtons();
+    }
+  }
+  if (k === '1') selectAircraft('sr71');
+  else if (k === '2') selectAircraft('f22');
+  else if (k === '3') selectAircraft('f35');
+  else if (k === '4') selectAircraft('b2');
+  else if (k === '5') selectAircraft('f14');
+  else if (k === 'c') {
+    const cams = ['chase', 'wingman', 'flyby', 'hangar'];
+    setCameraMode(cams[(cams.indexOf(sim.cameraMode) + 1) % cams.length]);
+  } else if (k === 'm') {
+    const worlds = ['canyon', 'ocean', 'stratosphere'];
+    const nextW = worlds[(worlds.indexOf(sim.worldId) + 1) % worlds.length];
+    if (sim.cameraMode === 'hangar') sim.cameraMode = 'chase';
+    applyWorldEnvironment(nextW);
+  } else if (k === 'p') {
+    sim.autopilot = !sim.autopilot;
+    syncActiveButtons();
+  }
+});
+
+window.addEventListener('keyup', (e) => {
+  keys.delete(e.key.toLowerCase());
+});
+
+document.querySelectorAll('[data-aircraft]').forEach((b) => {
+  b.addEventListener('click', () => selectAircraft(b.dataset.aircraft));
+});
+document.querySelectorAll('[data-world]').forEach((b) => {
+  b.addEventListener('click', () => {
+    if (sim.cameraMode === 'hangar') {
+      sim.cameraMode = 'chase';
+      orbitControls.enabled = false;
+    }
+    applyWorldEnvironment(b.dataset.world);
+  });
+});
+document.querySelectorAll('[data-cam]').forEach((b) => {
+  b.addEventListener('click', () => setCameraMode(b.dataset.cam));
+});
+document.getElementById('btnAutopilot').addEventListener('click', () => {
+  sim.autopilot = !sim.autopilot;
+  syncActiveButtons();
+});
+document.getElementById('btnAudio').addEventListener('click', toggleJetAudio);
+
+// ---------------------------------------------------------------------------
+// Flight Dynamics, Wingtip Contrails, Gate Collision & Camera Kinematics
+// ---------------------------------------------------------------------------
+let toastTimer = 0;
+
+function showGateToast(pts, combo) {
+  const el = document.getElementById('gateToast');
+  el.textContent = `GATE CLEARED +${pts} (${combo}x COMBO)`;
+  el.classList.add('show');
+  toastTimer = 1.25;
+}
+
+function updateWorldAndAircraftFX(dt, tSec, forcedWingtipTrail = false) {
+  const craft = sim.activeCraft;
+  if (!craft) return;
+
+  oceanUniforms.uTime.value = tSec;
+  if (earthSphere && sim.worldId === 'stratosphere') {
+    earthSphere.rotation.x = tSec * 0.008;
+    earthSphere.rotation.y = 0.35 + tSec * 0.004;
+  }
+  if (stratStreaks && sim.worldId === 'stratosphere') {
+    stratStreaks.position.set(sim.pos.x, sim.pos.y, sim.pos.z + ((tSec * 220) % 240) - 120);
+  }
+
+  // Keep sky dome & directional sun shadow frustum centered on aircraft
+  skyDome.position.copy(sim.pos);
+  const sDir = skyUniforms.uSunDir.value;
+  sunLight.position.set(sim.pos.x + sDir.x * 110, sim.pos.y + sDir.y * 110, sim.pos.z + sDir.z * 110);
+  sunLight.target.position.copy(sim.pos);
+  sunLight.target.updateMatrixWorld();
+
+  // Apply aircraft orientation & control surfaces
+  aircraftContainer.position.copy(sim.pos);
+  aircraftContainer.rotation.order = 'YXZ';
+  aircraftContainer.rotation.set(sim.pitch, sim.yaw, -sim.roll);
+
+  craft.controls.setThrottle(sim.throttle);
+  craft.controls.setAfterburner(sim.afterburner);
+  craft.controls.setPitch(sim.pitchInput);
+  craft.controls.setRoll(sim.rollInput);
+  craft.controls.setYaw(sim.yawInput);
+  craft.controls.setMach(sim.mach);
+  craft.controls.updateFX(tSec);
+
+  // Prandtl-Glauert Transonic Vapor Cone (smooth bell curve around Mach 0.96 .. 1.06)
+  const machDelta = Math.abs(sim.mach - 1.01);
+  const vaporAmp = THREE.MathUtils.clamp(1.0 - machDelta / 0.065, 0.0, 1.0);
+  vaporUniforms.uTime.value = tSec;
+  vaporUniforms.uIntensity.value = vaporAmp * vaporAmp;
+  vaporConeMesh.visible = vaporAmp > 0.02 && sim.cameraMode !== 'hangar';
+
+  // Wingtip condensation contrail ribbons (disabled in hangar & beauty portraits; track live F-14 wingtips in flight!)
+  const showRibbons = sim.cameraMode !== 'hangar' && sim.cameraMode !== 'beauty' && sim.worldId !== 'hangar';
+  leftRibbon.mesh.visible = showRibbons;
+  rightRibbon.mesh.visible = showRibbons;
+  if (showRibbons) {
+    aircraftContainer.updateMatrixWorld(true);
+    let [wx, wy, wz] = craft.metadata.wingtipPos;
+    if (craft.id === 'f14' && craft.controls.getSweepDeg) {
+      const rad = (craft.controls.getSweepDeg() * Math.PI) / 180.0;
+      wx = 2.60 + 7.42 * Math.cos(rad);
+      wz = -0.25 + 7.42 * Math.sin(rad);
+    }
+    const rightTip = new THREE.Vector3(wx, wy, wz).applyMatrix4(aircraftContainer.matrixWorld);
+    const leftTip = new THREE.Vector3(-wx, wy, wz).applyMatrix4(aircraftContainer.matrixWorld);
+    const contrailIntensity = forcedWingtipTrail
+      ? 0.56
+      : THREE.MathUtils.clamp(0.18 + Math.abs(sim.roll) * 0.65 + (sim.gLoad - 1.0) * 0.25, 0.14, 0.85);
+    if (leftRibbon.needsSeed) {
+      leftRibbon.seedTrailing(leftTip, new THREE.Vector3(0, 0, 1), 1.8, 0.22, contrailIntensity);
+      rightRibbon.seedTrailing(rightTip, new THREE.Vector3(0, 0, 1), 1.8, 0.22, contrailIntensity);
+      leftRibbon.needsSeed = false;
+      rightRibbon.needsSeed = false;
+    } else {
+      leftRibbon.push(leftTip, 0.22, contrailIntensity);
+      rightRibbon.push(rightTip, 0.22, contrailIntensity);
+    }
+  }
+
+  // Update Web Audio turbine synthesis if enabled
+  if (sim.audioEnabled && jetFilter && turbineOsc) {
+    jetFilter.frequency.value = 260 + sim.throttle * 420 + sim.afterburner * 640;
+    turbineOsc.frequency.value = 180 + sim.mach * 145;
+  }
+
+  // Update Live HUD Telemetry
+  const altBase = sim.worldId === 'stratosphere' ? 84200 : sim.worldId === 'ocean' ? 680 : 3800;
+  const altFt = Math.max(120, Math.round(altBase + sim.pos.y * 16.0));
+  document.getElementById('valMach').textContent = `M ${sim.mach.toFixed(2)}`;
+  document.getElementById('valAlt').textContent = `${altFt.toLocaleString()} ft`;
+  if (craft.id === 'f14' && craft.controls.getSweepDeg) {
+    document.getElementById('lblAux').textContent = 'Wing Sweep';
+    document.getElementById('valAux').textContent = `${craft.controls.getSweepDeg().toFixed(0)}°`;
+  } else {
+    document.getElementById('lblAux').textContent = 'G-Load';
+    document.getElementById('valAux').textContent = `${sim.gLoad.toFixed(1)} G`;
+  }
+  document.getElementById('valScore').textContent = `${sim.score} · ${sim.combo}x`;
+
+  if (IS_CAPTURE_MODE) {
+    const d = sim.activeDims;
+    const worldLabel =
+      sim.worldId === 'stratosphere' ? '85,000 ft Stratosphere'
+      : sim.worldId === 'ocean' ? 'Sunset Carrier Ocean Patrol'
+      : sim.worldId === 'hangar' ? '1:1 Metric Studio Showcase'
+      : 'Alpine Canyon Gate Run';
+    const extra = craft.id === 'f14' && craft.controls.getSweepDeg
+      ? ` · Sweep ${craft.controls.getSweepDeg().toFixed(0)}°`
+      : '';
+    document.getElementById('capMeta').textContent =
+      `${d.length_m.toFixed(2)} m L × ${d.wingspan_m.toFixed(2)} m W × ${d.height_m.toFixed(2)} m H · Mach ${sim.mach.toFixed(2)}${extra} · ${worldLabel}`;
+  }
+}
+
+function stepInteractiveFlight(dt) {
+  sim.timeSec += dt;
+  if (toastTimer > 0) {
+    toastTimer -= dt;
+    if (toastTimer <= 0) document.getElementById('gateToast').classList.remove('show');
+  }
+
+  const craft = sim.activeCraft;
+  if (!craft) return;
+  const meta = craft.metadata;
+
+  if (sim.cameraMode === 'hangar') {
+    gateGroup.visible = false;
+    sim.pos.set(0, 0.5, 0);
+    sim.pitch = 0;
+    sim.roll = 0;
+    sim.yaw = 0;
+    sim.pitchInput = 0;
+    sim.rollInput = 0;
+    sim.yawInput = 0;
+    sim.throttle = 0.35;
+    sim.afterburner = 0.25;
+    sim.gLoad = 1.0;
+    orbitControls.update();
+    updateWorldAndAircraftFX(dt, sim.timeSec);
+    return;
+  }
+
+  gateGroup.visible = true;
+  const boost = keys.has('shift');
+  if (sim.autopilot) {
+    // Graceful autopilot canyon / patrol / stratosphere spline flight!
+    const t = sim.timeSec;
+    const speedMps = 75 + meta.cruiseMach * 36;
+    sim.pos.z -= speedMps * dt;
+    if (sim.pos.z < -3400) {
+      sim.pos.z = 80;
+      for (const g of gates) {
+        g.cleared = false;
+        g.mat.color.setHex(0x38bdf8);
+        g.mat.emissive.setHex(0x0ea5e9);
+      }
+      leftRibbon.reset(sim.pos);
+      rightRibbon.reset(sim.pos);
+    }
+
+    const targetX = sim.worldId === 'canyon'
+      ? canyonCenterX(sim.pos.z) + Math.sin(t * 0.75) * 22
+      : Math.sin(t * 0.42) * 58;
+    const targetY = sim.worldId === 'canyon'
+      ? 24 + Math.sin(t * 0.9) * 14
+      : sim.worldId === 'ocean'
+        ? 26 + Math.sin(t * 0.8) * 10
+        : 22 + Math.sin(t * 0.6) * 8;
+
+    const dx = targetX - sim.pos.x;
+    const dy = targetY - sim.pos.y;
+    sim.pos.x += dx * Math.min(1.0, dt * 2.2);
+    sim.pos.y += dy * Math.min(1.0, dt * 2.2);
+
+    sim.roll = THREE.MathUtils.lerp(sim.roll, THREE.MathUtils.clamp(dx * 0.025, -0.78, 0.78), dt * 3.5);
+    sim.pitch = THREE.MathUtils.lerp(sim.pitch, THREE.MathUtils.clamp(dy * 0.018, -0.35, 0.35), dt * 3.5);
+    sim.yaw = THREE.MathUtils.lerp(sim.yaw, THREE.MathUtils.clamp(-dx * 0.008, -0.35, 0.35), dt * 3.0);
+    sim.rollInput = THREE.MathUtils.clamp(sim.roll * 1.1, -1, 1);
+    sim.pitchInput = THREE.MathUtils.clamp(sim.pitch * 2.0, -1, 1);
+    sim.yawInput = THREE.MathUtils.clamp(sim.yaw * 1.6, -1, 1);
+    sim.throttle = 0.86;
+    sim.afterburner = boost ? 1.0 : 0.72 + 0.18 * Math.sin(t * 1.4);
+    const targetMach = boost ? meta.maxMach : meta.cruiseMach + Math.sin(t * 0.45) * 0.22;
+    sim.mach = THREE.MathUtils.lerp(sim.mach, THREE.MathUtils.clamp(targetMach, 0.45, meta.maxMach), dt * 1.5);
+    sim.gLoad = 1.0 + Math.abs(sim.roll) * 2.6 + Math.abs(sim.pitch) * 1.4;
+  } else {
+    // Direct responsive manual flight controls
+    const pCmd = (keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0);
+    const rCmd = (keys.has('d') || keys.has('arrowright') ? 1 : 0) - (keys.has('a') || keys.has('arrowleft') ? 1 : 0);
+    const yCmd = (keys.has('q') ? 1 : 0) - (keys.has('e') ? 1 : 0);
+
+    sim.pitchInput = THREE.MathUtils.lerp(sim.pitchInput, pCmd, dt * 8.0);
+    sim.rollInput = THREE.MathUtils.lerp(sim.rollInput, rCmd, dt * 8.0);
+    sim.yawInput = THREE.MathUtils.lerp(sim.yawInput, yCmd, dt * 8.0);
+
+    sim.pitch = THREE.MathUtils.clamp(sim.pitch + sim.pitchInput * dt * 1.25, -0.82, 0.82);
+    sim.roll = THREE.MathUtils.clamp(sim.roll + sim.rollInput * dt * 2.1, -1.22, 1.22);
+    if (rCmd === 0) sim.roll = THREE.MathUtils.lerp(sim.roll, 0, dt * 1.4);
+    if (pCmd === 0) sim.pitch = THREE.MathUtils.lerp(sim.pitch, 0, dt * 0.8);
+    sim.yaw += (sim.yawInput * 0.9 - sim.roll * 0.65) * dt;
+
+    sim.throttle = boost ? 1.0 : 0.80;
+    sim.afterburner = THREE.MathUtils.lerp(sim.afterburner, boost ? 1.0 : 0.35, dt * 4.0);
+    const targetMach = boost ? meta.maxMach : Math.min(meta.cruiseMach, 1.25);
+    sim.mach = THREE.MathUtils.lerp(sim.mach, targetMach, dt * 1.2);
+    sim.gLoad = 1.0 + Math.abs(sim.roll) * 3.2 + Math.abs(sim.pitchInput) * 2.4;
+
+    const fwd = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(sim.pitch, sim.yaw, -sim.roll, 'YXZ'));
+    const speedMps = 70 + sim.mach * 48;
+    sim.pos.addScaledVector(fwd, speedMps * dt);
+    sim.pos.y = THREE.MathUtils.clamp(sim.pos.y, -35, 320);
+  }
+
+  // Gate pass check & score/combo trigger
+  for (const g of gates) {
+    g.mesh.rotation.z = sim.timeSec * 0.7 + g.idx * 0.4;
+    if (!g.cleared && g.mesh.position.distanceTo(sim.pos) < 34.0) {
+      g.cleared = true;
+      g.mat.color.setHex(0x22c55e);
+      g.mat.emissive.setHex(0x16a34a);
+      const pts = 250 * sim.combo;
+      sim.score += pts;
+      sim.combo = Math.min(8, sim.combo + 1);
+      showGateToast(pts, sim.combo);
+      playGateChime();
+    }
+  }
+
+  updateWorldAndAircraftFX(dt, sim.timeSec);
+
+  // Camera modes
+  const d = meta.cameraDist;
+  const rotMat = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(sim.pitch, sim.yaw, -sim.roll * 0.45, 'YXZ'));
+  if (sim.cameraMode === 'chase') {
+    const camOff = new THREE.Vector3(0, d * 0.24, d * 1.08).applyMatrix4(rotMat);
+    camera.position.lerp(sim.pos.clone().add(camOff), Math.min(1.0, dt * 7.5));
+    const lookAhead = new THREE.Vector3(0, 1.0, -24).applyMatrix4(rotMat);
+    camera.lookAt(sim.pos.clone().add(lookAhead));
+  } else if (sim.cameraMode === 'wingman') {
+    const angle = 0.55 + Math.sin(sim.timeSec * 0.45) * 0.48;
+    const camOff = new THREE.Vector3(Math.sin(angle) * d * 1.05, d * 0.24, Math.cos(angle) * d * 0.92);
+    camera.position.copy(sim.pos).add(camOff);
+    camera.lookAt(sim.pos);
+  } else if (sim.cameraMode === 'flyby') {
+    const segZ = Math.floor(sim.pos.z / 260) * 260 - 110;
+    const camPos = new THREE.Vector3(sim.pos.x + d * 0.95, sim.pos.y + 4.5, segZ);
+    camera.position.copy(camPos);
+    camera.lookAt(sim.pos);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Deterministic Frame Renderer API (for 24 FPS HD Cinema Video & Beauty Stills)
+// ---------------------------------------------------------------------------
+window.renderFlightFrame = function renderFlightFrame(aircraftId, worldId, cameraMode, tSec, opts = {}) {
+  if (sim.worldId !== worldId) {
+    applyWorldEnvironment(worldId);
+  }
+  if (sim.aircraftId !== aircraftId) {
+    selectAircraft(aircraftId);
+  }
+  sim.cameraMode = cameraMode;
+  sim.timeSec = tSec;
+  const craft = sim.activeCraft;
+  const meta = craft.metadata;
+
+  if (cameraMode === 'beauty' || cameraMode === 'hangar') {
+    // Hero 3/4 golden-hour / stratosphere sunlit showcase angle highlighting silhouette & metallic sheen!
+    sim.pos.set(opts.x ?? 0, opts.y ?? 18, opts.z ?? 0);
+    gateGroup.visible = false;
+    sim.pitch = opts.pitch ?? 0.08;
+    sim.roll = opts.roll ?? -0.22;
+    sim.yaw = opts.yaw ?? 0.0;
+    sim.pitchInput = opts.pitchInput ?? 0.25;
+    sim.rollInput = opts.rollInput ?? -0.18;
+    sim.yawInput = 0.0;
+    sim.throttle = 0.92;
+    sim.afterburner = craft.id === 'b2' ? 0.0 : 0.82;
+    sim.mach = opts.mach ?? meta.cruiseMach;
+    sim.gLoad = 1.4;
+
+    if (craft.id === 'f14' && typeof opts.sweepDeg === 'number') {
+      craft.controls.setSweepDeg(opts.sweepDeg);
+      sim.activeDims = craft.measureDimensions();
+    }
+
+    const d = opts.dist ?? meta.hangarDist * 0.86;
+    const az = opts.azimuth ?? -0.78;
+    const el = opts.elevation ?? 0.34;
+    camera.position.set(
+      sim.pos.x + Math.sin(az) * Math.cos(el) * d,
+      sim.pos.y + Math.sin(el) * d,
+      sim.pos.z - Math.cos(az) * Math.cos(el) * d
+    );
+    camera.lookAt(sim.pos.x, sim.pos.y + 0.4, sim.pos.z + 0.5);
+    leftRibbon.mesh.visible = false;
+    rightRibbon.mesh.visible = false;
+    updateWorldAndAircraftFX(0.04167, tSec, false);
+    if (craft.id === 'f14' && typeof opts.sweepDeg === 'number') {
+      craft.controls.setSweepDeg(opts.sweepDeg);
+      sim.activeDims = craft.measureDimensions();
+    }
+  } else if (cameraMode === 'cinema_orbit') {
+    gateGroup.visible = false;
+    // Video 1: SR-71A tearing through Mach 3.2 Stratosphere with sweeping wingman-to-afterburner orbit!
+    const zFlight = -tSec * 220.0;
+    sim.pos.set(Math.sin(tSec * 0.65) * 28.0, 24.0 + Math.sin(tSec * 0.9) * 5.0, zFlight);
+    sim.roll = Math.cos(tSec * 0.65) * 0.32;
+    sim.pitch = 0.06 + Math.cos(tSec * 0.9) * 0.05;
+    sim.yaw = -sim.roll * 0.25;
+    sim.rollInput = sim.roll * 0.9;
+    sim.pitchInput = 0.22;
+    sim.yawInput = 0.0;
+    sim.throttle = 1.0;
+    sim.afterburner = 1.0;
+    sim.mach = 3.20 + 0.08 * Math.sin(tSec * 0.8);
+    sim.gLoad = 1.0 + Math.abs(sim.roll) * 2.2;
+
+    // Seed smooth contrail history deterministically for crisp 24fps motion
+    if (leftRibbon.points.length < 4 || tSec < 0.05) {
+      leftRibbon.reset(sim.pos);
+      rightRibbon.reset(sim.pos);
+    }
+
+    // Sweeping camera from front-3/4 golden wingman -> dramatic banking profile -> rear Mach-diamond afterburners!
+    const orbitProg = THREE.MathUtils.clamp(tSec / 4.0, 0.0, 1.0);
+    const az = THREE.MathUtils.lerp(-0.88, 2.68, orbitProg); // front-left -> side -> rear Mach diamonds!
+    const el = THREE.MathUtils.lerp(0.24, 0.14, orbitProg) + 0.06 * Math.sin(orbitProg * Math.PI);
+    const dist = THREE.MathUtils.lerp(31.0, 27.5, orbitProg);
+    camera.position.set(
+      sim.pos.x + Math.sin(az) * Math.cos(el) * dist,
+      sim.pos.y + Math.sin(el) * dist,
+      sim.pos.z - Math.cos(az) * Math.cos(el) * dist
+    );
+    camera.lookAt(sim.pos.x, sim.pos.y + 0.3, sim.pos.z + 2.0);
+    updateWorldAndAircraftFX(0.04167, tSec, true);
+  } else if (cameraMode === 'canyon_chase') {
+    gateGroup.visible = true;
+    // Video 2 Cut 1: F-22A Raptor banking hard through Alpine Canyon gates with live thrust-vectoring!
+    const zFlight = -80.0 - tSec * 240.0;
+    const cx = canyonCenterX(zFlight);
+    sim.pos.set(cx + Math.sin(tSec * 2.1) * 26.0, 26.0 + Math.cos(tSec * 1.8) * 10.0, zFlight);
+    sim.roll = Math.cos(tSec * 2.1) * 0.68;
+    sim.pitch = 0.08 - Math.sin(tSec * 1.8) * 0.16;
+    sim.yaw = -sim.roll * 0.24;
+    sim.rollInput = THREE.MathUtils.clamp(sim.roll * 1.2, -1, 1);
+    sim.pitchInput = THREE.MathUtils.clamp(sim.pitch * 3.0, -1, 1);
+    sim.yawInput = sim.yaw * 1.2;
+    sim.throttle = 0.96;
+    sim.afterburner = 0.95;
+    // Pass right through Mach 1.01 transonic vapor cone during the canyon pull!
+    sim.mach = 0.92 + THREE.MathUtils.clamp(tSec / 1.6, 0, 1) * 0.28;
+    sim.gLoad = 1.4 + Math.abs(sim.roll) * 4.5;
+
+    if (tSec < 0.05) {
+      leftRibbon.reset(sim.pos);
+      rightRibbon.reset(sim.pos);
+    }
+    const az = THREE.MathUtils.lerp(2.45, 3.35, THREE.MathUtils.clamp(tSec / 1.7, 0, 1));
+    const dist = 20.5;
+    camera.position.set(
+      sim.pos.x + Math.sin(az) * dist,
+      sim.pos.y + 4.8,
+      sim.pos.z - Math.cos(az) * dist
+    );
+    camera.lookAt(sim.pos.x, sim.pos.y + 0.5, sim.pos.z - 6.0);
+    updateWorldAndAircraftFX(0.04167, tSec, true);
+  } else if (cameraMode === 'ocean_pass') {
+    // Video 2 Cut 2: F-35A Lightning II carving low over Sunset Carrier Strike Group!
+    const localT = opts.localT ?? tSec;
+    const zFlight = -40.0 - localT * 195.0;
+    sim.pos.set(-14.0 + Math.sin(localT * 1.5) * 28.0, 2.5 + localT * 6.5, zFlight);
+    sim.roll = -0.42 + Math.cos(localT * 1.5) * 0.35;
+    sim.pitch = 0.12;
+    sim.yaw = 0.08;
+    sim.rollInput = sim.roll;
+    sim.pitchInput = 0.45;
+    sim.yawInput = 0.0;
+    sim.throttle = 0.95;
+    sim.afterburner = 0.92;
+    sim.mach = 1.02 + localT * 0.22;
+    sim.gLoad = 2.6;
+
+    if (localT < 0.06) {
+      leftRibbon.reset(sim.pos);
+      rightRibbon.reset(sim.pos);
+    }
+    const az = THREE.MathUtils.lerp(-0.92, 0.82, THREE.MathUtils.clamp(localT / 1.6, 0, 1));
+    const dist = 18.5;
+    camera.position.set(
+      sim.pos.x + Math.sin(az) * dist,
+      sim.pos.y + 5.6,
+      sim.pos.z - Math.cos(az) * dist
+    );
+    camera.lookAt(sim.pos.x, sim.pos.y - 1.5, sim.pos.z - 4.0);
+    updateWorldAndAircraftFX(0.04167, tSec, true);
+  } else if (cameraMode === 'tomcat_sweep') {
+    // Video 2 Cut 3a: F-14D Super Tomcat accelerating from Mach 0.50 -> 1.80, visibly sweeping wings 20 deg -> 68 deg!
+    const localT = opts.localT ?? tSec;
+    const prog = THREE.MathUtils.clamp(localT / 1.1, 0, 1);
+    const zFlight = -120.0 - localT * 210.0;
+    sim.pos.set(canyonCenterX(zFlight) + 12.0, 42.0 + prog * 14.0, zFlight);
+    sim.roll = -0.34 + prog * 0.52;
+    sim.pitch = 0.10;
+    sim.yaw = 0.0;
+    sim.rollInput = 0.3;
+    sim.pitchInput = 0.3;
+    sim.yawInput = 0.0;
+    sim.throttle = 1.0;
+    sim.afterburner = 0.96;
+    sim.mach = THREE.MathUtils.lerp(0.50, 1.82, prog);
+    sim.gLoad = 2.2;
+
+    if (localT < 0.06) {
+      leftRibbon.reset(sim.pos);
+      rightRibbon.reset(sim.pos);
+    }
+    // Overhead-quarter camera so the real F-14 swing-wing transition 20° -> 68° is unmistakably clear!
+    const az = THREE.MathUtils.lerp(-0.55, 0.65, prog);
+    const dist = 23.0;
+    camera.position.set(
+      sim.pos.x + Math.sin(az) * dist,
+      sim.pos.y + 13.5,
+      sim.pos.z - Math.cos(az) * dist * 0.82
+    );
+    camera.lookAt(sim.pos.x, sim.pos.y, sim.pos.z + 1.0);
+    updateWorldAndAircraftFX(0.04167, tSec, true);
+  } else if (cameraMode === 'b2_stealth') {
+    // Video 2 Cut 3b: B-2A Spirit sweeping majestic W-sawtooth flying wing over golden canyon/ocean!
+    const localT = opts.localT ?? tSec;
+    const prog = THREE.MathUtils.clamp(localT / 0.8, 0, 1);
+    const zFlight = -320.0 - localT * 140.0;
+    sim.pos.set(canyonCenterX(zFlight), 58.0, zFlight);
+    sim.roll = -0.26 + prog * 0.18;
+    sim.pitch = 0.05;
+    sim.yaw = 0.0;
+    sim.rollInput = -0.2;
+    sim.pitchInput = 0.1;
+    sim.yawInput = 0.35;
+    sim.throttle = 0.85;
+    sim.afterburner = 0.0;
+    sim.mach = 0.85;
+    sim.gLoad = 1.3;
+
+    if (localT < 0.06) {
+      leftRibbon.reset(sim.pos);
+      rightRibbon.reset(sim.pos);
+    }
+    const az = THREE.MathUtils.lerp(-0.72, 0.38, prog);
+    const dist = 42.0;
+    camera.position.set(
+      sim.pos.x + Math.sin(az) * dist,
+      sim.pos.y + 16.5,
+      sim.pos.z - Math.cos(az) * dist * 0.85
+    );
+    camera.lookAt(sim.pos.x, sim.pos.y, sim.pos.z);
+    updateWorldAndAircraftFX(0.04167, tSec, true);
+  } else {
+    // Default deterministic chase frame
+    sim.pos.set(0, 28, -tSec * 140);
+    sim.roll = Math.sin(tSec) * 0.25;
+    sim.pitch = 0.05;
+    sim.yaw = 0;
+    sim.mach = meta.cruiseMach;
+    const d = meta.cameraDist;
+    camera.position.set(sim.pos.x + d * 0.4, sim.pos.y + d * 0.28, sim.pos.z + d * 0.95);
+    camera.lookAt(sim.pos);
+    updateWorldAndAircraftFX(0.04167, tSec, false);
+  }
+
+  renderer.render(scene, camera);
+  sim.frameCount++;
+
+  return {
+    aircraftId: sim.aircraftId,
+    worldId: sim.worldId,
+    cameraMode: sim.cameraMode,
+    tSec,
+    mach: Number(sim.mach.toFixed(3)),
+    sweepDeg: craft.controls.getSweepDeg ? Number(craft.controls.getSweepDeg().toFixed(1)) : meta.wingSweepDeg,
+    isWebGL2: renderer.capabilities.isWebGL2 === true,
+    toneMappingIsACES: renderer.toneMapping === THREE.ACESFilmicToneMapping
+  };
+};
+
+window.auditFleetDimensions = function auditFleetDimensions() {
+  return auditAllFleetDimensions(craftEnvMap);
+};
+
+window.getFlightGameTelemetry = function getFlightGameTelemetry() {
+  let leadrCount = 0;
+  if (sim.activeCraft) {
+    sim.activeCraft.airframeGroup.traverse((o) => {
+      if (o.isMesh && o.material && o.material.userData && o.material.userData.leadrEnabled) {
+        leadrCount++;
+      }
+    });
+  }
+  return {
+    isWebGL2: renderer.capabilities.isWebGL2 === true,
+    toneMappingIsACES: renderer.toneMapping === THREE.ACESFilmicToneMapping,
+    shadowMapEnabled: renderer.shadowMap.enabled === true,
+    leadrMaterialsCount: leadrCount,
+    activeAircraft: sim.aircraftId,
+    activeWorld: sim.worldId,
+    activeCamera: sim.cameraMode,
+    mach: Number(sim.mach.toFixed(3)),
+    score: sim.score,
+    combo: sim.combo,
+    frameCount: sim.frameCount,
+    currentDimensions: sim.activeCraft ? sim.activeCraft.measureDimensions() : null
+  };
+};
+
+// ---------------------------------------------------------------------------
+// Initialize & Start 60 FPS Render Loop (paused when ?capture=1 for exact frame control)
+// ---------------------------------------------------------------------------
+applyWorldEnvironment(sim.worldId);
+selectAircraft(sim.aircraftId);
+if (sim.cameraMode === 'hangar') {
+  setCameraMode('hangar');
+}
+
+// Render Frame 0 immediately so opening luminance is instant (zero black lead-in!)
+if (IS_CAPTURE_MODE) {
+  window.renderFlightFrame(sim.aircraftId, sim.worldId, sim.cameraMode === 'chase' ? 'beauty' : sim.cameraMode, 0.0);
+} else {
+  stepInteractiveFlight(0.016);
+  renderer.render(scene, camera);
+  sim.frameCount++;
+}
+
+let lastPerf = performance.now();
+function animate(now) {
+  requestAnimationFrame(animate);
+  if (IS_CAPTURE_MODE) return;
+  const dt = Math.min(0.05, Math.max(0.001, (now - lastPerf) / 1000.0));
+  lastPerf = now;
+  stepInteractiveFlight(dt);
+  renderer.render(scene, camera);
+  sim.frameCount++;
+}
+requestAnimationFrame(animate);
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  if (IS_CAPTURE_MODE) {
+    renderer.render(scene, camera);
+  }
+});
+</script>
+</body>
+</html>

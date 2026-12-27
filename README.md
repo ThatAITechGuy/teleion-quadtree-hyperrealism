@@ -1,156 +1,127 @@
-# Teleion Adaptive Quadtree, 3D Contour-Vector Octree, Bidirectional Ensemble & Embedding Hyperrealism Lab
+# Teleion Beyond-Forza, Real-CAD 3D + 2.5D Photometric Relief, Adaptive Quadtree/Octree & Research Brain Lab
 
-> **Zero-Dependency Open-Source Research Suite, 6 Live Offline WebGL2/Canvas2D Interactive Studios, 5 One-Command Reproducible Capstones (CLI + Jupyter/Colab Notebooks + Procedures), 4 Deterministic ComfyUI Workflows, 2 GLSL ES 3.00 Shader Toolkits & 49-Model License-Audited Ecosystem Catalog.**
+> **Zero-Dependency Research & Graphics Suite · 13 Live Offline WebGL2 Studios & Playable 3D Flight Game · Real Human-Sculpted FlightGear CAD `.glb` Fleet Matched to 2.5D Photometric Relief Atlases (`80.39/100` vs Real NASA/USAF Photos, `+12.40 pts`) · 8-Layer Beyond-Forza PBR Engine · Real CC0 Poly Haven `.hdr` Skies · 11 Verified 720p24 HD 3D MP4 Videos · 260 Real Gov Photos + 65.7 Min Video Motion Corpus · 3,057-Asset Open Lake · 42-Paper arXiv/SIGGRAPH Research Brain · 6 One-Command Capstones.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-38bdf8.svg)](LICENSE)
-[![Live Interactive Studios](https://img.shields.io/badge/Live_Demo-GitHub_Pages-34d399.svg)](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/)
-[![Zero Dependencies](https://img.shields.io/badge/Python-3.10%2B_Stdlib_Only-a78bfa.svg)](#how-to-recreate-all-5-capstones-one-command)
-[![Cinema QA](https://img.shields.io/badge/Cinema_QA-0_Blocks_%7C_0_Warns-22c55e.svg)](#verification--qa-gates)
+[![Live Interactive Studios](https://img.shields.io/badge/Live_Demo-13_Studios_%26_Flight_Game-34d399.svg)](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/)
+[![NASA Real-Photo Score](https://img.shields.io/badge/Real--CAD_vs_NASA_Photos-80.39%2F100_(B--2_90.8)-f59e0b.svg)](#real-human-sculpted-cad-3d-fleet--25d-photometric-relief-matching)
+[![Cinema QA](https://img.shields.io/badge/Cinema_QA-0_Blocks_%7C_0_Warns-22c55e.svg)](#verification--pre-delivery-gates)
 
 <p align="center">
-  <img src="media/videos/01_quadtree_hyperrealism_preview.gif" alt="Teleion Quadtree & Octree Hyperrealism 6-Studio Showcase" width="49%" />
-  <img src="media/videos/02_cinema_finishing_sweep_preview.gif" alt="8-Stage Cinema Finishing vs Naive USM Split-Screen Sweep" width="49%" />
+  <img src="media/videos/3d_flight_04_realcad_25d_preview.gif" alt="Real-CAD 3D + 2.5D Photometric Matched Aerospace Fleet Showcase" width="49%" />
+  <img src="media/videos/3d_vision_04_macro_octant_preview.gif" alt="SR-71A Macro 1x to 64x Octant & Wear Vision Dive" width="49%" />
+</p>
+<p align="center">
+  <img src="media/videos/3d_flight_03_b2_spirit_preview.gif" alt="B-2A Spirit Flying-Wing Alpine Canyon Run" width="49%" />
+  <img src="media/videos/3d_scene_01_gyroscope_preview.gif" alt="Full-3D Articulated Kinetic Titanium Gyroscope (594K tris)" width="49%" />
 </p>
 
-- **Watch 720p24 HD Cinema Renders:**
-  - [`media/videos/01_quadtree_hyperrealism_showcase.mp4`](media/videos/01_quadtree_hyperrealism_showcase.mp4) (`538 KiB`, 1280×720, 24 fps CFR, `yuv420p`, ACES Filmic, diegetic stereo bed)
-  - [`media/videos/02_cinema_finishing_and_frontier_sweep.mp4`](media/videos/02_cinema_finishing_and_frontier_sweep.mp4) (`226 KiB`, 1280×720, 24 fps CFR, split-screen Raw vs USM vs RCAS vs 8-Stage Finishing & Frontiers)
-
 ---
 
-## Launch All 6 Live Interactive Browser Studios (100% Offline, Zero CDN)
+## Real Human-Sculpted CAD 3D Fleet + 2.5D Photometric Relief Matching (`80.39/100` NASA Score)
 
-| Studio | Live GitHub Pages Demo | What You Can Control Live |
-|---|---|---|
-| **Master Hub** | [**Open Master Hub**](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/) | Live sortable benchmark tables, embedded HD showcase videos, all 5 Capstones & docs |
-| **1. All-8 Quadtree Studio** | [**Quadtree-Hyperrealism-Studio.html**](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/Quadtree-Hyperrealism-Studio.html) | Switch all 8 paradigms (`DiT`, `Wavelet`, `MultiDiffusion`, `UV Clipmap`, `SIREN`, `2DGS`, `PT+SVGF`, `Temporal`), live Cursor Foveation Lens, 2:1 Balancing toggle (`176 -> 0` violations), 5 split-weight sliders, 6 diagnostic overlays |
-| **2. 3D WebGL2 PBR & 2DGS Lab** | [**Quadtree-3D-WebGL2-Lab.html**](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/Quadtree-3D-WebGL2-Lab.html) | Three.js WebGL2 + `ACESFilmicToneMapping` (`64×64` PBR), real-time camera-distance UV Virtual Clipmap streaming, `1,930` oriented elliptical 2DGS surfels, custom GLSL curvature/split-budget heatmap |
-| **3. Bidirectional & LEADR Lab** | [**Bidirectional-Ensemble-Lab.html**](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/Bidirectional-Ensemble-Lab.html) | Bidirectional Multigrid V-Cycle (`Coarse ↔ Fine`), 6-frame FB-Consistent Optical Flow + STBN Blue Noise, 4-Expert PBR Ensemble vs Naive RGB Mean, live `12×` Toksvig/LEADR specular firefly zoom stress test |
-| **4. 3D Octree, Contour QEF & Agentic Studio** | [**Octree-Contour-Agentic-Studio.html**](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/Octree-Contour-Agentic-Studio.html) | Volumetric 3D Sparse SDF Octree (`95.50%` compression), Hermite Contour-Vector QEF crease snapping, 5-Specialist Micro-Model + FiLM/LoRA HyperNet modulation bars, 4-Agent Autonomous Critic-Refiner (`Step` / `Auto-Converge`) |
-| **5. Cinema Finishing & Frontier Lab** | [**Cinema-Finishing-And-Frontier-Lab.html**](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/Cinema-Finishing-And-Frontier-Lab.html) | Live split-screen Raw Soft vs Naive USM (halos) vs Optics-Gated RCAS vs Full 8-Stage Finishing, plus Anisotropic 1:2 Structure Tree, `f/1.8` Optics MTF Bokeh Cap, Curvature CVT, ReSTIR & `49.59 dB` Waterfall |
-| **6. Embedding Region & Transform Studio** | [**Embedding-Region-Transform-Studio.html**](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/Embedding-Region-Transform-Studio.html) | **Click-to-probe 8D cosine embeddings**, 7 semantic regions, OKLab luma-locked recolor (`0.000` skin leakage), 6 PBR garment materials + CatVTON pattern swaps, interactive 360° IC-Light compass, anti-plastic face quadtree & identity guard |
-
----
-
-## Visual Proof Gallery & Side-by-Side Render Comparisons
+Instead of relying solely on hand-coded procedural tubes (which scored `67.99/100` against 20 live public-domain NASA/USAF/USN photographs), [`aerospace_3d/real_cad_and_25d_relief_pipeline.py`](aerospace_3d/real_cad_and_25d_relief_pipeline.py) converts **real open-source GPL FlightGear human-sculpted CAD `.ac` meshes** into 1:1 USAF-metric binary **`.glb`** assets ([attribution](aerospace_3d/models/THIRD_PARTY_LICENSES.md)), extracts **2.5D photometric height, tangent-normal, crevice AO & roughness relief atlases** from 5 studio orthographic Top+Side reference plates ([`media/reference_plates/`](media/reference_plates/)), projects them seamlessly via GPU dual-view triplanar `TEXCOORD_0/1` blending, and lights them with **real photographed CC0 Poly Haven 32-bit `.hdr` skies** ([`media/hdri/`](media/hdri/)):
 
 <table>
   <tr>
-    <td><img src="media/images/01_studio_8_paradigms_quadtree.png" alt="8-Paradigm Quadtree Studio" /><br><sub><b>Studio 1:</b> All-8 Adaptive Quadtree Studio (`51.97 dB`, `0` 2:1 violations)</sub></td>
-    <td><img src="media/images/02_studio_3d_webgl2_pbr_surfels.png" alt="3D WebGL2 PBR & 2DGS Lab" /><br><sub><b>Studio 2:</b> 3D WebGL2 PBR + UV Clipmap + 2DGS Surfels (`ACESFilmic`)</sub></td>
+    <td><img src="media/images/17_realcad_sr71_25d_matched.png" alt="Real-CAD SR-71A" /><br><sub><b>SR-71A Blackbird</b> (`27.7K` CAD tris · `0.95 MiB` · NASA Score **`81.02/100`**, `+15.64`)</sub></td>
+    <td><img src="media/images/18_realcad_f22_25d_matched.png" alt="Real-CAD F-22A" /><br><sub><b>F-22A Raptor</b> (`37.5K` CAD tris · `1.18 MiB` · NASA Score **`73.44/100`**, `+6.67`)</sub></td>
   </tr>
   <tr>
-    <td><img src="media/images/04_studio_3d_octree_contour_agentic.png" alt="3D Octree Contour Agentic Studio" /><br><sub><b>Studio 4:</b> 3D Contour-Vector QEF Octree + FiLM HyperNet + 4-Agent Loop</sub></td>
-    <td><img src="media/images/06_studio_embedding_region_transform.png" alt="Embedding Region Transform Studio" /><br><sub><b>Studio 6:</b> Click-to-Probe 8D Embeddings, Fabric Swap & IC-Light Compass</sub></td>
+    <td><img src="media/images/19_realcad_f35_25d_matched.png" alt="Real-CAD F-35B" /><br><sub><b>F-35B Lightning II</b> (`22.0K` CAD tris · `0.93 MiB` · NASA Score **`83.61/100`**, `+24.50`)</sub></td>
+    <td><img src="media/images/20_realcad_b2_25d_matched.png" alt="Real-CAD B-2A" /><br><sub><b>B-2A Spirit</b> (`27.7K` CAD tris · `0.93 MiB` · NASA Score **`90.81/100`**, `+12.08`)</sub></td>
   </tr>
   <tr>
-    <td><img src="media/images/03_studio_bidirectional_ensemble_leadr.png" alt="Bidirectional Ensemble & LEADR Lab" /><br><sub><b>Studio 3:</b> Bidirectional V-Cycle, FB-Flow & 12× LEADR Anti-Shimmer</sub></td>
-    <td><img src="media/images/05_studio_cinema_finishing_frontier.png" alt="Cinema Finishing & Frontier Lab" /><br><sub><b>Studio 5:</b> 8-Stage Post-Tree Finishing + 6-Stage `49.59 dB` Waterfall</sub></td>
+    <td><img src="media/images/21_realcad_f14_25d_matched.png" alt="Real-CAD F-14B/D" /><br><sub><b>F-14B/D Tomcat</b> (`28.3K` CAD tris · `1.31 MiB` · NASA Score **`73.07/100`**, `+3.12`)</sub></td>
+    <td><img src="media/images/23_studio_beyond_forza_pbr_lab.png" alt="Beyond-Forza 8-Layer PBR Lab" /><br><sub><b>Beyond-Forza 8-Layer PBR Lab:</b> Stock Three.js vs Steep POM + Kulla-Conty + Thin-Film + RNM (`242K` tris)</sub></td>
+  </tr>
+  <tr>
+    <td><img src="media/images/16_ultrapoly_f14_nimitz_carrier_ocean.png" alt="Pass-5 F-14D Nimitz Carrier" /><br><sub><b>Pass-5 Ultra-Poly + Nimitz Carrier:</b> `193.8K` jet + `162K` Gerstner Ocean &amp; 333 m Carrier</sub></td>
+    <td><img src="media/images/13_studio_vision_zoom_octant_inspector.png" alt="1x-64x Vision Zoom Inspector" /><br><sub><b>Live `1× → 64×` Vision Zoom Inspector:</b> Live 2D FFT, Polar Rose (`0.04°`), `-99.0%` DISTS</sub></td>
   </tr>
 </table>
 
-### Quantitative Side-by-Side Render Comparison Plates
-- **Left → Right:** `Ground Truth ACES` | `Raw Soft Quadtree (29.54 dB)` | `Naive USM (Halos 9.7×, Chroma 3.1×, Bokeh 4.4× worse)` | **`Full 8-Stage Cinema Finishing (31.78 dB, -88.1% Halos, -74.9% Chroma, -79.4% Bokeh Noise)`**
-  ![Post-Tree Cinema Finishing 4-Way Comparison](media/images/07_comparison_gt_raw_usm_cinema_finishing.png)
-- **Left → Right:** `Original Portrait ACES` | `OKLab Luma-Locked Recolor (1.000 fold corr, 0.000 skin leak)` | `Emerald Silk Satin Gabor/BRDF Swap` | `Fold-Preserving Tailored Pinstripe Clothing Swap (0.965 fold corr)`
-  ![Embedding Region Transform 4-Way Comparison](media/images/09_comparison_embedding_transforms_4way.png)
-- **2×2 Quadtree Reconstruction Comparison:** `Global Coarse L0` vs `P1 Sparse-Token DiT` vs `P2 Wavelet/Laplacian` vs `P3 MultiDiffusion Cosine Tiles`
-  ![Quadtree Paradigm 2x2 Comparison](media/images/08_comparison_coarse_vs_p1_p2_p3.png)
+---
+
+## Launch All 13 Live Offline Interactive Browser Studios & Playable 3D Games (Zero CDN)
+
+| # | Studio / Game | Live GitHub Pages Demo | Key Capabilities |
+|---:|---|---|---|
+| **1** | **Real-CAD 3D + 2.5D Relief Showroom** | [**Teleion-RealCAD-25D-Matched-Showroom.html**](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/aerospace_3d/Teleion-RealCAD-25D-Matched-Showroom.html) | All 5 real FlightGear CAD `.glb` jets, dual-view Top+Side 2.5D photometric projection, `sr71_25d_relief_guide.glb`, real CC0 Poly Haven `.hdr` skies & Nimitz Carrier / Canyon worlds |
+| **2** | **Beyond-Forza 8-Layer PBR Macro Lab** | [**Beyond-Forza-PBR-Macro-Lab.html**](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/Beyond-Forza-PBR-Macro-Lab.html) | Live Split-Compare vs stock Three.js across 6 calibrated specimens (`242K` tris): 16-step Steep POM + Self-Shadows, Kulla-Conty, Airy Iridescence, Micro-Flakes, Anisotropy, 3-scale RNM+LEADR, Lagarde SpecAO &amp; Wetness |
+| **3** | **Pass-5 Ultra-Poly Aerospace Showroom** | [**Teleion-UltraPoly-Aerospace-Showroom.html**](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/aerospace_3d/Teleion-UltraPoly-Aerospace-Showroom.html) | Interactive `Pass 1 → Pass 5` polygon &amp; 2K 6-ch PBR escalator (`193K–352K` tris/jet, `3.7K–5.3K` 3D instanced rivets, glazed cockpit + HUD/pilot, 20–24 iris petals) + 333 m Nimitz Carrier &amp; Skunk Works Hangar |
+| **4** | **Live `1× → 64×` Vision Zoom Inspector** | [**Vision-Fidelity-Octant-Inspector.html**](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/Vision-Fidelity-Octant-Inspector.html) | Macro `1× → 64×` camera dive + live 2D FFT spectrum, polar orientation rose (`0.04°`), adaptive octant error heatmap &amp; live GPU wear auto-convergence (`-99.0%` DISTS) |
+| **5** | **Playable Mach-3 Flight Simulator Game** | [**Teleion-Mach3-Flight-Game.html**](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/aerospace_3d/Teleion-Mach3-Flight-Game.html) | Fly 1:1 USAF SR-71A, F-22A, F-35A, B-2A &amp; F-14D (`20°–68°` live swing-wing) across 3 arenas with WASD + Shift afterburner &amp; 6-DOF aero physics |
+| **6** | **Three.js FP16 HDR LEADR Master** | [**ThreeJS-Hyperrealism-Master-Renderer.html**](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/ThreeJS-Hyperrealism-Master-Renderer.html) | Reusable [`TeleionHyperrealPipeline.js`](threejs_hyperrealism/TeleionHyperrealPipeline.js): FP16 HDR + Depth/Normal G-Buffer + GPU LEADR + Optics-Gated RCAS + Halation |
+| **7** | **Full-3D Animated Cinema Studio** | [**ThreeJS-Full-3D-Animated-Cinema-Studio.html**](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/cinema_3d/ThreeJS-Full-3D-Animated-Cinema-Studio.html) | 4 articulated full-3D scenes: Kinetic Gyroscope (`594K` tris), Walking Humanoid (`336K` tris), Hypercar Wind Tunnel (`841K` tris), Orbital Habitat Shuttle |
+| **8** | **All-8 Adaptive Quadtree Studio** | [**Quadtree-Hyperrealism-Studio.html**](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/Quadtree-Hyperrealism-Studio.html) | All 8 paradigms (Sparse-Token DiT `43.51 dB`, Wavelet, MultiDiffusion, UV Clipmap, SIREN, 2DGS, PT+SVGF, Optical-Flow Temporal) + strict 2:1 balance |
+| **9** | **3D WebGL2 PBR &amp; 2DGS Surfel Lab** | [**Quadtree-3D-WebGL2-Lab.html**](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/Quadtree-3D-WebGL2-Lab.html) | Live camera-distance UV Virtual Clipmap streaming, `1,930` oriented elliptical 2DGS surfels, GPU LEADR &amp; curvature heatmap |
+| **10** | **Bidirectional Ensemble &amp; LEADR Lab** | [**Bidirectional-Ensemble-Lab.html**](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/Bidirectional-Ensemble-Lab.html) | Multigrid V-Cycle (`-94.65%` energy err), FB-Flow (`-89.65%` ghosting), 4-Expert Guarded PBR Ensemble &amp; `12×` LEADR firefly test |
+| **11** | **3D Octree, Contour QEF &amp; Agentic Studio** | [**Octree-Contour-Agentic-Studio.html**](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/Octree-Contour-Agentic-Studio.html) | `64³` 3D Sparse SDF Octree (`95.5%` compression), Hermite QEF crease snapping (`-50.25%` err), FiLM/LoRA HyperNet &amp; 4-Agent Critic (`95` rollbacks) |
+| **12** | **8-Stage Finishing &amp; Frontier Lab** | [**Cinema-Finishing-And-Frontier-Lab.html**](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/Cinema-Finishing-And-Frontier-Lab.html) | Raw vs USM vs RCAS vs 8-Stage Finishing (`-88.1%` halos) + 7 SIGGRAPH Frontiers + `49.59 dB` Super-Pipeline Waterfall |
+| **13** | **Embedding Region &amp; VTON Studio** | [**Embedding-Region-Transform-Studio.html**](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/Embedding-Region-Transform-Studio.html) | Click-to-probe 8D embeddings, zero-leakage OKLab recolor (`0.000` skin leak), 6 PBR fabric/VTON swaps, 360° IC-Light compass &amp; face polish |
 
 ---
 
-## How to Recreate All 5 Capstones (One Command, Scripts, Notebooks & Procedures)
+## Watch All 11 Full-3D & Studio 720p24 HD MP4 Videos (Zero Robotic TTS · `0 Blocks / 0 Warns`)
 
-**Zero `pip install` needed!** Every algorithm, neural training loop, 3D QEF octree solver, ComfyUI verifier, and PNG writer runs on **plain Python 3.10+ stdlib** (and every Jupyter notebook auto-bootstraps in **Google Colab** or local JupyterLab).
+| # | Video Title | 720p24 HD MP4 | Preview GIF |
+|---:|---|---|---|
+| **1** | **Real-CAD 3D + 2.5D Photometric Fleet Showcase (NEW)** | [`3d_flight_04_realcad_25d_beyond_forza.mp4`](media/videos/3d_flight_04_realcad_25d_beyond_forza.mp4) | [`preview.gif`](media/videos/3d_flight_04_realcad_25d_preview.gif) |
+| **2** | **SR-71A Macro `1× → 64×` Octant &amp; Wear Vision Dive (NEW)** | [`3d_vision_04_macro_octant_wear_reveal.mp4`](media/videos/3d_vision_04_macro_octant_wear_reveal.mp4) | [`preview.gif`](media/videos/3d_vision_04_macro_octant_preview.gif) |
+| **3** | **B-2A Spirit Flying-Wing Alpine Canyon Run (NEW)** | [`3d_flight_03_b2_spirit_stealth_run.mp4`](media/videos/3d_flight_03_b2_spirit_stealth_run.mp4) | [`preview.gif`](media/videos/3d_flight_03_b2_spirit_preview.gif) |
+| **4** | **SR-71A Blackbird Mach-3.2 Stratosphere** | [`3d_flight_01_sr71_mach3_stratosphere.mp4`](media/videos/3d_flight_01_sr71_mach3_stratosphere.mp4) | [`preview.gif`](media/videos/3d_flight_01_sr71_preview.gif) |
+| **5** | **F-22A · F-35A · F-14D Canyon &amp; Carrier Run** | [`3d_flight_02_f22_f35_f14_canyon_run.mp4`](media/videos/3d_flight_02_f22_f35_f14_canyon_run.mp4) | [`preview.gif`](media/videos/3d_flight_02_fighter_canyon_preview.gif) |
+| **6** | **Full-3D Kinetic Titanium Gyroscope (`594K` tris)** | [`3d_scene_01_kinetic_gyroscope.mp4`](media/videos/3d_scene_01_kinetic_gyroscope.mp4) | [`preview.gif`](media/videos/3d_scene_01_gyroscope_preview.gif) |
+| **7** | **Full-3D Articulated Cyber-Humanoid (`336K` tris)** | [`3d_scene_02_articulated_humanoid.mp4`](media/videos/3d_scene_02_articulated_humanoid.mp4) | [`preview.gif`](media/videos/3d_scene_02_humanoid_preview.gif) |
+| **8** | **Full-3D Hypercar Aero Wind Tunnel (`841K` tris)** | [`3d_scene_03_hypercar_wind_tunnel.mp4`](media/videos/3d_scene_03_hypercar_wind_tunnel.mp4) | [`preview.gif`](media/videos/3d_scene_03_hypercar_preview.gif) |
+| **9** | **Full-3D Orbital Habitat &amp; 2DGS Shuttle** | [`3d_scene_04_orbital_habitat_shuttle.mp4`](media/videos/3d_scene_04_orbital_habitat_shuttle.mp4) | [`preview.gif`](media/videos/3d_scene_04_orbital_preview.gif) |
+| **10** | **Multi-Studio Hyperrealism Showcase Reel** | [`01_quadtree_hyperrealism_showcase.mp4`](media/videos/01_quadtree_hyperrealism_showcase.mp4) | [`preview.gif`](media/videos/01_quadtree_hyperrealism_preview.gif) |
+| **11** | **8-Stage Cinema Finishing Split-Screen Sweep** | [`02_cinema_finishing_and_frontier_sweep.mp4`](media/videos/02_cinema_finishing_and_frontier_sweep.mp4) | [`preview.gif`](media/videos/02_cinema_finishing_sweep_preview.gif) |
+
+---
+
+## Verified Quantitative Benchmarks Across All Subsystems
+
+| Subsystem | Source Module | Verified Result |
+|---|---|---|
+| **Real-CAD + 2.5D Photometric Fleet** | [`real_cad_and_25d_relief_pipeline.py`](aerospace_3d/real_cad_and_25d_relief_pipeline.py) | **`80.39/100`** vs 20 live NASA/USAF photos (`+12.40 pts` over procedural; B-2 **`90.81`**, F-35 **`83.61`**, SR-71 **`81.02`**) |
+| **Massive Gov Image/Video Motion Corpus** | [`massive_photo_video_motion_harness.py`](vision_fidelity/massive_photo_video_motion_harness.py) | **`260`** real PD photos + **`38` NASA videos (`65.67 min`)**, **`100%`** KL bias drop, **`-66.33%`** 6-DOF motion EMD |
+| **Forza 10–20MB Open Asset-Lake** | [`forza_10mb_asset_lake.py`](asset_lake/forza_10mb_asset_lake.py) | **`3,057`** live CC0/PD assets (`2,487` Poly Haven + `480` AmbientCG + `85` NASA + `5` CAD registries) + 2 real `.hdr` skies |
+| **42-Paper Research Brain (7 Experiments)** | [`literature_and_prompt_learning_engine.py`](research_brain/literature_and_prompt_learning_engine.py) | AgX **`-74.02%`** twist · Kulla-Conty **`0.46%`** err · NTC **`8.65× @ 44.73 dB`** · SpecAO **`-91.64%`** · KV-Cache **`51.65×`** · MoE **`-90.2%`** CV · PACER **`64.5%`** · Wetness **`-81.4%`** rough |
+| **Multi-View Silhouette &amp; Inverse-GGX** | [`multiview_silhouette_and_pbr_reconstructor.py`](vision_fidelity/multiview_silhouette_and_pbr_reconstructor.py) | 3-View IoU **`0.6825 → 0.9816`** (`-96.1%` Chamfer), **`74.38 dB` / `0.130%` MAE** Inverse-GGX, **`r = 0.9985`** wear transfer |
+| **Live `1× → 64×` Zoom Octant Refiner** | [`live_zoom_quadtree_octant_refiner.py`](vision_fidelity/live_zoom_quadtree_octant_refiner.py) | **`-92.50%`** DISTS (`-99.0%` GPU), **`0.81°`** orient err, **`65.6%`** compute saved at `64×` |
+| **6-Stage Quadtree Super-Pipeline** | [`end_to_end_hyperrealism_composer.py`](frontier/end_to_end_hyperrealism_composer.py) | **`23.03 → 49.59 dB`** (`0.9938` SSIM, `0.000000` DS RMSE, `85.37%` compute saved) |
+| **All-8 Quadtree Paradigms + 3D Octree** | [`benchmark_all_8.py`](benchmark_all_8.py) · [`contour_vector_octree.py`](octree_agentic/contour_vector_octree.py) | DiT **`43.51 dB`** (`97.96%` FLOPs saved), `64³` QEF Octree **`95.5%`** compression (`-50.25%` crease err), 4-Agent **`95`** rollbacks |
+
+---
+
+## How to Recreate All 6 Capstones & Run Permanent Pre-Delivery Gates
 
 ```bash
-# 1. Clone the repository
 git clone https://github.com/ThatAITechGuy/teleion-quadtree-hyperrealism.git
 cd teleion-quadtree-hyperrealism
 
-# 2. Recreate ALL 5 Capstones (benchmarks + PNG proofs + SHA-256 verification receipts)
+# 1. Recreate all 6 Capstones (pure Python 3.10+ stdlib, zero pip install)
 ./capstones/recreate_all_capstones.sh
 
-# Or recreate any single Capstone (1..5)
-./capstones/recreate_all_capstones.sh 3
+# 2. Run all 7 Research Brain experiments, Asset-Lake audit & Real-Photo/Video Corpus
+python3 research_brain/literature_and_prompt_learning_engine.py
+python3 asset_lake/forza_10mb_asset_lake.py --offline
+python3 vision_fidelity/massive_photo_video_motion_harness.py --offline
 
-# 3. Launch all 6 offline interactive studios locally (zero CDN)
-python3 -m http.server 8765
-# Open http://127.0.0.1:8765/
-```
-
-| # | Capstone | One-Command CLI Script | Jupyter / Google Colab Notebook | Step-by-Step Procedure |
-|---|---|---|---|---|
-| **01** | **All-8 Adaptive Quadtree Paradigms & Ablations** | [`capstone_01_8_paradigm_quadtree_hyperrealism.py`](capstones/capstone_01_8_paradigm_quadtree_hyperrealism.py) | [`01_8_paradigm_quadtree_hyperrealism.ipynb`](capstones/notebooks/01_8_paradigm_quadtree_hyperrealism.ipynb) | [`PROCEDURE_01`](capstones/procedures/PROCEDURE_01_8_paradigm_quadtree_hyperrealism.md) |
-| **02** | **Bidirectional Loops, 4-Expert Ensemble, LEADR & 8-Stage Finishing (`49.59 dB`)** | [`capstone_02_bidirectional_ensemble_and_cinema_finishing.py`](capstones/capstone_02_bidirectional_ensemble_and_cinema_finishing.py) | [`02_bidirectional_ensemble_and_cinema_finishing.ipynb`](capstones/notebooks/02_bidirectional_ensemble_and_cinema_finishing.ipynb) | [`PROCEDURE_02`](capstones/procedures/PROCEDURE_02_bidirectional_ensemble_and_cinema_finishing.md) |
-| **03** | **3D Contour-Vector QEF Octree, Micro-Models, FiLM HyperNet & 4-Agent Loop** | [`capstone_03_contour_octree_micromodel_hypernet_agentic.py`](capstones/capstone_03_contour_octree_micromodel_hypernet_agentic.py) | [`03_contour_octree_micromodel_hypernet_agentic.ipynb`](capstones/notebooks/03_contour_octree_micromodel_hypernet_agentic.ipynb) | [`PROCEDURE_03`](capstones/procedures/PROCEDURE_03_contour_octree_micromodel_hypernet_agentic.md) |
-| **04** | **Embedding Region Selection, Recolor, VTON, Face Polish & 4 ComfyUI Workflows** | [`capstone_04_embedding_region_recolor_vton_and_face_studio.py`](capstones/capstone_04_embedding_region_recolor_vton_and_face_studio.py) | [`04_embedding_region_recolor_vton_and_face_studio.ipynb`](capstones/notebooks/04_embedding_region_recolor_vton_and_face_studio.ipynb) | [`PROCEDURE_04`](capstones/procedures/PROCEDURE_04_embedding_region_recolor_vton_and_face_studio.md) |
-| **05** | **7 SIGGRAPH Frontier Breakthroughs (Aniso KD, Optics MTF, CVT, DDNM, ReSTIR, Pareto, Budget)** | [`capstone_05_siggraph_frontier_aniso_optics_cvt_pareto_restir.py`](capstones/capstone_05_siggraph_frontier_aniso_optics_cvt_pareto_restir.py) | [`05_siggraph_frontier_aniso_optics_cvt_pareto_restir.ipynb`](capstones/notebooks/05_siggraph_frontier_aniso_optics_cvt_pareto_restir.ipynb) | [`PROCEDURE_05`](capstones/procedures/PROCEDURE_05_siggraph_frontier_aniso_optics_cvt_pareto_restir.md) |
-
-See [`capstones/README.md`](capstones/README.md) for the complete recreation manual.
-
----
-
-## Verified Quantitative Benchmark Summary
-
-### A. Core 8 Adaptive Quadtree Paradigms (`128×128` Studio PBR Plate, Strict 2:1 Balanced)
-| Paradigm | PSNR (dB) | SSIM | HF Ret. | Seam Ratio | Resource Savings | Highlight Proof |
-|---|---:|---:|---:|---:|---:|---|
-| **P1: Sparse-Token DiT** | **`43.51`** | `0.9732` | `0.9517` | `0.6978` | **`97.96%` attn FLOPs** | `21,423` vs `1,048,576` dense 4×4 edges; `-30.8%` seam vs isolated |
-| **P2: Wavelet / Laplacian** | **`39.97`** | `0.9617` | `0.9478` | `0.8374` | `53.9%` `ΔL3` skipped | **`-78.31%` DC drift** vs naive RGB tiles (`5.32 -> 0.84` seam) |
-| **P3: MultiDiffusion Tiles** | **`38.94`** | `0.9523` | **`0.9782`** | `0.6875` | `53.5%` tiles skipped | **`-66.34%` seam reduction**, `+4.36 dB` vs naive hard crop |
-| **P4: UV Virtual Clipmap** | **`38.85`** | `0.9705` | `0.9357` | `0.7397` | **`81.2%` VRAM** | `32.0 MB` vs `170.5 MB` dense; `89.01%` warm view-shift hit rate |
-| **P5: Adaptive SIREN + Hash** | **`31.15`** | `0.8435` | `0.5936` | `1.3337` | `2.13×` param compr. | **`+9.17 dB`** over uniform global SIREN (`21.99 dB`); 189-line GLSL |
-| **P6: QuADA-GS 2DGS Surfels** | **`34.66`** | `0.9556` | `0.6654` | **`0.9996`** | **`61.1%` primitives** | `1,594` vs `4,096` uniform fine surfels; GGX surface-aligned normals |
-| **P7: Adaptive PT + SVGF** | **`36.98`** | `0.9611` | `0.7132` | `1.6384` | **`75.0%` rays vs 16spp** | **`+3.92 dB`** over uniform 4 spp at exact `1.00000` ray parity |
-| **P8: Optical-Flow Video** | **`39.50`** | `0.9616` | `0.8345` | `1.0303` | **`82.6%` leaf reuse** | **`-42.68%` temporal flicker** vs per-frame rebuild (`0.921` IoU) |
-
-### B. Advanced Bidirectional, 3D Octree, Agentic, Frontier & Finishing Breakthroughs
-| Architecture | Source Module | Headline Verified Result |
-|---|---|---|
-| **6-Stage Composable Super-Pipeline** | [`end_to_end_hyperrealism_composer.py`](frontier/end_to_end_hyperrealism_composer.py) | **`23.03 -> 49.59 dB`** (`0.9938` SSIM, `0.000000` DS RMSE, `85.37%` compute saved, `+18.03 dB` over blind finishing) |
-| **Bidirectional Multigrid V-Cycle** | [`bidirectional_vcycle_and_flow.py`](advanced/bidirectional_vcycle_and_flow.py) | **`-94.65%` energy error**, `+18.39 dB` (`42.70 dB`, `0.9967` SSIM) |
-| **Bidirectional FB-Consistent Flow + STBN** | [`bidirectional_vcycle_and_flow.py`](advanced/bidirectional_vcycle_and_flow.py) | **`-89.65%` ghosting** vs forward-only flow, `-45.71%` flicker, `+16.68 dB` occlusion recovery |
-| **4-Expert Guarded PBR Ensemble** | [`frequency_multiplicative_ensemble.py`](advanced/frequency_multiplicative_ensemble.py) | **`+12.50 dB`** vs Naive RGB Mean, **`-99.95%` halos**, `-74.87%` chroma bleed, `92.84%` identity lock |
-| **Toksvig/LEADR & STBN GLSL Toolkit** | [`hyperreal_quadtree_toolkit.glsl`](shaders/hyperreal_quadtree_toolkit.glsl) | **`-99.77%` multi-zoom specular fireflies**, `-96.02%` STBN low-freq clumping, `100%` far Gabor alias removal |
-| **3D Contour-Vector QEF Octree (`64³`)** | [`contour_vector_octree.py`](octree_agentic/contour_vector_octree.py) | **`95.50%` 3D voxel compression**, **`-49.15%` leaves**, **`-50.25%` crease error**, `0.400°` normal error |
-| **Micro-Model Fleet + FiLM/LoRA HyperNet** | [`micromodel_hypernet_film.py`](octree_agentic/micromodel_hypernet_film.py) | **`+1.20 dB`** over Monolithic MLP; crease HF `0.519 -> 0.653`; auto-damps bokeh (`gamma=0.824`) |
-| **4-Agent Autonomous Critic-Refiner** | [`agentic_critic_refiner_loop.py`](octree_agentic/agentic_critic_refiner_loop.py) | Monotonic **`25.07 -> 37.52 dB`** (`0.9918` SSIM, `98.62%` identity lock, `95` atomic regression rollbacks) |
-| **Structure-Tensor Anisotropic KD-Tree** | [`anisotropic_structure_tensor_tree.py`](frontier/anisotropic_structure_tensor_tree.py) | **`-58.36%` leaves** at equal depth (`2.39×` efficiency); `41.78 dB` at depth 6 |
-| **Physical Optics MTF Bokeh-Capped Tree** | [`physical_optics_mtf_quadtree.py`](frontier/physical_optics_mtf_quadtree.py) | **`-54.31%` leaves**, `+4.90 dB` optical GT PSNR, `-33.79%` bokeh hallucination |
-| **Curvature Centroidal Voronoi (CVT)** | [`manifold_geodesic_voronoi_tree.py`](frontier/manifold_geodesic_voronoi_tree.py) | **`3.55×` hero cell density**, `+1.34 dB` over square quadtree, lower Manhattan axis bias |
-| **Downsampling-Consistent DDNM-TTA** | [`diffusion_score_distillation_residual.py`](frontier/diffusion_score_distillation_residual.py) | **`100.0%` exact LR match (`0.000000` RMSE)**, `+14.60 dB` (`31.22 -> 45.81 dB`) |
-| **24-Light ReSTIR + NRC (`2 spp` parity)** | [`neural_importance_radiance_cache.py`](frontier/neural_importance_radiance_cache.py) | **`+12.04 dB`**, **`-93.87%` Monte Carlo variance** at identical ray count |
-| **8-Stage Post-Tree Cinema Finishing** | [`post_tree_cinema_finishing.py`](frontier/post_tree_cinema_finishing.py) | `+2.24 dB` over soft quadtree, **`-88.06%` halos**, `-74.92%` chroma bleed, `-79.38%` bokeh noise vs USM |
-| **Semantic Embedding Region Engine** | [`embedding_region_engine.py`](semantic_embeddings/embedding_region_engine.py) | `1.000` fold corr, **`0.000` skin leakage**, `+17.27 dB` face quadtree (`93.2%` backdrop saved), `9/9` gates |
-
----
-
-## Technical Monographs, ComfyUI Workflows, GLSL Shaders & Agent Skill
-
-- **Deep Research Monographs (`docs/`):**
-  - [`DEEP_EXPLORATION_ALL_8_PARADIGMS.md`](docs/DEEP_EXPLORATION_ALL_8_PARADIGMS.md)
-  - [`ADVANCED_BIDIRECTIONAL_ENSEMBLE_AND_ANTI_ARTIFACT_PLAYBOOK.md`](docs/ADVANCED_BIDIRECTIONAL_ENSEMBLE_AND_ANTI_ARTIFACT_PLAYBOOK.md)
-  - [`OCTREE_CONTOUR_MICROMODEL_HYPERNET_AGENTIC_GUIDE.md`](docs/OCTREE_CONTOUR_MICROMODEL_HYPERNET_AGENTIC_GUIDE.md)
-  - [`MODEL_EMBEDDING_ECOSYSTEM_AND_TRANSFORMATION_CATALOG.md`](docs/MODEL_EMBEDDING_ECOSYSTEM_AND_TRANSFORMATION_CATALOG.md) *(49 license-audited models across Hugging Face, TensorFlow/MediaPipe, Civitai, Tensor.Art & ComfyUI)*
-- **4 Deterministic ComfyUI v0.4 Workflows + Custom Nodes (`comfyui/`):**
-  - [`quadtree_multidiffusion_nodes.py`](comfyui/quadtree_multidiffusion_nodes.py) & [`semantic_embedding_quadtree_nodes.py`](comfyui/semantic_embedding_quadtree_nodes.py)
-  - [`adaptive_quadtree_upscale_workflow.json`](comfyui/adaptive_quadtree_upscale_workflow.json) · [`workflow_semantic_color_and_material_swap.json`](comfyui/workflow_semantic_color_and_material_swap.json) · [`workflow_face_identity_and_osd_restoration.json`](comfyui/workflow_face_identity_and_osd_restoration.json) · [`workflow_clothing_swap_vton_quadtree.json`](comfyui/workflow_clothing_swap_vton_quadtree.json)
-- **WebGL2 / GLSL ES 3.00 Shader Toolkits (`shaders/`):**
-  - [`hyperreal_quadtree_toolkit.glsl`](shaders/hyperreal_quadtree_toolkit.glsl) · [`post_tree_cinema_finishing.glsl`](shaders/post_tree_cinema_finishing.glsl)
-- **Portable Agent Skill (`skills/quadtree-hyperrealism/`):**
-  - [`SKILL.md`](skills/quadtree-hyperrealism/SKILL.md) & [`scripts/run.sh`](skills/quadtree-hyperrealism/scripts/run.sh)
-
----
-
-## Verification & QA Gates
-
-```bash
-# Run all Python unit tests across Core, All 8 Paradigms, Bidirectional, Octree/Agentic, Frontier, Finishing, Embeddings, ComfyUI & Capstones
+# 3. Run the complete unit test suite & permanent anti-toy 3D gate (AP-R01..AP-R07)
 python3 -B -m unittest discover -s tests -v
 
-# Re-render all visual proofs, comparison plates, 720p24 HD MP4s & animated README GIFs
-python3 media/render_showcase_media.py
+# 4. Launch all 13 offline interactive WebGL2 studios & the playable flight game
+python3 -m http.server 8765
 ```
 
-Every source file, HTML WebGL2 studio, GLSL shader, notebook, image, and 720p24 HD MP4 render passes `antipattern_gate.py` (`0` blocks, `0` warnings, `NO_LOWPOLY_OR_OLD_FRACTAL`, `ACESFilmicToneMapping`, zero robotic TTS) and `sanitizer.py --strict-paths` (zero secrets, zero PII, zero hardcoded home paths, zero external CDNs).
+### Deep Engineering Monographs (`docs/`) & Portable Rules/Skills
+- [`BEYOND_FORZA_20MB_KVCACHE_MOE_FLUIDS_AND_ARXIV_SYNTHESIS.md`](docs/BEYOND_FORZA_20MB_KVCACHE_MOE_FLUIDS_AND_ARXIV_SYNTHESIS.md)
+- [`FORZA_10MB_THREEJS_AND_OPEN_ASSET_LAKE_ARCHITECTURE.md`](docs/FORZA_10MB_THREEJS_AND_OPEN_ASSET_LAKE_ARCHITECTURE.md)
+- [`REAL_PHOTO_REFERENCE_SETPOINT_HARNESS_GUIDE.md`](docs/REAL_PHOTO_REFERENCE_SETPOINT_HARNESS_GUIDE.md)
+- [`MACHINE_VISION_FIDELITY_AND_INVERSE_PROCEDURAL_ARCHITECTURE.md`](docs/MACHINE_VISION_FIDELITY_AND_INVERSE_PROCEDURAL_ARCHITECTURE.md)
+- [`THREEJS_HYPERREALISM_UPGRADE_GUIDE.md`](docs/THREEJS_HYPERREALISM_UPGRADE_GUIDE.md) · [`AEROSPACE_FLEET_BLUEPRINTS_AND_ITERATIONS.md`](docs/AEROSPACE_FLEET_BLUEPRINTS_AND_ITERATIONS.md)
+- [`DEEP_EXPLORATION_ALL_8_PARADIGMS.md`](docs/DEEP_EXPLORATION_ALL_8_PARADIGMS.md) · [`ADVANCED_BIDIRECTIONAL_ENSEMBLE_AND_ANTI_ARTIFACT_PLAYBOOK.md`](docs/ADVANCED_BIDIRECTIONAL_ENSEMBLE_AND_ANTI_ARTIFACT_PLAYBOOK.md) · [`OCTREE_CONTOUR_MICROMODEL_HYPERNET_AGENTIC_GUIDE.md`](docs/OCTREE_CONTOUR_MICROMODEL_HYPERNET_AGENTIC_GUIDE.md) · [`MODEL_EMBEDDING_ECOSYSTEM_AND_TRANSFORMATION_CATALOG.md`](docs/MODEL_EMBEDDING_ECOSYSTEM_AND_TRANSFORMATION_CATALOG.md)
+- **Permanent Anti-Toy 3D Rules (`AP-R01`–`AP-R07`):** [`GEMINI.md`](GEMINI.md) · [`AGENTS.md`](AGENTS.md) · [`skills/real-reference-3d-fidelity-loop/SKILL.md`](skills/real-reference-3d-fidelity-loop/SKILL.md) · [`skills/quadtree-hyperrealism/SKILL.md`](skills/quadtree-hyperrealism/SKILL.md)

@@ -1,0 +1,2885 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teleion Full-3D Animated Cinema Studio — WebGL2 PBR, Dynamic Shadows &amp; GPU LEADR</title>
+<link rel="icon" href="data:,">
+<script type="importmap">
+{
+  "imports": {
+    "three": "../vendor/three.module.js",
+    "three/addons/controls/OrbitControls.js": "../vendor/OrbitControls.js"
+  }
+}
+</script>
+<style>
+  :root {
+    --bg: #070b12;
+    --panel: rgba(10, 15, 25, 0.94);
+    --card: rgba(16, 23, 37, 0.90);
+    --card-hover: rgba(24, 34, 54, 0.96);
+    --border: rgba(148, 163, 184, 0.18);
+    --border-strong: rgba(148, 163, 184, 0.36);
+    --accent: #38bdf8;
+    --gold: #f59e0b;
+    --emerald: #10b981;
+    --violet: #a78bfa;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+
+  #app {
+    display: grid;
+    grid-template-columns: 312px 1fr;
+    grid-template-rows: 50px 1fr;
+    width: 100vw; height: 100vh;
+  }
+
+  body.capture-mode #app {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr;
+  }
+  body.capture-mode header,
+  body.capture-mode aside {
+    display: none !important;
+  }
+
+  header {
+    grid-column: 1 / 3;
+    display: flex; align-items: center; gap: 8px; padding: 0 14px;
+    background: linear-gradient(90deg, #090e18, #10192b);
+    border-bottom: 1px solid var(--border);
+    z-index: 20;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 8px;
+    font-weight: 800; font-size: 12.5px; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--text); text-decoration: none; white-space: nowrap;
+  }
+  .brand-dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--emerald), var(--accent));
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.75);
+  }
+  .badge {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 3px 8px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14); color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.36);
+    white-space: nowrap;
+  }
+  .badge.gold {
+    background: rgba(245, 158, 11, 0.14); color: #fcd34d;
+    border-color: rgba(245, 158, 11, 0.38);
+  }
+  .spacer { flex: 1; }
+  .top-scenes { display: flex; align-items: center; gap: 6px; }
+  .nav-btn, button {
+    font: inherit; font-weight: 600; font-size: 11px;
+    color: var(--text); background: var(--card);
+    border: 1px solid var(--border); border-radius: 7px;
+    padding: 5px 10px; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: background 180ms var(--ease), border-color 180ms var(--ease), color 180ms var(--ease);
+    white-space: nowrap;
+  }
+  .nav-btn:hover, button:hover {
+    background: var(--card-hover); border-color: var(--border-strong);
+  }
+  button.active, button.primary {
+    background: rgba(56, 189, 248, 0.20);
+    border-color: rgba(56, 189, 248, 0.56);
+    color: #e0f2fe;
+  }
+
+  aside {
+    background: var(--panel); border-right: 1px solid var(--border);
+    overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 10px;
+    z-index: 10;
+  }
+  .section {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .sec-title {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 10px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .sec-title span:last-child { color: #7dd3fc; }
+
+  .scene-list { display: flex; flex-direction: column; gap: 6px; }
+  .scene-card {
+    width: 100%; text-align: left; padding: 8px 10px; border-radius: 8px;
+    background: rgba(11, 16, 28, 0.84); border: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 3px; align-items: flex-start;
+  }
+  .scene-card.active {
+    background: rgba(14, 165, 233, 0.16);
+    border-color: rgba(56, 189, 248, 0.62);
+  }
+  .sc-top {
+    display: flex; justify-content: space-between; align-items: center; width: 100%;
+    font-weight: 700; font-size: 11.5px; color: var(--text);
+  }
+  .sc-tag {
+    font-size: 9.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+    padding: 1px 6px; border-radius: 999px;
+    background: rgba(148, 163, 184, 0.16); color: #cbd5e1;
+  }
+  .scene-card.active .sc-tag {
+    background: rgba(56, 189, 248, 0.25); color: #bae6fd;
+  }
+  .sc-desc {
+    font-size: 10.5px; color: var(--muted); line-height: 1.35; font-weight: 400;
+    white-space: normal;
+  }
+
+  .ctrl-row {
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .ctrl-head {
+    display: flex; justify-content: space-between; font-size: 11px; color: var(--muted);
+  }
+  .ctrl-head strong { color: var(--text); font-weight: 700; }
+  input[type="range"] {
+    width: 100%; accent-color: var(--accent); cursor: pointer;
+  }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .btn-row button { justify-content: center; padding: 6px 8px; }
+
+  .telemetry-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  }
+  .stat-box {
+    background: rgba(8, 12, 22, 0.78); border: 1px solid var(--border);
+    border-radius: 7px; padding: 6px 8px;
+  }
+  .stat-label {
+    font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted);
+  }
+  .stat-val {
+    font-size: 12.5px; font-weight: 700; color: var(--text); margin-top: 1px;
+  }
+
+  #viewport {
+    position: relative; width: 100%; height: 100%; overflow: hidden;
+    background: #0a101d;
+  }
+  #glCanvas {
+    display: block; width: 100%; height: 100%;
+  }
+
+  /* Broadcast-safe subtle corner title badge (5% Title-Safe inset, >= 7:1 contrast) */
+  .broadcast-badge {
+    position: absolute;
+    left: 44px;
+    bottom: 34px;
+    max-width: 580px;
+    padding: 11px 16px;
+    border-radius: 10px;
+    background: rgba(7, 11, 20, 0.76);
+    border: 1px solid rgba(226, 232, 240, 0.22);
+    border-left: 3px solid var(--accent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    pointer-events: none;
+    z-index: 12;
+  }
+  .bb-kicker {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 10px; font-weight: 800; letter-spacing: 0.10em; text-transform: uppercase;
+    color: #7dd3fc; margin-bottom: 3px; white-space: nowrap;
+  }
+  .bb-title {
+    font-size: 15.5px; font-weight: 800; letter-spacing: 0.01em; color: #f8fafc;
+    line-height: 1.22;
+  }
+  .bb-sub {
+    font-size: 11.5px; font-weight: 500; color: #cbd5e1; margin-top: 3px;
+  }
+
+  .hud-tech {
+    position: absolute;
+    right: 44px;
+    top: 28px;
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 13px;
+    border-radius: 8px;
+    background: rgba(7, 11, 20, 0.72);
+    border: 1px solid rgba(226, 232, 240, 0.20);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.07em;
+    color: #e2e8f0;
+    pointer-events: none;
+    z-index: 12;
+  }
+  .hud-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.9);
+  }
+  .hud-sep { color: rgba(148, 163, 184, 0.45); }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="brand" href="../index.html">
+      <span class="brand-dot"></span>
+      <span>Teleion Full-3D Cinema Studio</span>
+    </a>
+    <span class="badge" id="rendererTag">WebGL2 · ACESFilmic</span>
+    <span class="badge gold">GPU LEADR · PCFSoft Shadows</span>
+    <div class="spacer"></div>
+    <div class="top-scenes">
+      <button type="button" data-scene="scene1" class="active">01 · Kinetic Gyroscope</button>
+      <button type="button" data-scene="scene2">02 · Articulated Humanoid</button>
+      <button type="button" data-scene="scene3">03 · Hypercar Wind Tunnel</button>
+      <button type="button" data-scene="scene4">04 · Orbital Habitat &amp; 2DGS</button>
+    </div>
+    <a class="nav-btn" href="../Quadtree-3D-WebGL2-Lab.html">3D Lab</a>
+  </header>
+
+  <aside>
+    <div class="section">
+      <div class="sec-title"><span>Animated 3D Cinema Reels</span><span>4 Scenes</span></div>
+      <div class="scene-list" id="sceneList">
+        <button type="button" class="scene-card active" data-scene="scene1">
+          <div class="sc-top"><span>01 · Precision Kinetic Gyroscope</span><span class="sc-tag">Horology</span></div>
+          <div class="sc-desc">3 nested 64×96 gimbal rings, optical Fresnel glass core, 4 orbiting crystal lenses &amp; reciprocating chrome pistons.</div>
+        </button>
+        <button type="button" class="scene-card" data-scene="scene2">
+          <div class="sc-top"><span>02 · Articulated Autonomous Humanoid</span><span class="sc-tag">Rigged 3D</span></div>
+          <div class="sc-desc">Full hierarchical skeletal rig in pearl-ceramic armor performing a weighted athletic stride under illuminated runway arches.</div>
+        </button>
+        <button type="button" class="scene-card" data-scene="scene3">
+          <div class="sc-top"><span>03 · Sculpted Hypercar Wind Tunnel</span><span class="sc-tag">Aero PBR</span></div>
+          <div class="sc-desc">Metallic emerald clearcoat coupe, 4 rotating alloy wheels with stationary amber calipers &amp; 12 laminar airflow streamlines.</div>
+        </button>
+        <button type="button" class="scene-card" data-scene="scene4">
+          <div class="sc-top"><span>04 · Orbital Habitat, Shuttle &amp; 2DGS</span><span class="sc-tag">Orbital</span></div>
+          <div class="sc-desc">Dual counter-rotating habitat rings, spline-flying 3D shuttle &amp; volumetric elliptical 2DGS surfel LOD shell over sunlit Earth.</div>
+        </button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-title"><span>Cinema Transport &amp; Camera</span><span id="timeLabel" class="num">0.00s / 5.00s</span></div>
+      <div class="ctrl-row">
+        <div class="ctrl-head"><span>Timeline Scrub</span><strong id="frameLabel" class="num">Frame 000 · 24 fps</strong></div>
+        <input id="scrubSlider" type="range" min="0" max="5" step="0.01" value="0">
+      </div>
+      <div class="btn-row">
+        <button type="button" id="btnPlay" class="primary">Pause Motion</button>
+        <button type="button" id="btnCamRig" class="primary">Cinema Cam: ON</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-title"><span>Photographic Pipeline</span><span>ACES + LEADR</span></div>
+      <div class="ctrl-row">
+        <div class="ctrl-head"><span>ACES Exposure</span><strong id="expVal" class="num">1.22</strong></div>
+        <input id="expSlider" type="range" min="0.85" max="1.65" step="0.02" value="1.22">
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-head"><span>GPU LEADR Specular AA</span><strong id="leadrVal" class="num">0.42</strong></div>
+        <input id="leadrSlider" type="range" min="0" max="1.0" step="0.02" value="0.42">
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-title"><span>Live WebGL2 Telemetry</span><span>Real-Time</span></div>
+      <div class="telemetry-grid">
+        <div class="stat-box"><div class="stat-label">Triangles</div><div class="stat-val num" id="statTris">--</div></div>
+        <div class="stat-box"><div class="stat-label">Draw Calls</div><div class="stat-val num" id="statCalls">--</div></div>
+        <div class="stat-box"><div class="stat-label">Animated Parts</div><div class="stat-val num" id="statParts">--</div></div>
+        <div class="stat-box"><div class="stat-label">Camera Parallax</div><div class="stat-val num" id="statCam">--</div></div>
+      </div>
+    </div>
+  </aside>
+
+  <main id="viewport">
+    <canvas id="glCanvas"></canvas>
+    <div class="hud-tech num" id="hudTech">
+      <span class="hud-dot"></span>
+      <span>WEBGL2 FULL-3D</span>
+      <span class="hud-sep">|</span>
+      <span>ACES FILMIC + GPU LEADR</span>
+      <span class="hud-sep">|</span>
+      <span id="hudTimecode">T+0.00s · 24 FPS</span>
+    </div>
+    <div class="broadcast-badge" id="broadcastBadge">
+      <div class="bb-kicker"><span id="bbIndex">SCENE 01 / 04</span><span class="hud-sep">·</span><span id="bbTech">REAL-TIME PBR + DYNAMIC 3D SHADOWS</span></div>
+      <div class="bb-title" id="bbTitle">Precision Kinetic Gyroscope &amp; Optical Chronometer</div>
+      <div class="bb-sub" id="bbSub">3 Nested Counter-Rotating Gimbal Rings · Optical Fresnel Core · 4 Orbiting Lenses &amp; Chrome Pistons</div>
+    </div>
+  </main>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const params = new URLSearchParams(window.location.search);
+const isCaptureMode = params.get('capture') === '1';
+if (isCaptureMode) {
+  document.body.classList.add('capture-mode');
+}
+
+// =========================================================================
+// 1. WebGL2 Renderer, ACES Filmic Tone Mapping & Shared GPU LEADR Shader Hook
+// =========================================================================
+const canvas = document.getElementById('glCanvas');
+const viewport = document.getElementById('viewport');
+
+const renderer = new THREE.WebGLRenderer({
+  canvas,
+  antialias: true,
+  powerPreference: 'high-performance',
+  preserveDrawingBuffer: true
+});
+renderer.setPixelRatio(isCaptureMode ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.22;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+document.getElementById('rendererTag').textContent =
+  `${renderer.capabilities.isWebGL2 ? 'WebGL2' : 'WebGL'} · ACESFilmic`;
+
+const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.08, 160);
+camera.position.set(3.2, 2.4, 4.4);
+
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.dampingFactor = 0.07;
+controls.minDistance = 1.5;
+controls.maxDistance = 18.0;
+controls.target.set(0, 1.0, 0);
+
+const leadrUniform = { value: 0.42 };
+
+/**
+ * Injects real GPU screen-space Toksvig / LEADR normal-variance roughness broadening
+ * into Three.js MeshPhysicalMaterial / MeshStandardMaterial fragment shaders so
+ * animated metallic, clearcoat, and brushed surfaces stay firefly-free in motion.
+ */
+function applyLeadrAntialiasing(material, scaleFactor = 1.0) {
+  material.customProgramCacheKey = () => `teleion_leadr_v1_${scaleFactor.toFixed(2)}`;
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uLeadrStrength = leadrUniform;
+    shader.uniforms.uLeadrScale = { value: scaleFactor };
+    shader.fragmentShader =
+      `uniform float uLeadrStrength;\nuniform float uLeadrScale;\n` +
+      shader.fragmentShader.replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>
+        {
+          vec3 leadrDx = dFdx(normal);
+          vec3 leadrDy = dFdy(normal);
+          float leadrVar = clamp(dot(leadrDx, leadrDx) + dot(leadrDy, leadrDy), 0.0, 0.36);
+          float leadrA = roughnessFactor * roughnessFactor;
+          float leadrA2 = clamp(leadrA * leadrA + leadrVar * uLeadrStrength * uLeadrScale, 0.0020, 1.0);
+          roughnessFactor = clamp(sqrt(sqrt(leadrA2)), roughnessFactor, 0.90);
+        }`
+      );
+  };
+  return material;
+}
+
+// =========================================================================
+// 2. Procedural Photographic PBR Texture Library (100% Offline, Anisotropic)
+// =========================================================================
+function makeBrushedMetalMaps(baseRgb, tintDelta, repeatX = 4, repeatY = 2) {
+  const S = 512;
+  const colC = document.createElement('canvas'); colC.width = S; colC.height = S;
+  const nrmC = document.createElement('canvas'); nrmC.width = S; nrmC.height = S;
+  const rghC = document.createElement('canvas'); rghC.width = S; rghC.height = S;
+  const colCtx = colC.getContext('2d');
+  const nrmCtx = nrmC.getContext('2d');
+  const rghCtx = rghC.getContext('2d');
+  const colImg = colCtx.createImageData(S, S);
+  const nrmImg = nrmCtx.createImageData(S, S);
+  const rghImg = rghCtx.createImageData(S, S);
+  const height = new Float32Array(S * S);
+
+  for (let y = 0; y < S; y++) {
+    const v = y / S;
+    const fine = Math.sin(v * Math.PI * 192.0) * 0.42 + Math.sin(v * Math.PI * 64.0 + 1.1) * 0.24;
+    const rowSeed = Math.abs(Math.sin(y * 12.9898) * 43758.5453) % 1;
+    for (let x = 0; x < S; x++) {
+      const u = x / S;
+      const grain = Math.sin((u * 6.0 + rowSeed * 8.0) * Math.PI) * 0.18;
+      height[y * S + x] = 0.5 + 0.28 * (fine + grain);
+    }
+  }
+  for (let y = 0; y < S; y++) {
+    const ym = (y - 1 + S) % S, yp = (y + 1) % S;
+    for (let x = 0; x < S; x++) {
+      const xm = (x - 1 + S) % S, xp = (x + 1) % S;
+      const i = y * S + x, p = i * 4;
+      const h = height[i];
+      const dx = (height[y * S + xp] - height[y * S + xm]) * 2.4;
+      const dy = (height[yp * S + x] - height[ym * S + x]) * 4.2;
+      const inv = 1.0 / Math.hypot(dx, dy, 1.0);
+      const delta = (h - 0.5) * tintDelta;
+      colImg.data[p] = Math.max(0, Math.min(255, Math.round(baseRgb[0] + delta)));
+      colImg.data[p + 1] = Math.max(0, Math.min(255, Math.round(baseRgb[1] + delta)));
+      colImg.data[p + 2] = Math.max(0, Math.min(255, Math.round(baseRgb[2] + delta)));
+      colImg.data[p + 3] = 255;
+      nrmImg.data[p] = Math.round((-dx * inv * 0.5 + 0.5) * 255);
+      nrmImg.data[p + 1] = Math.round((-dy * inv * 0.5 + 0.5) * 255);
+      nrmImg.data[p + 2] = Math.round((inv * 0.5 + 0.5) * 255);
+      nrmImg.data[p + 3] = 255;
+      const rv = Math.max(28, Math.min(255, Math.round((0.18 + Math.abs(h - 0.5) * 0.36) * 255)));
+      rghImg.data[p] = rv; rghImg.data[p + 1] = rv; rghImg.data[p + 2] = rv; rghImg.data[p + 3] = 255;
+    }
+  }
+  colCtx.putImageData(colImg, 0, 0);
+  nrmCtx.putImageData(nrmImg, 0, 0);
+  rghCtx.putImageData(rghImg, 0, 0);
+
+  const mkTex = (c, isColor) => {
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(repeatX, repeatY);
+    if (isColor) t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  };
+  return { map: mkTex(colC, true), normalMap: mkTex(nrmC, false), roughnessMap: mkTex(rghC, false) };
+}
+
+function makeCarbonWeaveMaps(repeat = 6) {
+  const S = 256;
+  const colC = document.createElement('canvas'); colC.width = S; colC.height = S;
+  const nrmC = document.createElement('canvas'); nrmC.width = S; nrmC.height = S;
+  const colCtx = colC.getContext('2d');
+  const nrmCtx = nrmC.getContext('2d');
+  const colImg = colCtx.createImageData(S, S);
+  const nrmImg = nrmCtx.createImageData(S, S);
+  const height = new Float32Array(S * S);
+
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      const gx = x / 12.0, gy = y / 12.0;
+      const cell = (Math.floor(gx) + Math.floor(gy)) & 1;
+      const fx = gx - Math.floor(gx), fy = gy - Math.floor(gy);
+      const rib = cell === 0 ? Math.sin(fx * Math.PI) : Math.sin(fy * Math.PI);
+      height[y * S + x] = 0.25 + 0.65 * rib;
+    }
+  }
+  for (let y = 0; y < S; y++) {
+    const ym = (y - 1 + S) % S, yp = (y + 1) % S;
+    for (let x = 0; x < S; x++) {
+      const xm = (x - 1 + S) % S, xp = (x + 1) % S;
+      const i = y * S + x, p = i * 4;
+      const h = height[i];
+      const dx = (height[y * S + xp] - height[y * S + xm]) * 3.0;
+      const dy = (height[yp * S + x] - height[ym * S + x]) * 3.0;
+      const inv = 1.0 / Math.hypot(dx, dy, 1.0);
+      const v = Math.round(34 + h * 46);
+      colImg.data[p] = v; colImg.data[p + 1] = v + 4; colImg.data[p + 2] = v + 9; colImg.data[p + 3] = 255;
+      nrmImg.data[p] = Math.round((-dx * inv * 0.5 + 0.5) * 255);
+      nrmImg.data[p + 1] = Math.round((-dy * inv * 0.5 + 0.5) * 255);
+      nrmImg.data[p + 2] = Math.round((inv * 0.5 + 0.5) * 255);
+      nrmImg.data[p + 3] = 255;
+    }
+  }
+  colCtx.putImageData(colImg, 0, 0);
+  nrmCtx.putImageData(nrmImg, 0, 0);
+  const mk = (c, isColor) => {
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(repeat, repeat);
+    if (isColor) t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  };
+  return { map: mk(colC, true), normalMap: mk(nrmC, false) };
+}
+
+function makeArchitecturalFloorTexture(baseHex, lineHex, accentHex, repeatX = 8, repeatY = 8) {
+  const S = 512;
+  const c = document.createElement('canvas'); c.width = S; c.height = S;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = baseHex;
+  ctx.fillRect(0, 0, S, S);
+  // Subtle micro-stone tonal variation
+  for (let i = 0; i < 650; i++) {
+    const rx = (Math.sin(i * 91.7) * 0.5 + 0.5) * S;
+    const ry = (Math.cos(i * 47.3) * 0.5 + 0.5) * S;
+    const rad = 14 + (i % 38);
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.018)' : 'rgba(0,0,0,0.025)';
+    ctx.beginPath(); ctx.arc(rx, ry, rad, 0, Math.PI * 2); ctx.fill();
+  }
+  // Clean architectural slate tile joints
+  ctx.strokeStyle = lineHex;
+  ctx.lineWidth = 2;
+  for (let g = 0; g <= S; g += 128) {
+    ctx.beginPath(); ctx.moveTo(g, 0); ctx.lineTo(g, S); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, g); ctx.lineTo(S, g); ctx.stroke();
+  }
+  if (accentHex) {
+    ctx.fillStyle = accentHex;
+    ctx.fillRect(0, 250, S, 4);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(repeatX, repeatY);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+function makeOrbitalHullTexture() {
+  const W = 1024, H = 512;
+  const colC = document.createElement('canvas'); colC.width = W; colC.height = H;
+  const emiC = document.createElement('canvas'); emiC.width = W; emiC.height = H;
+  const ctx = colC.getContext('2d');
+  const eCtx = emiC.getContext('2d');
+
+  ctx.fillStyle = '#bcc6d4';
+  ctx.fillRect(0, 0, W, H);
+  eCtx.fillStyle = '#000000';
+  eCtx.fillRect(0, 0, W, H);
+
+  // Machined hull cladding panels
+  for (let x = 0; x < W; x += 64) {
+    for (let y = 0; y < H; y += 64) {
+      const shade = 165 + ((x * 7 + y * 13) % 34);
+      ctx.fillStyle = `rgb(${shade},${shade + 4},${shade + 12})`;
+      ctx.fillRect(x + 2, y + 2, 60, 60);
+    }
+  }
+  // Dark structural titanium bulkheads
+  ctx.fillStyle = '#3c485a';
+  ctx.fillRect(0, 178, W, 18);
+  ctx.fillRect(0, 316, W, 18);
+  for (let x = 0; x < W; x += 128) {
+    ctx.fillRect(x, 0, 8, H);
+  }
+
+  // Warm golden illuminated habitat viewport bands (upper and lower decks)
+  const bands = [212, 274];
+  for (const by of bands) {
+    for (let x = 16; x < W; x += 32) {
+      if ((x / 32) % 4 === 0) continue; // structural rib gap
+      ctx.fillStyle = '#ffdf9e';
+      ctx.fillRect(x, by, 20, 18);
+      eCtx.fillStyle = '#ffd178';
+      eCtx.fillRect(x, by, 20, 18);
+    }
+  }
+
+  const mk = (c) => {
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(6, 1);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  };
+  return { map: mk(colC), emissiveMap: mk(emiC) };
+}
+
+function makeSolarCellTexture() {
+  const S = 512;
+  const c = document.createElement('canvas'); c.width = S; c.height = S;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#123878';
+  ctx.fillRect(0, 0, S, S);
+  // Individual photovoltaic silicon wafers
+  for (let y = 0; y < S; y += 32) {
+    for (let x = 0; x < S; x += 64) {
+      const b = 105 + ((x + y * 3) % 28);
+      ctx.fillStyle = `rgb(18, 56, ${b + 38})`;
+      ctx.fillRect(x + 2, y + 2, 60, 28);
+    }
+  }
+  // Fine silver/copper busbars
+  ctx.strokeStyle = 'rgba(218, 232, 255, 0.42)';
+  ctx.lineWidth = 1.5;
+  for (let x = 0; x < S; x += 16) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, S); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(245, 178, 86, 0.55)';
+  ctx.lineWidth = 2.5;
+  for (let y = 0; y < S; y += 64) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(S, y); ctx.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(3, 1);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+function makeEarthHorizonTexture() {
+  const W = 1024, H = 512;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  // Rich deep sunlit Pacific/Atlantic oceanic gradient
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0.0, '#b9d9f5');
+  grad.addColorStop(0.18, '#2864b8');
+  grad.addColorStop(0.50, '#134492');
+  grad.addColorStop(0.82, '#1f5aad');
+  grad.addColorStop(1.0, '#c8e0f5');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle continental landmasses
+  ctx.fillStyle = 'rgba(72, 118, 92, 0.58)';
+  const continents = [
+    [220, 180, 120, 58, 0.2], [470, 240, 150, 74, -0.3],
+    [760, 175, 130, 62, 0.15], [880, 310, 95, 50, -0.2],
+    [130, 310, 110, 48, 0.35]
+  ];
+  for (const [cx, cy, rx, ry, rot] of continents) {
+    ctx.save();
+    ctx.translate(cx, cy); ctx.rotate(rot);
+    ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  // Sweeping atmospheric cyclonic cloud bands (bright photographic sunlight bounce)
+  for (let i = 0; i < 95; i++) {
+    const cx = ((i * 113.7) % W);
+    const cy = 60 + ((i * 59.3) % (H - 120));
+    const rx = 38 + (i % 72);
+    const ry = 10 + (i % 20);
+    const ang = Math.sin(i * 1.9) * 0.45;
+    const alpha = 0.24 + (i % 5) * 0.09;
+    ctx.save();
+    ctx.translate(cx, cy); ctx.rotate(ang);
+    const cg = ctx.createRadialGradient(0, 0, 2, 0, 0, rx);
+    cg.addColorStop(0, `rgba(248, 252, 255, ${alpha})`);
+    cg.addColorStop(0.6, `rgba(225, 240, 255, ${alpha * 0.55})`);
+    cg.addColorStop(1, 'rgba(225, 240, 255, 0)');
+    ctx.fillStyle = cg;
+    ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+const brushedTitanium = makeBrushedMetalMaps([208, 214, 224], 44, 4, 2);
+const brushedBrass = makeBrushedMetalMaps([228, 186, 108], 46, 5, 2);
+const brushedGunmetal = makeBrushedMetalMaps([102, 112, 128], 34, 4, 2);
+const carbonWeave = makeCarbonWeaveMaps(6);
+
+// =========================================================================
+// 3. Dedicated HDR Studio PMREM Environment Builders (High-Energy Softboxes)
+// =========================================================================
+function buildHDRStudioEnv(preset) {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envScene = new THREE.Scene();
+
+  const mkPanel = (w, h, r, g, b, pos, look) => {
+    const col = new THREE.Color(r, g, b);
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide })
+    );
+    m.position.set(pos[0], pos[1], pos[2]);
+    m.lookAt(look[0], look[1], look[2]);
+    envScene.add(m);
+  };
+
+  if (preset === 'horology') {
+    envScene.background = new THREE.Color(0x1b2435);
+    mkPanel(12, 7, 3.2, 2.95, 2.55, [-3.0, 9.5, 4.5], [0, 0, 0]);
+    mkPanel(10, 4, 1.5, 2.25, 3.1, [8.0, 5.2, -3.0], [0, 0, 0]);
+    mkPanel(9, 4, 2.9, 2.15, 1.3, [-8.5, 3.8, -2.5], [0, 0, 0]);
+    mkPanel(12, 3, 1.8, 2.1, 2.5, [0.0, 5.5, 9.0], [0, 0, 0]);
+    mkPanel(18, 18, 0.42, 0.50, 0.68, [0, -5.0, 0], [0, 0, 0]);
+  } else if (preset === 'runway') {
+    envScene.background = new THREE.Color(0x1b2638);
+    // Series of crisp overhead architectural studio strips
+    for (let z = -8; z <= 8; z += 4) {
+      mkPanel(8.5, 1.6, 2.9, 3.1, 3.4, [0, 8.2, z], [0, 0, z]);
+    }
+    mkPanel(12, 5, 2.6, 1.9, 1.25, [-8.5, 3.2, 2.0], [0, 1, 0]);
+    mkPanel(12, 5, 1.35, 2.25, 3.2, [8.5, 3.6, -2.0], [0, 1, 0]);
+    mkPanel(20, 20, 0.38, 0.46, 0.62, [0, -5.0, 0], [0, 0, 0]);
+  } else if (preset === 'windtunnel') {
+    envScene.background = new THREE.Color(0x162030);
+    // Iconic automotive studio light-tunnel overhead blades for rich emerald clearcoat reflections
+    for (let x = -9; x <= 9; x += 3) {
+      mkPanel(1.05, 10.5, 2.15, 2.28, 2.45, [x, 7.6, 0], [x, 0, 0]);
+    }
+    mkPanel(16, 2.8, 1.35, 2.15, 2.55, [0, 2.8, 8.8], [0, 0.8, 0]);
+    mkPanel(16, 2.8, 1.95, 1.80, 1.55, [0, 2.8, -8.8], [0, 0.8, 0]);
+    mkPanel(22, 22, 0.38, 0.46, 0.58, [0, -4.5, 0], [0, 0, 0]);
+  } else {
+    // Orbital sunlit space environment: brilliant solar specular lobe + vivid Earth albedo bounce below
+    envScene.background = new THREE.Color(0x0d1629);
+    mkPanel(4.5, 4.5, 5.2, 4.75, 4.0, [9.0, 6.2, 6.5], [0, 0, 0]);
+    mkPanel(18, 12, 1.15, 2.05, 3.25, [-2.5, -7.2, -3.0], [0, 0, 0]);
+    mkPanel(10, 6, 1.2, 1.5, 2.1, [-8.5, 4.0, 4.0], [0, 0, 0]);
+  }
+
+  const rt = pmrem.fromScene(envScene, 0.032);
+  pmrem.dispose();
+  return rt.texture;
+}
+
+const envTextures = {
+  scene1: buildHDRStudioEnv('horology'),
+  scene2: buildHDRStudioEnv('runway'),
+  scene3: buildHDRStudioEnv('windtunnel'),
+  scene4: buildHDRStudioEnv('orbital')
+};
+
+// =========================================================================
+// 4. SCENE 1 — Precision Kinetic Gyroscope & Optical Chronometer
+// =========================================================================
+function createScene1() {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x182132);
+  scene.fog = new THREE.FogExp2(0x182132, 0.028);
+  scene.environment = envTextures.scene1;
+  scene.environmentIntensity = 1.25;
+
+  // Bright studio cyclorama lighting
+  scene.add(new THREE.HemisphereLight(0xeef6ff, 0x263248, 0.88));
+
+  const keyLight = new THREE.DirectionalLight(0xfff1dc, 3.1);
+  keyLight.position.set(4.8, 7.6, 5.2);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(2048, 2048);
+  keyLight.shadow.camera.near = 1;
+  keyLight.shadow.camera.far = 22;
+  keyLight.shadow.camera.left = -4.8;
+  keyLight.shadow.camera.right = 4.8;
+  keyLight.shadow.camera.top = 5.2;
+  keyLight.shadow.camera.bottom = -4.2;
+  keyLight.shadow.bias = -0.0005;
+  scene.add(keyLight);
+
+  const rimLight = new THREE.DirectionalLight(0x88d4ff, 2.2);
+  rimLight.position.set(-5.8, 4.4, -4.6);
+  scene.add(rimLight);
+
+  const warmFill = new THREE.PointLight(0xffb866, 2.0, 18, 1.4);
+  warmFill.position.set(-4.2, 2.4, 3.6);
+  scene.add(warmFill);
+
+  // Reflective dark-slate studio cyclorama floor + architectural backdrop sweep
+  const floorTex = makeArchitecturalFloorTexture('#283448', 'rgba(148,163,184,0.16)', null, 10, 10);
+  const floorMat = applyLeadrAntialiasing(new THREE.MeshPhysicalMaterial({
+    map: floorTex,
+    color: 0x9aaec9,
+    metalness: 0.25,
+    roughness: 0.28,
+    clearcoat: 0.55,
+    clearcoatRoughness: 0.22
+  }), 0.8);
+  const floor = new THREE.Mesh(new THREE.CylinderGeometry(16, 16, 0.2, 64), floorMat);
+  floor.position.y = -0.1;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  // Illuminated curved studio cyclorama ring wall & ceiling softbox halo for crisp depth
+  const haloRing = new THREE.Mesh(
+    new THREE.TorusGeometry(4.6, 0.075, 48, 96),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 2.45, 2.8) })
+  );
+  haloRing.rotation.x = Math.PI / 2;
+  haloRing.position.y = 5.3;
+  scene.add(haloRing);
+
+  const outerArch = new THREE.Mesh(
+    new THREE.TorusGeometry(6.2, 0.06, 48, 96),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(1.75, 1.45, 0.95) })
+  );
+  outerArch.rotation.x = Math.PI / 2;
+  outerArch.position.y = 3.85;
+  scene.add(outerArch);
+
+  // Materials with GPU LEADR anti-aliasing
+  const brassMat = applyLeadrAntialiasing(new THREE.MeshPhysicalMaterial({
+    color: 0xf4c56a,
+    map: brushedBrass.map,
+    normalMap: brushedBrass.normalMap,
+    normalScale: new THREE.Vector2(0.42, 0.42),
+    roughnessMap: brushedBrass.roughnessMap,
+    metalness: 0.94,
+    roughness: 0.20,
+    clearcoat: 0.85,
+    clearcoatRoughness: 0.12
+  }), 1.0);
+
+  const titaniumMat = applyLeadrAntialiasing(new THREE.MeshPhysicalMaterial({
+    color: 0xdce4f0,
+    map: brushedTitanium.map,
+    normalMap: brushedTitanium.normalMap,
+    normalScale: new THREE.Vector2(0.38, 0.38),
+    roughnessMap: brushedTitanium.roughnessMap,
+    metalness: 0.92,
+    roughness: 0.22,
+    clearcoat: 0.72,
+    clearcoatRoughness: 0.14
+  }), 1.0);
+
+  const gunmetalMat = applyLeadrAntialiasing(new THREE.MeshPhysicalMaterial({
+    color: 0x5c687c,
+    map: brushedGunmetal.map,
+    normalMap: brushedGunmetal.normalMap,
+    normalScale: new THREE.Vector2(0.35, 0.35),
+    metalness: 0.88,
+    roughness: 0.26,
+    clearcoat: 0.65,
+    clearcoatRoughness: 0.16
+  }), 1.0);
+
+  const chromeMat = applyLeadrAntialiasing(new THREE.MeshPhysicalMaterial({
+    color: 0xf5f8fc,
+    metalness: 0.98,
+    roughness: 0.08,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.04
+  }), 0.85);
+
+  const obsidianMat = applyLeadrAntialiasing(new THREE.MeshPhysicalMaterial({
+    color: 0x202a3b,
+    map: carbonWeave.map,
+    normalMap: carbonWeave.normalMap,
+    normalScale: new THREE.Vector2(0.3, 0.3),
+    metalness: 0.45,
+    roughness: 0.24,
+    clearcoat: 0.9,
+    clearcoatRoughness: 0.10
+  }), 0.9);
+
+  const amberGlowMat = new THREE.MeshStandardMaterial({
+    color: 0xffc864,
+    emissive: 0xff9f2e,
+    emissiveIntensity: 2.2,
+    roughness: 0.2
+  });
+  const cyanGlowMat = new THREE.MeshStandardMaterial({
+    color: 0x99ecff,
+    emissive: 0x38bdf8,
+    emissiveIntensity: 2.4,
+    roughness: 0.18
+  });
+
+  // Stepped circular obsidian-and-brass turntable plinth
+  const plinthGroup = new THREE.Group();
+  scene.add(plinthGroup);
+
+  const tier1 = new THREE.Mesh(new THREE.CylinderGeometry(2.55, 2.75, 0.22, 96), obsidianMat);
+  tier1.position.y = 0.11; tier1.castShadow = true; tier1.receiveShadow = true;
+  plinthGroup.add(tier1);
+
+  const brassTrim1 = new THREE.Mesh(new THREE.TorusGeometry(2.56, 0.036, 48, 96), brassMat);
+  brassTrim1.rotation.x = Math.PI / 2; brassTrim1.position.y = 0.22;
+  brassTrim1.castShadow = true;
+  plinthGroup.add(brassTrim1);
+
+  const tier2 = new THREE.Mesh(new THREE.CylinderGeometry(2.05, 2.22, 0.20, 96), gunmetalMat);
+  tier2.position.y = 0.31; tier2.castShadow = true; tier2.receiveShadow = true;
+  plinthGroup.add(tier2);
+
+  const rotatingCollar = new THREE.Group();
+  rotatingCollar.position.y = 0.42;
+  plinthGroup.add(rotatingCollar);
+
+  const collarRing = new THREE.Mesh(new THREE.TorusGeometry(1.94, 0.048, 48, 96), brassMat);
+  collarRing.rotation.x = Math.PI / 2;
+  collarRing.castShadow = true;
+  rotatingCollar.add(collarRing);
+
+  // 36 precision machined brass degree ticks around the rotating collar
+  const tickGeo = new THREE.CylinderGeometry(0.018, 0.018, 0.09, 48);
+  for (let i = 0; i < 36; i++) {
+    const a = (i / 36) * Math.PI * 2;
+    const tick = new THREE.Mesh(tickGeo, i % 9 === 0 ? cyanGlowMat : brassMat);
+    tick.position.set(Math.cos(a) * 1.94, 0.045, Math.sin(a) * 1.94);
+    tick.castShadow = true;
+    rotatingCollar.add(tick);
+  }
+
+  // 4 Reciprocating Chrome Studio Pistons around the plinth
+  const pistons = [];
+  for (let i = 0; i < 4; i++) {
+    const angle = (i / 4) * Math.PI * 2 + Math.PI / 4;
+    const pGroup = new THREE.Group();
+    pGroup.position.set(Math.cos(angle) * 2.26, 0.22, Math.sin(angle) * 2.26);
+    pGroup.rotation.y = -angle;
+    scene.add(pGroup);
+
+    const housing = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.19, 0.62, 48), titaniumMat);
+    housing.position.y = 0.31; housing.castShadow = true; housing.receiveShadow = true;
+    pGroup.add(housing);
+
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.024, 48, 64), brassMat);
+    collar.rotation.x = Math.PI / 2; collar.position.y = 0.61;
+    pGroup.add(collar);
+
+    const glowRing = new THREE.Mesh(new THREE.TorusGeometry(0.168, 0.012, 48, 64), amberGlowMat);
+    glowRing.rotation.x = Math.PI / 2; glowRing.position.y = 0.44;
+    pGroup.add(glowRing);
+
+    const rodGroup = new THREE.Group();
+    rodGroup.position.y = 0.62;
+    pGroup.add(rodGroup);
+
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.72, 48), chromeMat);
+    rod.position.y = 0.30; rod.castShadow = true;
+    rodGroup.add(rod);
+
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.11, 48, 48), brassMat);
+    cap.position.y = 0.68; cap.castShadow = true;
+    rodGroup.add(cap);
+
+    pistons.push({ rodGroup, phase: i * (Math.PI * 0.5) });
+  }
+
+  // Sculpted Gimbal Pedestal Cradle (Twin smooth curved titanium yoke arms)
+  const centerY = 2.28;
+  const yokeShape = new THREE.Shape();
+  yokeShape.moveTo(-1.82, 0.0);
+  yokeShape.absarc(0, 0, 1.82, Math.PI, Math.PI * 2, false);
+  yokeShape.lineTo(1.66, 0.0);
+  yokeShape.absarc(0, 0, 1.66, Math.PI * 2, Math.PI, true);
+  yokeShape.closePath();
+
+  const yokeGeo = new THREE.ExtrudeGeometry(yokeShape, {
+    depth: 0.16,
+    curveSegments: 64,
+    bevelEnabled: true,
+    bevelThickness: 0.032,
+    bevelSize: 0.028,
+    bevelSegments: 16
+  });
+  yokeGeo.translate(0, 0, -0.08);
+  const yoke = new THREE.Mesh(yokeGeo, titaniumMat);
+  yoke.position.y = centerY;
+  yoke.castShadow = true; yoke.receiveShadow = true;
+  scene.add(yoke);
+
+  const pedShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.36, 0.36, 64), brassMat);
+  pedShaft.position.y = 0.50; pedShaft.castShadow = true;
+  scene.add(pedShaft);
+
+  // Gimbal pivot bearing hubs on outer cradle
+  for (const sx of [-1.74, 1.74]) {
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.32, 48), brassMat);
+    hub.rotation.z = Math.PI / 2;
+    hub.position.set(sx, centerY, 0);
+    hub.castShadow = true;
+    scene.add(hub);
+  }
+
+  // 3 Nested Smooth Counter-Rotating Metallic Gimbal Rings
+  const gimbalRoot = new THREE.Group();
+  gimbalRoot.position.y = centerY;
+  scene.add(gimbalRoot);
+
+  // Ring 1: Outer Machined Brass Gimbal (64x96)
+  const outerGimbal = new THREE.Group();
+  gimbalRoot.add(outerGimbal);
+  const outerRingMesh = new THREE.Mesh(new THREE.TorusGeometry(1.52, 0.082, 64, 96), brassMat);
+  outerRingMesh.castShadow = true; outerRingMesh.receiveShadow = true;
+  outerGimbal.add(outerRingMesh);
+
+  // Bearing bosses connecting outer ring to middle ring
+  for (const sy of [-1.52, 1.52]) {
+    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.34, 48), chromeMat);
+    pin.position.set(0, sy * 0.90, 0);
+    pin.castShadow = true;
+    outerGimbal.add(pin);
+  }
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const stud = new THREE.Mesh(new THREE.SphereGeometry(0.048, 48, 48), titaniumMat);
+    stud.position.set(Math.cos(a) * 1.60, Math.sin(a) * 1.60, 0);
+    outerGimbal.add(stud);
+  }
+
+  // Ring 2: Middle Brushed Titanium Gimbal (64x96)
+  const midGimbal = new THREE.Group();
+  outerGimbal.add(midGimbal);
+  const midRingMesh = new THREE.Mesh(new THREE.TorusGeometry(1.20, 0.072, 64, 96), titaniumMat);
+  midRingMesh.castShadow = true; midRingMesh.receiveShadow = true;
+  midGimbal.add(midRingMesh);
+
+  for (const sx of [-1.05, 1.05]) {
+    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.30, 48), brassMat);
+    pin.rotation.z = Math.PI / 2;
+    pin.position.set(sx, 0, 0);
+    pin.castShadow = true;
+    midGimbal.add(pin);
+  }
+
+  // Ring 3: Inner Gunmetal-Bronze Gimbal with Champagne Inlay (64x96)
+  const innerGimbal = new THREE.Group();
+  midGimbal.add(innerGimbal);
+  const innerRingMesh = new THREE.Mesh(new THREE.TorusGeometry(0.89, 0.058, 64, 96), gunmetalMat);
+  innerRingMesh.castShadow = true; innerRingMesh.receiveShadow = true;
+  innerGimbal.add(innerRingMesh);
+
+  const innerAccent = new THREE.Mesh(new THREE.TorusGeometry(0.89, 0.018, 48, 96), cyanGlowMat);
+  innerAccent.position.z = 0.052;
+  innerGimbal.add(innerAccent);
+
+  // Central Faceted-Free Optical Fresnel Glass Core Sphere (64x64, IOR 1.52, clearcoat 1.0)
+  const glassCoreMat = new THREE.MeshPhysicalMaterial({
+    color: 0xeef9ff,
+    metalness: 0.02,
+    roughness: 0.02,
+    transmission: 0.94,
+    ior: 1.52,
+    thickness: 0.85,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.02,
+    specularIntensity: 1.0,
+    attenuationColor: new THREE.Color(0xbceeff),
+    attenuationDistance: 3.2
+  });
+  const glassCore = new THREE.Mesh(new THREE.SphereGeometry(0.46, 64, 64), glassCoreMat);
+  glassCore.castShadow = true;
+  innerGimbal.add(glassCore);
+
+  // Internal Horological Balance Wheel visible inside the Fresnel glass core
+  const innerBalance = new THREE.Group();
+  innerGimbal.add(innerBalance);
+  const balRim = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.026, 48, 64), brassMat);
+  innerBalance.add(balRim);
+  for (let i = 0; i < 3; i++) {
+    const spoke = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.54, 48), chromeMat);
+    spoke.rotation.z = (i / 3) * Math.PI;
+    innerBalance.add(spoke);
+  }
+  const rubyJewel = new THREE.Mesh(new THREE.SphereGeometry(0.075, 48, 48), amberGlowMat);
+  innerBalance.add(rubyJewel);
+
+  // 4 Orbiting Optical Crystal Lenses on Articulated Smooth Cylinder Struts + Equatorial Carrier Track
+  const lensOrbitGroup = new THREE.Group();
+  lensOrbitGroup.position.y = centerY;
+  scene.add(lensOrbitGroup);
+
+  const carrierTrack = new THREE.Mesh(new THREE.TorusGeometry(1.86, 0.028, 48, 96), titaniumMat);
+  carrierTrack.rotation.x = Math.PI / 2;
+  carrierTrack.castShadow = true;
+  lensOrbitGroup.add(carrierTrack);
+  const carrierAccent = new THREE.Mesh(new THREE.TorusGeometry(1.86, 0.012, 48, 96), brassMat);
+  carrierAccent.rotation.x = Math.PI / 2;
+  carrierAccent.position.y = 0.030;
+  lensOrbitGroup.add(carrierAccent);
+
+  const lensProfile = [];
+  for (let i = 0; i <= 24; i++) {
+    const u = (i / 24) * Math.PI;
+    const r = Math.sin(u) * 0.24;
+    const y = -Math.cos(u) * 0.075;
+    lensProfile.push(new THREE.Vector2(Math.max(0.002, r), y));
+  }
+  const biconvexGeo = new THREE.LatheGeometry(lensProfile, 64);
+
+  const lensArms = [];
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2;
+    const armPivot = new THREE.Group();
+    armPivot.rotation.y = a;
+    lensOrbitGroup.add(armPivot);
+
+    const hinge = new THREE.Group();
+    hinge.position.set(1.86, 0, 0);
+    armPivot.add(hinge);
+
+    const jointBall = new THREE.Mesh(new THREE.SphereGeometry(0.075, 48, 48), brassMat);
+    jointBall.castShadow = true;
+    hinge.add(jointBall);
+
+    const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.036, 0.62, 48), chromeMat);
+    strut.rotation.z = -Math.PI / 2;
+    strut.position.x = 0.31;
+    strut.castShadow = true;
+    hinge.add(strut);
+
+    const bezel = new THREE.Mesh(new THREE.TorusGeometry(0.245, 0.028, 48, 64), brassMat);
+    bezel.position.x = 0.68;
+    bezel.rotation.y = Math.PI / 2;
+    bezel.castShadow = true;
+    hinge.add(bezel);
+
+    const crystalLens = new THREE.Mesh(biconvexGeo, glassCoreMat);
+    crystalLens.position.x = 0.68;
+    crystalLens.rotation.z = Math.PI / 2;
+    hinge.add(crystalLens);
+
+    lensArms.push({ hinge, phase: i * (Math.PI * 0.5) });
+  }
+
+  return {
+    id: 'scene1',
+    scene,
+    exposure: 1.22,
+    activeParts: 19,
+    meta: {
+      index: 'SCENE 01 / 04',
+      tech: '64×96 GIMBALS · FRESNEL GLASS · GPU LEADR',
+      title: 'Precision Kinetic Gyroscope & Optical Chronometer',
+      sub: '3 Counter-Rotating Gimbal Rings · Optical Fresnel Core · 4 Orbiting Lenses & Chrome Pistons'
+    },
+    update(tSec, cam, ctrl, useCinemaCam) {
+      // Smooth deterministic counter-rotation on X/Y/Z axes
+      outerGimbal.rotation.y = 0.45 + tSec * 1.18;
+      outerGimbal.rotation.x = Math.sin(tSec * 0.9) * 0.22;
+      midGimbal.rotation.x = 0.58 - tSec * 1.72;
+      innerGimbal.rotation.z = 0.32 + tSec * 2.35;
+      innerGimbal.rotation.y = tSec * 0.95;
+      innerBalance.rotation.x = tSec * 4.2;
+
+      rotatingCollar.rotation.y = -tSec * 0.65;
+      lensOrbitGroup.rotation.y = 0.35 + tSec * 0.72;
+
+      for (const arm of lensArms) {
+        arm.hinge.rotation.z = Math.sin(tSec * 2.2 + arm.phase) * 0.26;
+      }
+      for (const p of pistons) {
+        p.rodGroup.position.y = 0.62 + Math.sin(tSec * 3.8 + p.phase) * 0.24;
+      }
+
+      if (useCinemaCam) {
+        const u = Math.min(1.0, tSec / 4.0);
+        const ease = u * u * (3.0 - 2.0 * u);
+        const azim = 0.52 + tSec * 0.44;
+        const radius = 6.25 - ease * 0.95;
+        const elev = 3.22 - ease * 0.45 + Math.sin(tSec * 0.85) * 0.10;
+        cam.position.set(Math.sin(azim) * radius, elev, Math.cos(azim) * radius);
+        const targetY = 1.95 + ease * 0.14;
+        ctrl.target.set(0, targetY, 0);
+        cam.lookAt(0, targetY, 0);
+      }
+    }
+  };
+}
+
+// =========================================================================
+// 5. SCENE 2 — Articulated 3D Autonomous Humanoid / Cyber-Mannequin in Motion
+// =========================================================================
+function createScene2() {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x162030);
+  scene.fog = new THREE.FogExp2(0x162030, 0.036);
+  scene.environment = envTextures.scene2;
+  scene.environmentIntensity = 1.25;
+
+  scene.add(new THREE.HemisphereLight(0xf0f7ff, 0x253247, 0.95));
+
+  const keyLight = new THREE.DirectionalLight(0xfff5e8, 2.95);
+  keyLight.position.set(3.8, 7.8, 4.4);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(2048, 2048);
+  keyLight.shadow.camera.near = 1;
+  keyLight.shadow.camera.far = 22;
+  keyLight.shadow.camera.left = -4.5;
+  keyLight.shadow.camera.right = 4.5;
+  keyLight.shadow.camera.top = 5.0;
+  keyLight.shadow.camera.bottom = -3.5;
+  keyLight.shadow.bias = -0.0005;
+  scene.add(keyLight);
+
+  const rimCyan = new THREE.DirectionalLight(0x7fd8ff, 2.1);
+  rimCyan.position.set(-5.2, 4.2, -4.5);
+  scene.add(rimCyan);
+
+  // Glossy architectural dark-slate runway
+  const runwayTex = makeArchitecturalFloorTexture('#283447', 'rgba(148,163,184,0.22)', 'rgba(56,189,248,0.25)', 6, 14);
+  const runwayMat = applyLeadrAntialiasing(new THREE.MeshPhysicalMaterial({
+    map: runwayTex,
+    color: 0xa6bad4,
+    metalness: 0.28,
+    roughness: 0.24,
+    clearcoat: 0.72,
+    clearcoatRoughness: 0.18
+  }), 0.85);
+  const runway = new THREE.Mesh(new THREE.PlaneGeometry(18, 42), runwayMat);
+  runway.rotation.x = -Math.PI / 2;
+  runway.receiveShadow = true;
+  scene.add(runway);
+
+  // Glowing floor reflection strips flanking the catwalk
+  const stripMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.4, 2.35, 3.0) });
+  const amberStripMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 1.75, 0.75) });
+  for (const sx of [-1.45, 1.45]) {
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.015, 36), stripMat);
+    strip.position.set(sx, 0.008, 0);
+    scene.add(strip);
+    const outerStrip = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.012, 36), amberStripMat);
+    outerStrip.position.set(sx * 1.25, 0.006, 0);
+    scene.add(outerStrip);
+  }
+
+  // 8 Illuminated Overhead Architectural Runway Light Ribs (streaming smoothly with stride!)
+  const archGroup = new THREE.Group();
+  scene.add(archGroup);
+  const archOuterMat = applyLeadrAntialiasing(new THREE.MeshPhysicalMaterial({
+    color: 0x3b495e,
+    metalness: 0.78,
+    roughness: 0.30,
+    clearcoat: 0.45
+  }), 0.8);
+  const archLightMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 2.65, 2.95) });
+
+  const archShape = new THREE.Shape();
+  archShape.moveTo(-3.1, 0);
+  archShape.lineTo(-3.1, 2.6);
+  archShape.absarc(0, 2.6, 3.1, Math.PI, 0, true);
+  archShape.lineTo(3.1, 0);
+  archShape.lineTo(2.72, 0);
+  archShape.lineTo(2.72, 2.6);
+  archShape.absarc(0, 2.6, 2.72, 0, Math.PI, false);
+  archShape.lineTo(-2.72, 0);
+  archShape.closePath();
+
+  const archGeo = new THREE.ExtrudeGeometry(archShape, {
+    depth: 0.24,
+    curveSegments: 48,
+    bevelEnabled: true,
+    bevelThickness: 0.03,
+    bevelSize: 0.03,
+    bevelSegments: 8
+  });
+  archGeo.translate(0, 0, -0.12);
+
+  const archLightRingGeo = new THREE.TorusGeometry(2.70, 0.045, 48, 64, Math.PI);
+  const arches = [];
+  for (let i = 0; i < 8; i++) {
+    const g = new THREE.Group();
+    const rib = new THREE.Mesh(archGeo, archOuterMat);
+    rib.castShadow = false;
+    rib.receiveShadow = true;
+    g.add(rib);
+
+    const diffuser = new THREE.Mesh(archLightRingGeo, archLightMat);
+    diffuser.position.y = 2.6;
+    g.add(diffuser);
+
+    // Side pillar light bars
+    for (const sx of [-2.70, 2.70]) {
+      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.6, 48), archLightMat);
+      bar.position.set(sx, 1.3, 0);
+      g.add(bar);
+    }
+
+    const baseZ = -14 + i * 4.0;
+    g.position.z = baseZ;
+    archGroup.add(g);
+    arches.push({ group: g, baseZ });
+  }
+
+  // Materials for Articulated Humanoid
+  const ceramicMat = applyLeadrAntialiasing(new THREE.MeshPhysicalMaterial({
+    color: 0xecf1f7,
+    metalness: 0.14,
+    roughness: 0.18,
+    clearcoat: 0.95,
+    clearcoatRoughness: 0.10,
+    sheen: 0.25,
+    sheenColor: new THREE.Color(0xc8e4ff)
+  }), 0.9);
+
+  const innerTitaniumMat = applyLeadrAntialiasing(new THREE.MeshPhysicalMaterial({
+    color: 0x56647a,
+    map: brushedTitanium.map,
+    normalMap: brushedTitanium.normalMap,
+    normalScale: new THREE.Vector2(0.35, 0.35),
+    metalness: 0.90,
+    roughness: 0.26,
+    clearcoat: 0.55
+  }), 1.0);
+
+  const carbonJointMat = applyLeadrAntialiasing(new THREE.MeshPhysicalMaterial({
+    color: 0x2a3547,
+    map: carbonWeave.map,
+    normalMap: carbonWeave.normalMap,
+    normalScale: new THREE.Vector2(0.32, 0.32),
+    metalness: 0.42,
+    roughness: 0.30,
+    clearcoat: 0.7
+  }), 0.9);
+
+  const visorMat = new THREE.MeshPhysicalMaterial({
+    color: 0x7ae6ff,
+    emissive: 0x1ea7e8,
+    emissiveIntensity: 1.85,
+    metalness: 0.25,
+    roughness: 0.06,
+    clearcoat: 1.0
+  });
+
+  const seamAmberMat = new THREE.MeshStandardMaterial({
+    color: 0xffca6b,
+    emissive: 0xf59e0b,
+    emissiveIntensity: 2.3,
+    roughness: 0.15
+  });
+
+  // Helper to build sculpted anatomical tapered limbs via 48-seg LatheGeometry
+  function makeSculptedLimbGeo(len, rTop, rMid, rBot) {
+    const pts = [];
+    const N = 22;
+    for (let i = 0; i <= N; i++) {
+      const u = i / N;
+      const y = -u * len;
+      let r;
+      if (u < 0.08) r = rTop * Math.sin((u / 0.08) * (Math.PI / 2));
+      else if (u > 0.92) r = rBot * Math.sin(((1 - u) / 0.08) * (Math.PI / 2));
+      else {
+        const s = (u - 0.08) / 0.84;
+        const bulge = Math.sin(s * Math.PI);
+        r = rTop * (1 - s) + rBot * s + bulge * (rMid - 0.5 * (rTop + rBot));
+      }
+      pts.push(new THREE.Vector2(Math.max(0.004, r), y));
+    }
+    return new THREE.LatheGeometry(pts, 48);
+  }
+
+  // Build Full Hierarchical Articulated 3D Humanoid Rig
+  const pelvis = new THREE.Group();
+  pelvis.position.y = 1.04;
+  scene.add(pelvis);
+
+  // Pelvis core armor
+  const pelvisShell = new THREE.Mesh(new THREE.CapsuleGeometry(0.145, 0.12, 32, 48), ceramicMat);
+  pelvisShell.rotation.z = Math.PI / 2;
+  pelvisShell.castShadow = true; pelvisShell.receiveShadow = true;
+  pelvis.add(pelvisShell);
+
+  const beltRing = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.022, 48, 64), innerTitaniumMat);
+  beltRing.rotation.x = Math.PI / 2;
+  beltRing.position.y = 0.08;
+  pelvis.add(beltRing);
+
+  // Spine -> Chest -> Neck -> Head
+  const spine = new THREE.Group();
+  spine.position.y = 0.11;
+  pelvis.add(spine);
+
+  const abdomen = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.125, 0.24, 48), carbonJointMat);
+  abdomen.position.y = 0.12; abdomen.castShadow = true;
+  spine.add(abdomen);
+
+  // Sculpted abdominal actuator ribs
+  for (let r = 0; r < 3; r++) {
+    const rib = new THREE.Mesh(new THREE.TorusGeometry(0.132 + r * 0.008, 0.015, 48, 64), innerTitaniumMat);
+    rib.rotation.x = Math.PI / 2;
+    rib.position.y = 0.06 + r * 0.065;
+    spine.add(rib);
+  }
+
+  const chest = new THREE.Group();
+  chest.position.y = 0.25;
+  spine.add(chest);
+
+  // Sculpted anatomical ceramic thoracic shell (64-seg Lathe)
+  const torsoPts = [
+    new THREE.Vector2(0.005, 0.0),
+    new THREE.Vector2(0.145, 0.02),
+    new THREE.Vector2(0.195, 0.13),
+    new THREE.Vector2(0.228, 0.24),
+    new THREE.Vector2(0.205, 0.34),
+    new THREE.Vector2(0.120, 0.39),
+    new THREE.Vector2(0.005, 0.40)
+  ];
+  const chestMesh = new THREE.Mesh(new THREE.LatheGeometry(torsoPts, 64), ceramicMat);
+  chestMesh.scale.set(1.12, 1.0, 0.78);
+  chestMesh.castShadow = true; chestMesh.receiveShadow = true;
+  chest.add(chestMesh);
+
+  // Clavicle titanium collar + glowing chest optical core seam
+  const clavicle = new THREE.Mesh(new THREE.TorusGeometry(0.175, 0.028, 48, 64), innerTitaniumMat);
+  clavicle.rotation.x = Math.PI / 2 + 0.16;
+  clavicle.position.set(0, 0.35, 0.01);
+  chest.add(clavicle);
+
+  const chestCore = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.011, 48, 48), visorMat);
+  chestCore.position.set(0, 0.24, 0.174);
+  chest.add(chestCore);
+
+  const chestSeamL = new THREE.Mesh(new THREE.CapsuleGeometry(0.008, 0.12, 32, 48), seamAmberMat);
+  chestSeamL.position.set(-0.10, 0.25, 0.155);
+  chestSeamL.rotation.z = 0.42;
+  chest.add(chestSeamL);
+
+  const chestSeamR = new THREE.Mesh(new THREE.CapsuleGeometry(0.008, 0.12, 32, 48), seamAmberMat);
+  chestSeamR.position.set(0.10, 0.25, 0.155);
+  chestSeamR.rotation.z = -0.42;
+  chest.add(chestSeamR);
+
+  // Neck & Sculpted Aerodynamic Head + Curved Glowing Optical Visor
+  const neck = new THREE.Group();
+  neck.position.y = 0.39;
+  chest.add(neck);
+
+  const neckCol = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.068, 0.12, 48), innerTitaniumMat);
+  neckCol.position.y = 0.05; neckCol.castShadow = true;
+  neck.add(neckCol);
+
+  const head = new THREE.Group();
+  head.position.y = 0.12;
+  neck.add(head);
+
+  const headPts = [
+    new THREE.Vector2(0.004, 0.0),
+    new THREE.Vector2(0.072, 0.03),
+    new THREE.Vector2(0.105, 0.10),
+    new THREE.Vector2(0.114, 0.18),
+    new THREE.Vector2(0.095, 0.25),
+    new THREE.Vector2(0.045, 0.285),
+    new THREE.Vector2(0.004, 0.295)
+  ];
+  const headMesh = new THREE.Mesh(new THREE.LatheGeometry(headPts, 64), ceramicMat);
+  headMesh.scale.set(0.92, 1.0, 1.08);
+  headMesh.castShadow = true;
+  head.add(headMesh);
+
+  // Curved glowing cyan optical visor wrapping the front face
+  const visorArc = new THREE.Mesh(
+    new THREE.TorusGeometry(0.102, 0.020, 48, 64, Math.PI * 0.72),
+    visorMat
+  );
+  visorArc.rotation.x = Math.PI / 2;
+  visorArc.rotation.z = Math.PI * 0.14;
+  visorArc.position.set(0, 0.165, 0.022);
+  head.add(visorArc);
+
+  for (const sx of [-0.105, 0.105]) {
+    const earPod = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.026, 48), innerTitaniumMat);
+    earPod.rotation.z = Math.PI / 2;
+    earPod.position.set(sx, 0.155, -0.01);
+    head.add(earPod);
+    const earRing = new THREE.Mesh(new THREE.TorusGeometry(0.025, 0.005, 48, 48), seamAmberMat);
+    earRing.rotation.y = Math.PI / 2;
+    earRing.position.set(sx + (sx > 0 ? 0.014 : -0.014), 0.155, -0.01);
+    head.add(earRing);
+  }
+
+  // Arms builder (Left & Right)
+  function buildArm(side) {
+    const shoulder = new THREE.Group();
+    shoulder.position.set(side * 0.265, 0.32, 0);
+    chest.add(shoulder);
+
+    const sJoint = new THREE.Mesh(new THREE.SphereGeometry(0.074, 48, 48), innerTitaniumMat);
+    sJoint.castShadow = true;
+    shoulder.add(sJoint);
+
+    const pauldron = new THREE.Mesh(new THREE.SphereGeometry(0.095, 48, 48, 0, Math.PI * 2, 0, Math.PI * 0.58), ceramicMat);
+    pauldron.position.set(side * 0.018, 0.016, 0);
+    pauldron.rotation.z = -side * 0.42;
+    pauldron.castShadow = true;
+    shoulder.add(pauldron);
+
+    const upperArm = new THREE.Mesh(makeSculptedLimbGeo(0.32, 0.068, 0.072, 0.054), ceramicMat);
+    upperArm.position.y = -0.02;
+    upperArm.castShadow = true;
+    shoulder.add(upperArm);
+
+    const elbow = new THREE.Group();
+    elbow.position.y = -0.34;
+    shoulder.add(elbow);
+
+    const eDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.085, 48), innerTitaniumMat);
+    eDrum.rotation.z = Math.PI / 2;
+    eDrum.castShadow = true;
+    elbow.add(eDrum);
+
+    const forearm = new THREE.Mesh(makeSculptedLimbGeo(0.30, 0.058, 0.060, 0.042), ceramicMat);
+    forearm.castShadow = true;
+    elbow.add(forearm);
+
+    const wristRing = new THREE.Mesh(new THREE.TorusGeometry(0.044, 0.008, 48, 48), seamAmberMat);
+    wristRing.rotation.x = Math.PI / 2;
+    wristRing.position.y = -0.28;
+    elbow.add(wristRing);
+
+    const hand = new THREE.Mesh(new THREE.CapsuleGeometry(0.036, 0.075, 32, 48), carbonJointMat);
+    hand.position.set(0, -0.34, 0.015);
+    hand.scale.set(0.65, 1.0, 1.15);
+    hand.castShadow = true;
+    elbow.add(hand);
+
+    return { shoulder, elbow };
+  }
+
+  // Legs builder (Left & Right)
+  function buildLeg(side) {
+    const hip = new THREE.Group();
+    hip.position.set(side * 0.125, -0.04, 0);
+    pelvis.add(hip);
+
+    const hBall = new THREE.Mesh(new THREE.SphereGeometry(0.078, 48, 48), innerTitaniumMat);
+    hBall.castShadow = true;
+    hip.add(hBall);
+
+    const thigh = new THREE.Mesh(makeSculptedLimbGeo(0.46, 0.095, 0.098, 0.068), ceramicMat);
+    thigh.castShadow = true; thigh.receiveShadow = true;
+    hip.add(thigh);
+
+    const thighSeam = new THREE.Mesh(new THREE.CapsuleGeometry(0.008, 0.24, 32, 48), visorMat);
+    thighSeam.position.set(side * 0.084, -0.22, 0.02);
+    hip.add(thighSeam);
+
+    const knee = new THREE.Group();
+    knee.position.y = -0.46;
+    hip.add(knee);
+
+    const kDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.11, 48), innerTitaniumMat);
+    kDrum.rotation.z = Math.PI / 2;
+    kDrum.castShadow = true;
+    knee.add(kDrum);
+
+    const patella = new THREE.Mesh(new THREE.SphereGeometry(0.056, 48, 48), ceramicMat);
+    patella.position.set(0, 0.01, 0.045);
+    patella.castShadow = true;
+    knee.add(patella);
+
+    const shin = new THREE.Mesh(makeSculptedLimbGeo(0.45, 0.072, 0.076, 0.046), ceramicMat);
+    shin.castShadow = true; shin.receiveShadow = true;
+    knee.add(shin);
+
+    const ankle = new THREE.Group();
+    ankle.position.y = -0.46;
+    knee.add(ankle);
+
+    const aJoint = new THREE.Mesh(new THREE.SphereGeometry(0.046, 48, 48), innerTitaniumMat);
+    ankle.add(aJoint);
+
+    const foot = new THREE.Mesh(new THREE.CapsuleGeometry(0.046, 0.16, 32, 48), carbonJointMat);
+    foot.rotation.x = Math.PI / 2;
+    foot.position.set(0, -0.04, 0.068);
+    foot.scale.set(1.05, 1.0, 0.72);
+    foot.castShadow = true;
+    ankle.add(foot);
+
+    const toeCap = new THREE.Mesh(new THREE.SphereGeometry(0.046, 48, 48), ceramicMat);
+    toeCap.position.set(0, -0.042, 0.155);
+    toeCap.scale.set(1.05, 0.65, 1.15);
+    toeCap.castShadow = true;
+    ankle.add(toeCap);
+
+    return { hip, knee, ankle };
+  }
+
+  const leftArm = buildArm(-1);
+  const rightArm = buildArm(1);
+  const leftLeg = buildLeg(-1);
+  const rightLeg = buildLeg(1);
+
+  // Orbiting Autonomous Mini-Drone Light casting moving rim highlights
+  const droneGroup = new THREE.Group();
+  scene.add(droneGroup);
+  const droneBody = new THREE.Mesh(new THREE.SphereGeometry(0.14, 48, 48), innerTitaniumMat);
+  droneBody.scale.set(1.25, 0.72, 1.25);
+  droneBody.castShadow = true;
+  droneGroup.add(droneBody);
+
+  const droneRing = new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.016, 48, 64), visorMat);
+  droneRing.rotation.x = Math.PI / 2;
+  droneGroup.add(droneRing);
+
+  const droneLamp = new THREE.Mesh(new THREE.SphereGeometry(0.06, 48, 48), seamAmberMat);
+  droneLamp.position.set(0, -0.04, 0.12);
+  droneGroup.add(droneLamp);
+
+  const dronePointLight = new THREE.PointLight(0xffb454, 4.2, 8.5, 1.6);
+  droneGroup.add(dronePointLight);
+
+  return {
+    id: 'scene2',
+    scene,
+    exposure: 1.24,
+    activeParts: 26,
+    meta: {
+      index: 'SCENE 02 / 04',
+      tech: 'HIERARCHICAL 3D RIG · CERAMIC PBR · DYNAMIC LIGHT DRONE',
+      title: 'Articulated 3D Autonomous Humanoid in Motion',
+      sub: 'Multi-Jointed Ceramic & Titanium Rig · Weighted Athletic Stride · Illuminated Runway Arches'
+    },
+    update(tSec, cam, ctrl, useCinemaCam) {
+      // Natural weighted 3D athletic stride cycle
+      const strideFreq = 4.6;
+      const ph = tSec * strideFreq + 0.55;
+      const sL = Math.sin(ph);
+      const sR = Math.sin(ph + Math.PI);
+      const cL = Math.cos(ph);
+      const cR = Math.cos(ph + Math.PI);
+
+      // Pelvis vertical bounce (2x stride frequency), sway & hip counter-twist
+      pelvis.position.y = 1.03 + Math.abs(Math.cos(ph)) * 0.055;
+      pelvis.position.x = Math.sin(ph) * 0.042;
+      pelvis.rotation.y = Math.sin(ph) * 0.14;
+      pelvis.rotation.z = Math.sin(ph) * 0.045;
+      pelvis.rotation.x = 0.065; // athletic forward lean
+
+      // Thoracic counter-rotation & subtle breathing expansion
+      spine.rotation.y = -Math.sin(ph) * 0.24;
+      spine.rotation.z = -Math.sin(ph) * 0.035;
+      const breath = 1.0 + Math.sin(tSec * 2.6) * 0.018;
+      chest.scale.set(breath, 1.0, breath);
+
+      // Head confident natural scan
+      head.rotation.y = Math.sin(tSec * 1.15 + 0.4) * 0.34 - spine.rotation.y * 0.55;
+      head.rotation.x = -0.04 + Math.sin(tSec * 1.8) * 0.06;
+
+      // Coordinated legs: hip flexion/extension, knee bend on lift, ankle roll
+      leftLeg.hip.rotation.x = -sL * 0.52 - 0.06;
+      leftLeg.knee.rotation.x = Math.max(0.06, -cL * 0.72 + 0.26);
+      leftLeg.ankle.rotation.x = cL * 0.22 - 0.05;
+
+      rightLeg.hip.rotation.x = -sR * 0.52 - 0.06;
+      rightLeg.knee.rotation.x = Math.max(0.06, -cR * 0.72 + 0.26);
+      rightLeg.ankle.rotation.x = cR * 0.22 - 0.05;
+
+      // Opposite-phase arm counter-swing + elbow flexion lag
+      leftArm.shoulder.rotation.x = -sR * 0.58 + 0.04;
+      leftArm.shoulder.rotation.z = -0.10;
+      leftArm.elbow.rotation.x = -0.36 - Math.max(0, sR) * 0.48;
+
+      rightArm.shoulder.rotation.x = -sL * 0.58 + 0.04;
+      rightArm.shoulder.rotation.z = 0.10;
+      rightArm.elbow.rotation.x = -0.36 - Math.max(0, sL) * 0.48;
+
+      // Sync runway floor & architectural arches to stride forward speed
+      const speed = 1.85;
+      runwayTex.offset.y = -(tSec * speed) * 0.35;
+      for (const a of arches) {
+        let z = a.baseZ - (tSec * speed) % 32;
+        while (z < -16) z += 32;
+        while (z > 16) z -= 32;
+        a.group.position.z = z;
+      }
+
+      // Orbiting mini-drone light sweeping warm rim highlights
+      const dAng = tSec * 1.55 + 1.1;
+      droneGroup.position.set(
+        Math.cos(dAng) * 1.48,
+        1.78 + Math.sin(tSec * 2.4) * 0.24,
+        Math.sin(dAng) * 1.48
+      );
+      droneGroup.lookAt(0, 1.45, 0);
+
+      if (useCinemaCam) {
+        const u = Math.min(1.0, tSec / 4.0);
+        const ease = u * u * (3.0 - 2.0 * u);
+        const azim = 0.62 - ease * 1.88;
+        const radius = 4.35 - ease * 0.55;
+        const elev = 1.18 + ease * 0.82;
+        cam.position.set(Math.sin(azim) * radius, elev, Math.cos(azim) * radius);
+        const targetY = 1.02 + ease * 0.12;
+        ctrl.target.set(0, targetY, 0);
+        cam.lookAt(0, targetY, 0);
+      }
+    }
+  };
+}
+
+// =========================================================================
+// 6. SCENE 3 — Sculpted 3D Aerodynamic Sports Coupe / Hypercar in Wind Tunnel
+// =========================================================================
+function createScene3() {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x192333);
+  scene.fog = new THREE.FogExp2(0x192333, 0.026);
+  scene.environment = envTextures.scene3;
+  scene.environmentIntensity = 1.38;
+
+  scene.add(new THREE.HemisphereLight(0xf2f8ff, 0x263448, 0.96));
+
+  const keyLight = new THREE.DirectionalLight(0xfff9f0, 3.0);
+  keyLight.position.set(-4.0, 8.2, 5.5);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(2048, 2048);
+  keyLight.shadow.camera.near = 1;
+  keyLight.shadow.camera.far = 22;
+  keyLight.shadow.camera.left = -4.8;
+  keyLight.shadow.camera.right = 4.8;
+  keyLight.shadow.camera.top = 4.2;
+  keyLight.shadow.camera.bottom = -4.2;
+  keyLight.shadow.bias = -0.0005;
+  scene.add(keyLight);
+
+  const rimCyan = new THREE.DirectionalLight(0x88e6ff, 2.0);
+  rimCyan.position.set(5.5, 4.2, -5.0);
+  scene.add(rimCyan);
+
+  // Wind-Tunnel Architectural Floor + Rolling Speed Calibration Bars
+  const tunnelFloorTex = makeArchitecturalFloorTexture('#2c384b', 'rgba(203,213,225,0.16)', 'rgba(56,189,248,0.22)', 12, 6);
+  const tunnelFloorMat = applyLeadrAntialiasing(new THREE.MeshPhysicalMaterial({
+    map: tunnelFloorTex,
+    color: 0xb2c3da,
+    metalness: 0.24,
+    roughness: 0.26,
+    clearcoat: 0.65,
+    clearcoatRoughness: 0.20
+  }), 0.85);
+  const tunnelFloor = new THREE.Mesh(new THREE.PlaneGeometry(42, 20), tunnelFloorMat);
+  tunnelFloor.rotation.x = -Math.PI / 2;
+  tunnelFloor.receiveShadow = true;
+  scene.add(tunnelFloor);
+
+  // Rolling aerodynamic speed floor stripes
+  const stripeMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.2, 2.1, 2.75) });
+  const floorStripes = [];
+  for (let i = 0; i < 10; i++) {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.012, 0.09), stripeMat);
+    const baseX = -10 + i * 2.2;
+    bar.position.set(baseX, 0.007, 0);
+    scene.add(bar);
+    floorStripes.push({ mesh: bar, baseX });
+  }
+
+  // 7 Illuminated Overhead Wind-Tunnel Architectural Light Ribs
+  const ribFrameMat = applyLeadrAntialiasing(new THREE.MeshPhysicalMaterial({
+    color: 0x38465b,
+    metalness: 0.72,
+    roughness: 0.34
+  }), 0.8);
+  const ribGlowMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.65, 2.85, 3.15) });
+  for (let i = 0; i < 7; i++) {
+    const xPos = -9.0 + i * 3.0;
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.18, 9.4), ribFrameMat);
+    beam.position.set(xPos, 4.35, 0);
+    scene.add(beam);
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.06, 8.8), ribGlowMat);
+    lamp.position.set(xPos, 4.24, 0);
+    scene.add(lamp);
+    for (const sz of [-4.7, 4.7]) {
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 4.4, 48), ribFrameMat);
+      col.position.set(xPos, 2.2, sz);
+      scene.add(col);
+    }
+  }
+
+  // Background Illuminated Wind-Tunnel Intake Ring (behind car at x = -11.5)
+  const intakeRing = new THREE.Mesh(
+    new THREE.TorusGeometry(3.4, 0.16, 48, 96),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(1.4, 2.35, 3.1) })
+  );
+  intakeRing.rotation.y = Math.PI / 2;
+  intakeRing.position.set(-11.2, 2.2, 0);
+  scene.add(intakeRing);
+
+  // =========================================================================
+  // Sculpted Multi-Part 3D Aerodynamic Sports Coupe / Hypercar
+  // Car oriented facing -X (front nose at x = -2.28, rear diffuser at x = +2.22)
+  // =========================================================================
+  const carGroup = new THREE.Group();
+  scene.add(carGroup);
+
+  // Metallic Emerald-Obsidian Clearcoat Paint + GPU LEADR Anti-Firefly
+  const emeraldPaintMat = applyLeadrAntialiasing(new THREE.MeshPhysicalMaterial({
+    color: 0x0a6d53,
+    metalness: 0.78,
+    roughness: 0.15,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.05,
+    sheen: 0.30,
+    sheenColor: new THREE.Color(0x2dd4bf),
+    envMapIntensity: 1.08
+  }), 1.0);
+
+  const carbonMat = applyLeadrAntialiasing(new THREE.MeshPhysicalMaterial({
+    color: 0x263140,
+    map: carbonWeave.map,
+    normalMap: carbonWeave.normalMap,
+    normalScale: new THREE.Vector2(0.35, 0.35),
+    metalness: 0.48,
+    roughness: 0.24,
+    clearcoat: 0.85,
+    clearcoatRoughness: 0.12
+  }), 0.9);
+
+  const glassCanopyMat = applyLeadrAntialiasing(new THREE.MeshPhysicalMaterial({
+    color: 0x0b1624,
+    metalness: 0.18,
+    roughness: 0.04,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.02,
+    reflectivity: 1.0,
+    envMapIntensity: 1.85
+  }), 0.7);
+
+  const alloyMat = applyLeadrAntialiasing(new THREE.MeshPhysicalMaterial({
+    color: 0xdde5f0,
+    map: brushedTitanium.map,
+    normalMap: brushedTitanium.normalMap,
+    normalScale: new THREE.Vector2(0.32, 0.32),
+    metalness: 0.95,
+    roughness: 0.16,
+    clearcoat: 0.8
+  }), 1.0);
+
+  const tireMat = applyLeadrAntialiasing(new THREE.MeshPhysicalMaterial({
+    color: 0x1c2129,
+    metalness: 0.06,
+    roughness: 0.72
+  }), 0.6);
+
+  const rotorMat = applyLeadrAntialiasing(new THREE.MeshPhysicalMaterial({
+    color: 0x8e99a8,
+    map: brushedTitanium.map,
+    metalness: 0.92,
+    roughness: 0.28
+  }), 0.9);
+
+  const caliperAmberMat = applyLeadrAntialiasing(new THREE.MeshPhysicalMaterial({
+    color: 0xff8c1a,
+    emissive: 0xd95f02,
+    emissiveIntensity: 0.65,
+    metalness: 0.52,
+    roughness: 0.22,
+    clearcoat: 0.9
+  }), 0.8);
+
+  const headlightMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.6, 4.1, 4.5) });
+  const taillightMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(4.2, 0.35, 0.28) });
+
+  // 1. Main Sculpted Lower Aero Body Silhouette (ExtrudeGeometry with deep smooth bevels)
+  const bodyShape = new THREE.Shape();
+  bodyShape.moveTo(-2.22, 0.22);
+  bodyShape.quadraticCurveTo(-2.28, 0.44, -1.92, 0.56); // sharp nose
+  bodyShape.bezierCurveTo(-1.45, 0.68, -1.05, 0.72, -0.68, 0.78); // low hood valley
+  bodyShape.bezierCurveTo(-0.20, 0.88, 0.62, 0.92, 1.38, 0.86); // mid-engine beltline
+  bodyShape.bezierCurveTo(1.82, 0.82, 2.08, 0.74, 2.18, 0.58); // rear deck tail
+  bodyShape.lineTo(2.14, 0.26); // rear diffuser cut
+  bodyShape.lineTo(1.74, 0.20);
+  bodyShape.lineTo(-1.84, 0.18);
+  bodyShape.closePath();
+
+  const bodyGeo = new THREE.ExtrudeGeometry(bodyShape, {
+    depth: 1.56,
+    curveSegments: 64,
+    bevelEnabled: true,
+    bevelThickness: 0.20,
+    bevelSize: 0.14,
+    bevelSegments: 20
+  });
+  bodyGeo.translate(0, 0, -0.78);
+  const mainBody = new THREE.Mesh(bodyGeo, emeraldPaintMat);
+  mainBody.castShadow = true; mainBody.receiveShadow = true;
+  carGroup.add(mainBody);
+
+  // 2. Sculpted Muscular Flared Wheel-Arch Fenders (4 smooth curved haunches)
+  const fenderProfile = new THREE.Shape();
+  fenderProfile.absarc(0, 0, 0.47, 0.05, Math.PI - 0.05, false);
+  fenderProfile.lineTo(-0.42, 0.02);
+  fenderProfile.absarc(0, 0, 0.39, Math.PI - 0.05, 0.05, true);
+  fenderProfile.closePath();
+  const fenderGeo = new THREE.ExtrudeGeometry(fenderProfile, {
+    depth: 0.24,
+    curveSegments: 48,
+    bevelEnabled: true,
+    bevelThickness: 0.055,
+    bevelSize: 0.045,
+    bevelSegments: 14
+  });
+  fenderGeo.translate(0, 0, -0.12);
+
+  const wheelPositions = [
+    [-1.36, 0.36, 0.92], [-1.36, 0.36, -0.92],
+    [1.34, 0.37, 0.95], [1.34, 0.37, -0.95]
+  ];
+  for (const [wx, wy, wz] of wheelPositions) {
+    const arch = new THREE.Mesh(fenderGeo, emeraldPaintMat);
+    arch.position.set(wx, wy, wz * 0.92);
+    arch.castShadow = true; arch.receiveShadow = true;
+    carGroup.add(arch);
+
+    // Dark recessed wheel-well backing cylinder
+    const well = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.39, 0.28, 48), carbonMat);
+    well.rotation.x = Math.PI / 2;
+    well.position.set(wx, wy, wz * 0.80);
+    carGroup.add(well);
+  }
+
+  // 3. Tear-Drop Smooth Glass Cockpit Canopy + Sleek Roofline Spine
+  const canopy = new THREE.Mesh(new THREE.SphereGeometry(1.0, 64, 48, 0, Math.PI * 2, 0, Math.PI * 0.52), glassCanopyMat);
+  canopy.scale.set(1.42, 0.56, 0.72);
+  canopy.position.set(0.06, 0.68, 0);
+  canopy.castShadow = true;
+  carGroup.add(canopy);
+
+  // Sculpted painted roof dorsal ridge & rear engine deck louvres
+  const roofSpine = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.82, 32, 48), emeraldPaintMat);
+  roofSpine.rotation.z = Math.PI / 2 - 0.14;
+  roofSpine.scale.set(0.55, 1.0, 1.35);
+  roofSpine.position.set(0.52, 1.08, 0);
+  roofSpine.castShadow = true;
+  carGroup.add(roofSpine);
+
+  for (let i = 0; i < 4; i++) {
+    const louvre = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.025, 0.72 - i * 0.07), carbonMat);
+    louvre.position.set(1.02 + i * 0.20, 0.96 - i * 0.032, 0);
+    louvre.rotation.z = -0.18;
+    carGroup.add(louvre);
+  }
+
+  // 4. Sculpted Carbon-Fiber Front Splitter, Side Skirts, Rear Diffuser & Swan-Neck Rear Wing
+  const splitter = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 1.72, 32, 48), carbonMat);
+  splitter.rotation.x = Math.PI / 2;
+  splitter.scale.set(2.4, 1.0, 0.45);
+  splitter.position.set(-2.14, 0.16, 0);
+  splitter.castShadow = true;
+  carGroup.add(splitter);
+
+  for (const sz of [-0.94, 0.94]) {
+    const skirt = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 2.05, 32, 48), carbonMat);
+    skirt.rotation.z = Math.PI / 2;
+    skirt.scale.set(0.55, 1.0, 1.35);
+    skirt.position.set(0.0, 0.17, sz);
+    skirt.castShadow = true;
+    carGroup.add(skirt);
+
+    // Sculpted side air intake nacelle scoop
+    const intake = new THREE.Mesh(new THREE.CapsuleGeometry(0.13, 0.56, 32, 48), carbonMat);
+    intake.rotation.z = Math.PI / 2 + 0.08;
+    intake.scale.set(0.7, 1.0, 0.45);
+    intake.position.set(0.52, 0.54, sz * 0.95);
+    carGroup.add(intake);
+  }
+
+  // Rear carbon diffuser with vertical aero fins
+  const diffuser = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.22, 1.56), carbonMat);
+  diffuser.position.set(2.08, 0.24, 0);
+  diffuser.castShadow = true;
+  carGroup.add(diffuser);
+  for (let i = -3; i <= 3; i++) {
+    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.18, 0.025), carbonMat);
+    fin.position.set(2.14, 0.22, i * 0.21);
+    carGroup.add(fin);
+  }
+
+  // Sculpted Swan-Neck Carbon-Fiber Rear Wing
+  const wingShape = new THREE.Shape();
+  wingShape.moveTo(-0.22, 0.04);
+  wingShape.quadraticCurveTo(0.0, 0.085, 0.24, 0.01);
+  wingShape.quadraticCurveTo(0.0, -0.02, -0.22, 0.04);
+  const wingGeo = new THREE.ExtrudeGeometry(wingShape, {
+    depth: 1.88,
+    curveSegments: 48,
+    bevelEnabled: true,
+    bevelThickness: 0.015,
+    bevelSize: 0.012,
+    bevelSegments: 8
+  });
+  wingGeo.translate(0, 0, -0.94);
+  const rearWing = new THREE.Mesh(wingGeo, carbonMat);
+  rearWing.position.set(2.04, 1.14, 0);
+  rearWing.rotation.z = 0.08;
+  rearWing.castShadow = true;
+  carGroup.add(rearWing);
+
+  for (const sz of [-0.95, 0.95]) {
+    const endplate = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.24, 0.028), emeraldPaintMat);
+    endplate.position.set(2.05, 1.12, sz);
+    endplate.castShadow = true;
+    carGroup.add(endplate);
+  }
+  for (const sz of [-0.36, 0.36]) {
+    const pylon = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.36, 0.036), carbonMat);
+    pylon.position.set(1.94, 0.94, sz);
+    pylon.rotation.z = -0.22;
+    pylon.castShadow = true;
+    carGroup.add(pylon);
+  }
+
+  // 5. Glowing LED Blade Headlights & Full-Width Crimson LED Rear Lightbar
+  for (const sz of [-0.64, 0.64]) {
+    const blade = new THREE.Mesh(new THREE.CapsuleGeometry(0.022, 0.36, 32, 48), headlightMat);
+    blade.rotation.set(0.32 * Math.sign(sz), 0.38 * Math.sign(sz), Math.PI / 2 - 0.18);
+    blade.position.set(-2.06, 0.56, sz);
+    carGroup.add(blade);
+  }
+  const frontIntake = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.18, 1.18), carbonMat);
+  frontIntake.position.set(-2.20, 0.30, 0);
+  carGroup.add(frontIntake);
+
+  const rearLightbar = new THREE.Mesh(new THREE.CapsuleGeometry(0.026, 1.66, 32, 48), taillightMat);
+  rearLightbar.rotation.x = Math.PI / 2;
+  rearLightbar.position.set(2.22, 0.66, 0);
+  carGroup.add(rearLightbar);
+
+  const rearGlowLight = new THREE.PointLight(0xff2a22, 2.2, 5.5, 1.8);
+  rearGlowLight.position.set(2.55, 0.68, 0);
+  carGroup.add(rearGlowLight);
+
+  // 6. 4 Real Multi-Part Rotating 3D Alloy Wheels + Stationary Glowing Amber Brake Calipers
+  const spinningWheels = [];
+  const tireGeo = new THREE.TorusGeometry(0.285, 0.098, 48, 64);
+  const rimLipGeo = new THREE.TorusGeometry(0.232, 0.020, 48, 64);
+  const rimBarrelGeo = new THREE.CylinderGeometry(0.232, 0.232, 0.23, 64, 1, true);
+  const rotorGeo = new THREE.CylinderGeometry(0.185, 0.185, 0.032, 48);
+
+  for (const [wx, wy, wz] of wheelPositions) {
+    const hubAnchor = new THREE.Group();
+    hubAnchor.position.set(wx, wy, wz);
+    carGroup.add(hubAnchor);
+
+    // Stationary 6-piston glowing amber brake caliper mounted to hub carrier!
+    const caliper = new THREE.Mesh(
+      new THREE.TorusGeometry(0.178, 0.044, 48, 48, Math.PI * 0.44),
+      caliperAmberMat
+    );
+    caliper.rotation.z = wx < 0 ? -0.35 : Math.PI - 0.35;
+    caliper.position.z = Math.sign(wz) * 0.038;
+    hubAnchor.add(caliper);
+
+    // Rotating wheel group (rotates smoothly around Z axis since car drives along -X!)
+    const wheelSpin = new THREE.Group();
+    hubAnchor.add(wheelSpin);
+
+    const tire = new THREE.Mesh(tireGeo, tireMat);
+    tire.scale.set(1.0, 1.0, 1.24);
+    tire.castShadow = true; tire.receiveShadow = true;
+    wheelSpin.add(tire);
+
+    const barrel = new THREE.Mesh(rimBarrelGeo, alloyMat);
+    barrel.rotation.x = Math.PI / 2;
+    wheelSpin.add(barrel);
+
+    // Machined satin-titanium outer rim lip ring
+    const faceZ = Math.sign(wz) * 0.092;
+    const rimLip = new THREE.Mesh(rimLipGeo, alloyMat);
+    rimLip.position.z = faceZ;
+    wheelSpin.add(rimLip);
+
+    const rotor = new THREE.Mesh(rotorGeo, rotorMat);
+    rotor.rotation.x = Math.PI / 2;
+    rotor.position.z = Math.sign(wz) * 0.015;
+    wheelSpin.add(rotor);
+
+    // 5 Sculpted Twin-Spoke Forged Titanium Alloy Spokes tucked cleanly inside rim lip
+    for (let s = 0; s < 5; s++) {
+      const a = (s / 5) * Math.PI * 2;
+      for (const off of [-0.085, 0.085]) {
+        const spoke = new THREE.Mesh(new THREE.CapsuleGeometry(0.014, 0.165, 32, 48), alloyMat);
+        const sa = a + off;
+        spoke.position.set(Math.cos(sa) * 0.118, Math.sin(sa) * 0.118, faceZ);
+        spoke.rotation.z = sa - Math.PI / 2;
+        wheelSpin.add(spoke);
+      }
+    }
+
+    // Center-lock anodized gold hub nut + stepped boss
+    const centerBoss = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.072, 0.04, 48), alloyMat);
+    centerBoss.rotation.x = Math.PI / 2;
+    centerBoss.position.z = faceZ;
+    wheelSpin.add(centerBoss);
+
+    const centerNut = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.042, 0.058, 48), caliperAmberMat);
+    centerNut.rotation.x = Math.PI / 2;
+    centerNut.position.z = faceZ + Math.sign(wz) * 0.014;
+    wheelSpin.add(centerNut);
+
+    spinningWheels.push(wheelSpin);
+  }
+
+  // 7. 12 Animated 3D Wind-Tunnel Laminar Airflow Ribbons (TubeGeometry + Flowing Light Pulse Shader)
+  const windTimeUniform = { value: 0.0 };
+  const airflowMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: windTimeUniform
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      varying vec2 vUv;
+      void main() {
+        float flow = fract(vUv.x * 2.8 - uTime * 1.65);
+        float pulse = smoothstep(0.0, 0.25, flow) * smoothstep(0.95, 0.45, flow);
+        float edgeFade = smoothstep(0.0, 0.10, vUv.x) * smoothstep(1.0, 0.88, vUv.x);
+        vec3 baseCol = mix(vec3(0.18, 0.82, 1.0), vec3(0.92, 0.98, 1.0), pulse);
+        float alpha = (0.28 + 0.68 * pulse) * edgeFade;
+        // ACES-friendly soft luminance
+        vec3 mapped = (baseCol * (1.1 + 0.9 * pulse));
+        mapped = mapped / (mapped + vec3(0.55));
+        gl_FragColor = vec4(mapped, alpha);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending
+  });
+
+  const zOffsets = [-0.88, -0.70, -0.52, -0.34, -0.17, 0.0, 0.17, 0.34, 0.52, 0.70, 0.88, 0.0];
+  for (let i = 0; i < 12; i++) {
+    const z0 = zOffsets[i];
+    const absZ = Math.abs(z0);
+    const isHigh = i === 11;
+    const canopyLift = Math.max(0, 1.0 - (absZ / 0.82) * (absZ / 0.82));
+    const baseH = isHigh ? 0.85 : (0.34 + 0.14 * canopyLift);
+    const pts = [
+      new THREE.Vector3(-4.35, baseH, z0),
+      new THREE.Vector3(-2.60, baseH + 0.08, z0),
+      new THREE.Vector3(-1.75, 0.72 + 0.16 * canopyLift + (isHigh ? 0.25 : 0), z0 * 1.02),
+      new THREE.Vector3(-0.35, 0.92 + 0.46 * canopyLift + (isHigh ? 0.22 : 0), z0 * 0.96),
+      new THREE.Vector3(0.75, 0.96 + 0.44 * canopyLift + (isHigh ? 0.20 : 0), z0 * 0.94),
+      new THREE.Vector3(1.95, 1.24 + 0.12 * canopyLift + (isHigh ? 0.18 : 0), z0 * 1.02),
+      new THREE.Vector3(3.15, 1.16 + 0.08 * canopyLift, z0 * 1.08),
+      new THREE.Vector3(4.45, 1.06 + Math.sin(i) * 0.10, z0 * 1.15)
+    ];
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 96, isHigh ? 0.018 : 0.015, 36, false), airflowMat);
+    scene.add(tube);
+  }
+
+  return {
+    id: 'scene3',
+    scene,
+    exposure: 1.15,
+    activeParts: 24,
+    meta: {
+      index: 'SCENE 03 / 04',
+      tech: 'EMERALD CLEARCOAT + GPU LEADR · 12 LAMINAR RIBBONS',
+      title: 'Sculpted 3D Hypercar in Illuminated Wind Tunnel',
+      sub: '4 Rotating 5-Spoke Alloy Wheels · Stationary Amber Calipers · Animated 3D Airflow Streamlines'
+    },
+    update(tSec, cam, ctrl, useCinemaCam) {
+      // High-speed wheel rotation (driving toward -X -> counter-clockwise around +Z!)
+      for (const w of spinningWheels) {
+        w.rotation.z = tSec * 15.5;
+      }
+      // Subtle aerodynamic suspension micro-compression
+      carGroup.position.y = Math.sin(tSec * 6.5) * 0.006;
+
+      // Animated wind-tunnel airflow shader & rolling speed floor stripes
+      windTimeUniform.value = tSec;
+      tunnelFloorTex.offset.x = -(tSec * 2.4);
+      for (const st of floorStripes) {
+        let x = st.baseX + (tSec * 7.5) % 22.0;
+        while (x > 11.0) x -= 22.0;
+        st.mesh.position.x = x;
+      }
+
+      if (useCinemaCam) {
+        // Full-body dramatic commercial sweep: front 3/4 LED blades -> side wheel & canopy -> glowing crimson rear diffuser!
+        const u = Math.min(1.0, tSec / 4.0);
+        const ease = u * u * (3.0 - 2.0 * u);
+        const ang = 2.46 - ease * 1.88;
+        const radX = 5.65;
+        const radZ = 4.45;
+        const cx = Math.cos(ang) * radX;
+        const cz = Math.sin(ang) * radZ;
+        const cy = 1.14 + Math.sin(ease * Math.PI) * 0.56 + ease * 0.16;
+        cam.position.set(cx, cy, cz);
+        const lookX = -0.22 + ease * 0.45;
+        ctrl.target.set(lookX, 0.58, 0);
+        cam.lookAt(lookX, 0.58, 0);
+      }
+    }
+  };
+}
+
+// =========================================================================
+// 7. SCENE 4 — Dual-Ring Orbital Space Habitat, Spline-Flying 3D Shuttle & Volumetric 2DGS Reveal
+// =========================================================================
+function createScene4() {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x091326);
+  scene.environment = envTextures.scene4;
+  scene.environmentIntensity = 1.32;
+
+  scene.add(new THREE.HemisphereLight(0xdcebff, 0x204d8c, 0.65));
+
+  // Intense warm-white HDR Solar Key Light casting real 3D shadows across habitat rings & solar wings
+  const sunLight = new THREE.DirectionalLight(0xfff6e5, 3.6);
+  sunLight.position.set(10.5, 7.2, 8.0);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.set(2048, 2048);
+  sunLight.shadow.camera.near = 2;
+  sunLight.shadow.camera.far = 32;
+  sunLight.shadow.camera.left = -6.5;
+  sunLight.shadow.camera.right = 6.5;
+  sunLight.shadow.camera.top = 6.5;
+  sunLight.shadow.camera.bottom = -6.5;
+  sunLight.shadow.bias = -0.0005;
+  scene.add(sunLight);
+
+  // Vivid cyan-blue Earthshine bounce light from sunlit Earth crescent below
+  const earthBounce = new THREE.DirectionalLight(0x5eb8ff, 1.85);
+  earthBounce.position.set(-4.0, -9.0, -3.0);
+  scene.add(earthBounce);
+
+  // Deep crisp 3D starfield (subtle varying magnitudes, zero fractals)
+  const starCount = 1200;
+  const starPos = new Float32Array(starCount * 3);
+  const starCol = new Float32Array(starCount * 3);
+  for (let i = 0; i < starCount; i++) {
+    const u1 = ((Math.sin(i * 127.1 + 1.3) * 43758.5453) % 1 + 1) % 1;
+    const u2 = ((Math.sin(i * 269.5 + 4.7) * 43758.5453) % 1 + 1) % 1;
+    const theta = u1 * Math.PI * 2;
+    const phi = Math.acos(2 * u2 - 1);
+    const r = 46 + (i % 18);
+    starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+    starPos[i * 3 + 1] = r * Math.cos(phi);
+    starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+    const tint = i % 3 === 0 ? [0.85, 0.93, 1.0] : (i % 3 === 1 ? [1.0, 0.95, 0.85] : [0.95, 0.98, 1.0]);
+    const bright = 0.45 + (i % 7) * 0.085;
+    starCol[i * 3] = tint[0] * bright;
+    starCol[i * 3 + 1] = tint[1] * bright;
+    starCol[i * 3 + 2] = tint[2] * bright;
+  }
+  const starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+  starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
+  scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ size: 0.16, vertexColors: true, transparent: true, opacity: 0.9 })));
+
+  // Monumental Sunlit Earth Horizon Crescent Below Station + Luminous Atmospheric Limb Halo
+  const earthTex = makeEarthHorizonTexture();
+  const earthMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(26.5, 96, 64),
+    new THREE.MeshPhysicalMaterial({
+      map: earthTex,
+      roughness: 0.72,
+      metalness: 0.05,
+      emissive: new THREE.Color(0x0f2d59),
+      emissiveIntensity: 0.28
+    })
+  );
+  earthMesh.position.set(-2.5, -28.2, -13.5);
+  scene.add(earthMesh);
+
+  const atmosMat = new THREE.ShaderMaterial({
+    vertexShader: `
+      varying vec3 vNormalW;
+      varying vec3 vViewW;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vNormalW = normalize(mat3(modelMatrix) * normal);
+        vViewW = normalize(cameraPosition - wp.xyz);
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      varying vec3 vNormalW;
+      varying vec3 vViewW;
+      void main() {
+        float ndotv = clamp(dot(normalize(vNormalW), normalize(vViewW)), 0.0, 1.0);
+        float rim = pow(1.0 - ndotv, 2.8);
+        vec3 col = mix(vec3(0.20, 0.65, 1.0), vec3(0.82, 0.95, 1.0), rim);
+        // Filmic curve
+        col = col / (col + vec3(0.65));
+        gl_FragColor = vec4(col, rim * 0.92);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.FrontSide
+  });
+  const atmosMesh = new THREE.Mesh(new THREE.SphereGeometry(27.15, 96, 64), atmosMat);
+  atmosMesh.position.copy(earthMesh.position);
+  scene.add(atmosMesh);
+
+  // Orbital Station Materials
+  const hullMaps = makeOrbitalHullTexture();
+  const hullMat = applyLeadrAntialiasing(new THREE.MeshPhysicalMaterial({
+    color: 0xe6edf6,
+    map: hullMaps.map,
+    emissive: new THREE.Color(0xffd080),
+    emissiveMap: hullMaps.emissiveMap,
+    emissiveIntensity: 1.45,
+    normalMap: brushedTitanium.normalMap,
+    normalScale: new THREE.Vector2(0.28, 0.28),
+    metalness: 0.72,
+    roughness: 0.28,
+    clearcoat: 0.45
+  }), 0.95);
+
+  const trussMat = applyLeadrAntialiasing(new THREE.MeshPhysicalMaterial({
+    color: 0xbac6d8,
+    map: brushedTitanium.map,
+    normalMap: brushedTitanium.normalMap,
+    normalScale: new THREE.Vector2(0.32, 0.32),
+    metalness: 0.88,
+    roughness: 0.26,
+    clearcoat: 0.5
+  }), 1.0);
+
+  const goldFoilMat = applyLeadrAntialiasing(new THREE.MeshPhysicalMaterial({
+    color: 0xf4c45d,
+    map: brushedBrass.map,
+    normalMap: brushedBrass.normalMap,
+    normalScale: new THREE.Vector2(0.45, 0.45),
+    metalness: 0.95,
+    roughness: 0.22,
+    clearcoat: 0.7
+  }), 1.0);
+
+  const solarTex = makeSolarCellTexture();
+  const solarMat = applyLeadrAntialiasing(new THREE.MeshPhysicalMaterial({
+    color: 0x2664d8,
+    map: solarTex,
+    metalness: 0.65,
+    roughness: 0.16,
+    clearcoat: 0.95,
+    clearcoatRoughness: 0.08
+  }), 0.9);
+
+  // Dual-Ring Orbital Station Root (tilted dramatically over Earth horizon)
+  const stationGroup = new THREE.Group();
+  stationGroup.position.set(0, 0.35, 0);
+  stationGroup.rotation.set(0.28, -0.22, 0.14);
+  scene.add(stationGroup);
+
+  // Central Zero-G Docking Spindle (64-seg Lathe)
+  const spindlePts = [
+    new THREE.Vector2(0.01, -2.65),
+    new THREE.Vector2(0.26, -2.55),
+    new THREE.Vector2(0.42, -1.85),
+    new THREE.Vector2(0.56, -1.15),
+    new THREE.Vector2(0.48, -0.45),
+    new THREE.Vector2(0.62, 0.0),
+    new THREE.Vector2(0.48, 0.45),
+    new THREE.Vector2(0.56, 1.15),
+    new THREE.Vector2(0.42, 1.85),
+    new THREE.Vector2(0.28, 2.45),
+    new THREE.Vector2(0.01, 2.65)
+  ];
+  const spindle = new THREE.Mesh(new THREE.LatheGeometry(spindlePts, 64), trussMat);
+  spindle.rotation.x = Math.PI / 2;
+  spindle.castShadow = true; spindle.receiveShadow = true;
+  stationGroup.add(spindle);
+
+  // Thermal gold foil collars along central spindle
+  for (const sz of [-1.45, 0.0, 1.45]) {
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.055, 48, 64), goldFoilMat);
+    collar.position.z = sz;
+    collar.castShadow = true;
+    stationGroup.add(collar);
+  }
+
+  // Outer Habitat Ring (96 segments + 6 radial spoke tunnels)
+  const outerRingGroup = new THREE.Group();
+  outerRingGroup.position.z = -0.58;
+  stationGroup.add(outerRingGroup);
+
+  const outerRingMesh = new THREE.Mesh(new THREE.TorusGeometry(2.85, 0.25, 64, 96), hullMat);
+  outerRingMesh.castShadow = true; outerRingMesh.receiveShadow = true;
+  outerRingGroup.add(outerRingMesh);
+
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const spoke = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 2.35, 48), trussMat);
+    spoke.position.set(Math.cos(a) * 1.48, Math.sin(a) * 1.48, 0);
+    spoke.rotation.z = a - Math.PI / 2;
+    spoke.castShadow = true;
+    outerRingGroup.add(spoke);
+
+    const airlock = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.26, 48), goldFoilMat);
+    airlock.position.set(Math.cos(a) * 2.52, Math.sin(a) * 2.52, 0);
+    airlock.rotation.z = a - Math.PI / 2;
+    outerRingGroup.add(airlock);
+  }
+
+  // Inner Counter-Rotating Habitat Ring (96 segments + 6 radial spoke tunnels)
+  const innerRingGroup = new THREE.Group();
+  innerRingGroup.position.z = 0.62;
+  stationGroup.add(innerRingGroup);
+
+  const innerRingMesh = new THREE.Mesh(new THREE.TorusGeometry(1.94, 0.20, 64, 96), hullMat);
+  innerRingMesh.castShadow = true; innerRingMesh.receiveShadow = true;
+  innerRingGroup.add(innerRingMesh);
+
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+    const spoke = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1.46, 48), trussMat);
+    spoke.position.set(Math.cos(a) * 1.05, Math.sin(a) * 1.05, 0);
+    spoke.rotation.z = a - Math.PI / 2;
+    spoke.castShadow = true;
+    innerRingGroup.add(spoke);
+  }
+
+  // Dual Articulating Deep-Blue Photovoltaic Solar Wing Arrays (tracking sun!)
+  const solarPivots = [];
+  for (const sz of [-2.05, 2.05]) {
+    const pivot = new THREE.Group();
+    pivot.position.set(0, 0, sz);
+    stationGroup.add(pivot);
+
+    const boom = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 6.2, 48), trussMat);
+    boom.rotation.z = Math.PI / 2;
+    pivot.add(boom);
+
+    for (const sx of [-1, 1]) {
+      for (const offset of [1.2, 2.55]) {
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.032, 0.88), solarMat);
+        panel.position.set(sx * offset, 0, 0);
+        panel.castShadow = true; panel.receiveShadow = true;
+        pivot.add(panel);
+      }
+    }
+    solarPivots.push(pivot);
+  }
+
+  // Volumetric 3D Surface-Aligned Elliptical 2DGS Surfel LOD Shell on Outer Habitat Ring
+  const surfelCount = 900;
+  const surfelGeo = new THREE.CircleGeometry(1.0, 48);
+  const surfelMat = new THREE.MeshPhysicalMaterial({
+    color: 0x72e6ff,
+    emissive: 0x22b8f5,
+    emissiveIntensity: 1.4,
+    roughness: 0.18,
+    metalness: 0.2,
+    transparent: true,
+    opacity: 0.0,
+    side: THREE.DoubleSide,
+    depthWrite: false
+  });
+  const surfelMesh = new THREE.InstancedMesh(surfelGeo, surfelMat, surfelCount);
+  outerRingGroup.add(surfelMesh);
+
+  // Precompute exact surface-aligned tangent/normal frames around the outer torus ring
+  const surfelFrames = [];
+  const dummy = new THREE.Object3D();
+  const baseCol = new THREE.Color();
+  const R_maj = 2.85, r_min = 0.285;
+  for (let i = 0; i < surfelCount; i++) {
+    const u = (i / surfelCount) * Math.PI * 2 * 13.0;
+    const v = ((i * 0.6180339887) % 1.0) * Math.PI * 2;
+    const cu = Math.cos(u), su = Math.sin(u);
+    const cv = Math.cos(v), sv = Math.sin(v);
+    const px = (R_maj + r_min * cv) * cu;
+    const py = (R_maj + r_min * cv) * su;
+    const pz = r_min * sv;
+    const nx = cv * cu, ny = cv * su, nz = sv;
+    const pos = new THREE.Vector3(px, py, pz);
+    const nrm = new THREE.Vector3(nx, ny, nz).normalize();
+    const angPhase = ((Math.atan2(py, px) + Math.PI) / (Math.PI * 2));
+    surfelFrames.push({ pos, nrm, angPhase });
+
+    baseCol.setHSL(0.53 + 0.08 * Math.sin(v * 2.0), 0.90, 0.65);
+    surfelMesh.setColorAt(i, baseCol);
+  }
+  surfelMesh.instanceColor.needsUpdate = true;
+
+  // Animated 3D Orbital Shuttle Craft (Smooth Lathe Fuselage + Swept Wings + Glowing Ion Thrusters)
+  const shuttleGroup = new THREE.Group();
+  shuttleGroup.scale.setScalar(1.38);
+  scene.add(shuttleGroup);
+
+  const shuttleWhiteMat = applyLeadrAntialiasing(new THREE.MeshPhysicalMaterial({
+    color: 0xf0f4f8,
+    metalness: 0.22,
+    roughness: 0.20,
+    clearcoat: 0.92
+  }), 0.9);
+  const shuttleDarkMat = applyLeadrAntialiasing(new THREE.MeshPhysicalMaterial({
+    color: 0x263142,
+    metalness: 0.55,
+    roughness: 0.30,
+    clearcoat: 0.65
+  }), 0.9);
+  const ionGlowMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.4, 3.4, 4.6) });
+
+  // Ogive fuselage pointing along +Z so lookAt() aims nose cleanly forward!
+  const fusePts = [
+    new THREE.Vector2(0.004, 0.54),
+    new THREE.Vector2(0.068, 0.42),
+    new THREE.Vector2(0.115, 0.22),
+    new THREE.Vector2(0.128, -0.05),
+    new THREE.Vector2(0.120, -0.34),
+    new THREE.Vector2(0.092, -0.46),
+    new THREE.Vector2(0.004, -0.48)
+  ];
+  const fuselage = new THREE.Mesh(new THREE.LatheGeometry(fusePts, 64), shuttleWhiteMat);
+  fuselage.rotation.x = Math.PI / 2;
+  fuselage.scale.set(1.12, 1.0, 0.78);
+  fuselage.castShadow = true;
+  shuttleGroup.add(fuselage);
+
+  // Dark optical cockpit windshield
+  const cockpit = new THREE.Mesh(new THREE.SphereGeometry(0.092, 48, 48), shuttleDarkMat);
+  cockpit.scale.set(0.88, 0.55, 1.48);
+  cockpit.position.set(0, 0.052, 0.20);
+  shuttleGroup.add(cockpit);
+
+  // Swept delta wings (smooth beveled ExtrudeGeometry)
+  const deltaShape = new THREE.Shape();
+  deltaShape.moveTo(0, 0.22);
+  deltaShape.lineTo(0.46, -0.30);
+  deltaShape.lineTo(0.44, -0.40);
+  deltaShape.lineTo(0, -0.34);
+  deltaShape.lineTo(-0.44, -0.40);
+  deltaShape.lineTo(-0.46, -0.30);
+  deltaShape.closePath();
+  const deltaGeo = new THREE.ExtrudeGeometry(deltaShape, {
+    depth: 0.024,
+    curveSegments: 48,
+    bevelEnabled: true,
+    bevelThickness: 0.010,
+    bevelSize: 0.010,
+    bevelSegments: 8
+  });
+  deltaGeo.rotateX(Math.PI / 2);
+  const wings = new THREE.Mesh(deltaGeo, shuttleWhiteMat);
+  wings.position.set(0, -0.01, 0);
+  wings.castShadow = true;
+  shuttleGroup.add(wings);
+
+  // Vertical tail fin
+  const finShape = new THREE.Shape();
+  finShape.moveTo(0, 0.0);
+  finShape.lineTo(-0.24, 0.22);
+  finShape.lineTo(-0.34, 0.20);
+  finShape.lineTo(-0.28, 0.0);
+  finShape.closePath();
+  const finGeo = new THREE.ExtrudeGeometry(finShape, {
+    depth: 0.018, curveSegments: 48, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 8
+  });
+  finGeo.rotateY(Math.PI / 2);
+  const tailFin = new THREE.Mesh(finGeo, shuttleDarkMat);
+  tailFin.position.set(-0.009, 0.06, -0.14);
+  shuttleGroup.add(tailFin);
+
+  // Twin glowing ion thrusters + volumetric blue-white plumes
+  const ionPlumes = [];
+  for (const sx of [-0.055, 0.055]) {
+    const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.042, 0.09, 48), shuttleDarkMat);
+    nozzle.rotation.x = Math.PI / 2;
+    nozzle.position.set(sx, -0.005, -0.47);
+    shuttleGroup.add(nozzle);
+
+    const plume = new THREE.Mesh(new THREE.ConeGeometry(0.036, 0.34, 48), ionGlowMat);
+    plume.rotation.x = -Math.PI / 2;
+    plume.position.set(sx, -0.005, -0.66);
+    shuttleGroup.add(plume);
+    ionPlumes.push(plume);
+  }
+  const shuttleLight = new THREE.PointLight(0x38bdf8, 3.2, 4.5, 1.5);
+  shuttleLight.position.set(0, 0, -0.6);
+  shuttleGroup.add(shuttleLight);
+
+  // Smooth 3D CatmullRomCurve3 Approach Trajectory Weaving Through the Rotating Habitat Rings!
+  const shuttleCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-4.4, 1.85, 3.6),
+    new THREE.Vector3(-2.1, 1.38, 1.95),
+    new THREE.Vector3(-0.35, 1.48, 0.25),
+    new THREE.Vector3(1.15, 1.05, -0.85),
+    new THREE.Vector3(2.85, 0.42, -0.35),
+    new THREE.Vector3(4.35, 1.15, 1.95)
+  ]);
+
+  const upVec = new THREE.Vector3(0, 1, 0);
+  const lookTargetPos = new THREE.Vector3();
+  const quatAlign = new THREE.Quaternion();
+  const zAxis = new THREE.Vector3(0, 0, 1);
+
+  return {
+    id: 'scene4',
+    scene,
+    exposure: 1.24,
+    activeParts: 924,
+    meta: {
+      index: 'SCENE 04 / 04',
+      tech: 'DUAL-RING HABITAT · SPLINE 3D SHUTTLE · 2DGS SURFEL LOD',
+      title: 'Orbital Habitat, Spline-Flying Shuttle & 2DGS Reveal',
+      sub: 'Counter-Rotating 96-Seg Rings · Tracking Solar Arrays · 900 Surface-Aligned Elliptical Surfels'
+    },
+    update(tSec, cam, ctrl, useCinemaCam) {
+      // Counter-rotating habitat rings
+      outerRingGroup.rotation.z = 0.25 + tSec * 0.48;
+      innerRingGroup.rotation.z = -0.35 - tSec * 0.74;
+
+      // Subtle Earth rotation
+      earthMesh.rotation.y = 0.85 + tSec * 0.025;
+
+      // Solar arrays smoothly articulating toward the warm HDR solar key (angled to show cobalt photovoltaic cells!)
+      for (let i = 0; i < solarPivots.length; i++) {
+        solarPivots[i].rotation.x = 0.78 + Math.sin(tSec * 0.65 + i * 0.5) * 0.20;
+        solarPivots[i].rotation.z = 0.18 + Math.cos(tSec * 0.5 + i) * 0.08;
+      }
+
+      // Shuttle flying cleanly along the 3D CatmullRomCurve3 trajectory
+      const su = Math.min(0.99, Math.max(0.01, (tSec % 4.6) / 4.2));
+      const sPos = shuttleCurve.getPointAt(su);
+      const sTan = shuttleCurve.getTangentAt(su);
+      shuttleGroup.position.copy(sPos);
+      lookTargetPos.copy(sPos).add(sTan);
+      shuttleGroup.lookAt(lookTargetPos);
+      // Realistic aerodynamic/RCS roll bank weaving through the rings
+      shuttleGroup.rotateZ(Math.sin(su * Math.PI * 2.0) * 0.55);
+
+      const plumePulse = 0.92 + 0.16 * Math.sin(tSec * 24.0);
+      for (const pl of ionPlumes) {
+        pl.scale.set(1.0, plumePulse, 1.0);
+      }
+
+      // Mid-shot volumetric 3D Surface-Aligned Elliptical 2DGS Surfel LOD Shell reveal!
+      // Smoothly activates from t = 1.9s .. 4.0s+ with sweeping radial pulse wave
+      const revealProgress = Math.max(0.0, Math.min(1.0, (tSec - 1.85) / 1.15));
+      const revealEase = revealProgress * revealProgress * (3.0 - 2.0 * revealProgress);
+      surfelMat.opacity = revealEase * 0.78;
+      surfelMesh.visible = revealEase > 0.01;
+
+      if (surfelMesh.visible) {
+        for (let i = 0; i < surfelCount; i++) {
+          const f = surfelFrames[i];
+          const wave = 0.5 + 0.5 * Math.sin(tSec * 3.2 - f.angPhase * Math.PI * 4.0);
+          const lift = 0.02 + 0.075 * revealEase * (0.4 + 0.6 * wave);
+          dummy.position.copy(f.pos).addScaledVector(f.nrm, lift);
+          quatAlign.setFromUnitVectors(zAxis, f.nrm);
+          dummy.quaternion.copy(quatAlign);
+          const s = (0.042 + 0.032 * wave) * revealEase;
+          dummy.scale.set(s * 1.45, s * 0.85, 1.0);
+          dummy.updateMatrix();
+          surfelMesh.setMatrixAt(i, dummy.matrix);
+        }
+        surfelMesh.instanceMatrix.needsUpdate = true;
+      }
+
+      if (useCinemaCam) {
+        const u = Math.min(1.0, tSec / 4.0);
+        const ease = u * u * (3.0 - 2.0 * u);
+        // Epic orbital arc framing the full dual-ring habitat + solar arrays + Earth horizon + weaving shuttle + 2DGS shell
+        const azim = -0.60 + ease * 1.24;
+        const radius = 9.45 - ease * 1.35;
+        const elev = 2.25 - ease * 0.48 + Math.sin(ease * Math.PI) * 0.32;
+        cam.position.set(Math.sin(azim) * radius, elev, Math.cos(azim) * radius);
+        const target = new THREE.Vector3(
+          -0.20 + ease * 0.42,
+          0.32 - ease * 0.08,
+          0.0
+        );
+        ctrl.target.copy(target);
+        cam.lookAt(target);
+      }
+    }
+  };
+}
+
+// =========================================================================
+// 8. Studio Controller, Interactive UI & Deterministic Cinema Capture API
+// =========================================================================
+const scenes = {
+  scene1: createScene1(),
+  scene2: createScene2(),
+  scene3: createScene3(),
+  scene4: createScene4()
+};
+
+const state = {
+  sceneId: 'scene1',
+  tSec: 0.0,
+  duration: 5.0,
+  playing: !isCaptureMode,
+  useCinemaCam: true,
+  captureDeterministic: isCaptureMode,
+  lastPerf: performance.now()
+};
+
+const bbIndex = document.getElementById('bbIndex');
+const bbTech = document.getElementById('bbTech');
+const bbTitle = document.getElementById('bbTitle');
+const bbSub = document.getElementById('bbSub');
+const hudTimecode = document.getElementById('hudTimecode');
+const timeLabel = document.getElementById('timeLabel');
+const frameLabel = document.getElementById('frameLabel');
+const scrubSlider = document.getElementById('scrubSlider');
+const expSlider = document.getElementById('expSlider');
+const expVal = document.getElementById('expVal');
+const leadrSlider = document.getElementById('leadrSlider');
+const leadrVal = document.getElementById('leadrVal');
+const btnPlay = document.getElementById('btnPlay');
+const btnCamRig = document.getElementById('btnCamRig');
+const statTris = document.getElementById('statTris');
+const statCalls = document.getElementById('statCalls');
+const statParts = document.getElementById('statParts');
+const statCam = document.getElementById('statCam');
+
+function resizeViewport() {
+  const w = viewport.clientWidth || 1280;
+  const h = viewport.clientHeight || 720;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resizeViewport);
+resizeViewport();
+
+function updateBadgeAndHud(scObj, tSec) {
+  const m = scObj.meta;
+  bbIndex.textContent = m.index;
+  bbTech.textContent = m.tech;
+  bbTitle.textContent = m.title;
+  bbSub.textContent = m.sub;
+  const fNum = Math.round(tSec * 24);
+  hudTimecode.textContent = `T+${tSec.toFixed(2)}s · 24 FPS`;
+  if (!isCaptureMode) {
+    timeLabel.textContent = `${tSec.toFixed(2)}s / ${state.duration.toFixed(2)}s`;
+    frameLabel.textContent = `Frame ${String(fNum).padStart(3, '0')} · 24 fps`;
+    scrubSlider.value = String(tSec.toFixed(2));
+    statTris.textContent = renderer.info.render.triangles.toLocaleString();
+    statCalls.textContent = String(renderer.info.render.calls);
+    statParts.textContent = String(scObj.activeParts);
+    statCam.textContent = `${camera.position.x.toFixed(1)}, ${camera.position.y.toFixed(1)}, ${camera.position.z.toFixed(1)}`;
+  }
+}
+
+function setCinemaScene(sceneId) {
+  if (!scenes[sceneId]) return false;
+  state.sceneId = sceneId;
+  const scObj = scenes[sceneId];
+  renderer.toneMappingExposure = scObj.exposure;
+  expSlider.value = String(scObj.exposure);
+  expVal.textContent = scObj.exposure.toFixed(2);
+
+  document.querySelectorAll('[data-scene]').forEach((el) => {
+    el.classList.toggle('active', el.getAttribute('data-scene') === sceneId);
+  });
+  scObj.update(state.tSec, camera, controls, state.useCinemaCam);
+  renderer.render(scObj.scene, camera);
+  updateBadgeAndHud(scObj, state.tSec);
+  return true;
+}
+
+document.querySelectorAll('[data-scene]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    state.tSec = 0.0;
+    setCinemaScene(btn.getAttribute('data-scene'));
+  });
+});
+
+btnPlay.addEventListener('click', () => {
+  state.playing = !state.playing;
+  state.captureDeterministic = false;
+  btnPlay.textContent = state.playing ? 'Pause Motion' : 'Play Motion';
+  btnPlay.classList.toggle('primary', state.playing);
+  state.lastPerf = performance.now();
+});
+
+btnCamRig.addEventListener('click', () => {
+  state.useCinemaCam = !state.useCinemaCam;
+  btnCamRig.textContent = state.useCinemaCam ? 'Cinema Cam: ON' : 'Free Orbit: ON';
+  btnCamRig.classList.toggle('primary', state.useCinemaCam);
+});
+
+scrubSlider.addEventListener('input', () => {
+  state.playing = false;
+  btnPlay.textContent = 'Play Motion';
+  btnPlay.classList.remove('primary');
+  state.tSec = parseFloat(scrubSlider.value);
+  const scObj = scenes[state.sceneId];
+  scObj.update(state.tSec, camera, controls, state.useCinemaCam);
+  renderer.render(scObj.scene, camera);
+  updateBadgeAndHud(scObj, state.tSec);
+});
+
+expSlider.addEventListener('input', () => {
+  const v = parseFloat(expSlider.value);
+  renderer.toneMappingExposure = v;
+  expVal.textContent = v.toFixed(2);
+  renderer.render(scenes[state.sceneId].scene, camera);
+});
+
+leadrSlider.addEventListener('input', () => {
+  const v = parseFloat(leadrSlider.value);
+  leadrUniform.value = v;
+  leadrVal.textContent = v.toFixed(2);
+  renderer.render(scenes[state.sceneId].scene, camera);
+});
+
+/**
+ * Deterministic single-frame synchronous cinema renderer for automated 24 fps
+ * Playwright video capture & verification.
+ */
+window.renderCinemaFrame = function renderCinemaFrame(sceneId, tSec) {
+  state.playing = false;
+  state.captureDeterministic = true;
+  state.useCinemaCam = true;
+  const targetId = scenes[sceneId] ? sceneId : state.sceneId;
+  const clampedT = Math.max(0.0, Math.min(5.0, Number(tSec) || 0.0));
+
+  if (state.sceneId !== targetId) {
+    state.sceneId = targetId;
+    document.querySelectorAll('[data-scene]').forEach((el) => {
+      el.classList.toggle('active', el.getAttribute('data-scene') === targetId);
+    });
+  }
+  const scObj = scenes[state.sceneId];
+  renderer.toneMappingExposure = scObj.exposure;
+  state.tSec = clampedT;
+  resizeViewport();
+  scObj.update(clampedT, camera, controls, true);
+  renderer.render(scObj.scene, camera);
+  updateBadgeAndHud(scObj, clampedT);
+
+  return {
+    sceneId: state.sceneId,
+    tSec: clampedT,
+    width: canvas.width,
+    height: canvas.height,
+    isWebGL2: renderer.capabilities.isWebGL2,
+    triangles: renderer.info.render.triangles,
+    drawCalls: renderer.info.render.calls,
+    activeParts: scObj.activeParts,
+    leadrStrength: leadrUniform.value,
+    toneMapping: 'ACESFilmic',
+    cameraPos: [
+      Number(camera.position.x.toFixed(3)),
+      Number(camera.position.y.toFixed(3)),
+      Number(camera.position.z.toFixed(3))
+    ]
+  };
+};
+
+window.setCinemaScene = setCinemaScene;
+
+// Initial render
+setCinemaScene(params.get('scene') || 'scene1');
+window.__CINEMA_STUDIO_READY__ = true;
+
+function animate(now) {
+  requestAnimationFrame(animate);
+  if (state.captureDeterministic) return;
+  const dt = Math.min(0.05, Math.max(0.0, (now - state.lastPerf) / 1000.0));
+  state.lastPerf = now;
+  if (state.playing) {
+    state.tSec = (state.tSec + dt) % state.duration;
+  }
+  const scObj = scenes[state.sceneId];
+  scObj.update(state.tSec, camera, controls, state.useCinemaCam);
+  if (!state.useCinemaCam) controls.update();
+  renderer.render(scObj.scene, camera);
+  updateBadgeAndHud(scObj, state.tSec);
+}
+if (!isCaptureMode) {
+  requestAnimationFrame(animate);
+}
+</script>
+</body>
+</html>

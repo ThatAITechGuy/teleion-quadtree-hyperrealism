@@ -1,18 +1,18 @@
-# Teleion Hyperrealism Multi-Capstone Recreation Suite (5 Capstones)
+# Teleion Hyperrealism Multi-Capstone Recreation Suite (6 Capstones)
 
-> **Anyone can recreate all 5 research capstones end-to-end with zero paid APIs and zero `pip install` dependencies** — via a single shell command, standalone Python scripts, interactive Jupyter / Google Colab `.ipynb` notebooks, or step-by-step Procedure guides.
+> **Anyone can recreate all 6 research capstones end-to-end with zero paid APIs and zero `pip install` dependencies** — via a single shell command, standalone Python scripts, interactive Jupyter / Google Colab `.ipynb` notebooks, or step-by-step Procedure guides.
 
 ## One-Command Full Recreation
 
 ```bash
-# Recreate ALL 5 Capstones + PNG visual proof plates + verified JSON receipts
+# Recreate ALL 6 Capstones + PNG visual proof plates + verified JSON receipts
 ./capstones/recreate_all_capstones.sh
 
-# Or recreate a single Capstone (1 through 5)
-./capstones/recreate_all_capstones.sh 3
+# Or recreate a single Capstone (1 through 6)
+./capstones/recreate_all_capstones.sh 6
 ```
 
-## All 5 Reproducible Capstones
+## All 6 Reproducible Capstones
 
 | # | Capstone | CLI Script | Jupyter / Colab Notebook | Step-by-Step Procedure | Interactive Studio |
 |---|---|---|---|---|---|
@@ -21,6 +21,7 @@
 | **03** | Capstone 03 — 3D Contour-Vector QEF Octree, Micro-Model Fleet, Adaptive FiLM+LoRA HyperNet & 4-Agent Critic-Refiner | [`capstone_03_contour_octree_micromodel_hypernet_agentic.py`](capstone_03_contour_octree_micromodel_hypernet_agentic.py) | [`03_contour_octree_micromodel_hypernet_agentic.ipynb`](notebooks/03_contour_octree_micromodel_hypernet_agentic.ipynb) | [`PROCEDURE_03_contour_octree_micromodel_hypernet_agentic.md`](procedures/PROCEDURE_03_contour_octree_micromodel_hypernet_agentic.md) | `Octree-Contour-Agentic-Studio.html` |
 | **04** | Capstone 04 — Continuous Embedding Region Selection, Recolor, Material/Clothing Swap, IC-Light & ComfyUI Pack | [`capstone_04_embedding_region_recolor_vton_and_face_studio.py`](capstone_04_embedding_region_recolor_vton_and_face_studio.py) | [`04_embedding_region_recolor_vton_and_face_studio.ipynb`](notebooks/04_embedding_region_recolor_vton_and_face_studio.ipynb) | [`PROCEDURE_04_embedding_region_recolor_vton_and_face_studio.md`](procedures/PROCEDURE_04_embedding_region_recolor_vton_and_face_studio.md) | `Embedding-Region-Transform-Studio.html` |
 | **05** | Capstone 05 — 7 SIGGRAPH Frontier Breakthroughs (Anisotropic KD, Optics MTF, CVT, DDNM-TTA, ReSTIR, Pareto & Audio-Physics) | [`capstone_05_siggraph_frontier_aniso_optics_cvt_pareto_restir.py`](capstone_05_siggraph_frontier_aniso_optics_cvt_pareto_restir.py) | [`05_siggraph_frontier_aniso_optics_cvt_pareto_restir.ipynb`](notebooks/05_siggraph_frontier_aniso_optics_cvt_pareto_restir.ipynb) | [`PROCEDURE_05_siggraph_frontier_aniso_optics_cvt_pareto_restir.md`](procedures/PROCEDURE_05_siggraph_frontier_aniso_optics_cvt_pareto_restir.md) | `Cinema-Finishing-And-Frontier-Lab.html` |
+| **06** | Capstone 06 — Closed-Loop Vision Fidelity, Three.js HDR LEADR & 1:1 Metric Aerospace 3D | [`capstone_06_vision_fidelity_threejs_hdr_and_aerospace_3d.py`](capstone_06_vision_fidelity_threejs_hdr_and_aerospace_3d.py) | [`06_vision_fidelity_threejs_hdr_and_aerospace_3d.ipynb`](notebooks/06_vision_fidelity_threejs_hdr_and_aerospace_3d.ipynb) | [`PROCEDURE_06_vision_fidelity_threejs_hdr_and_aerospace_3d.md`](procedures/PROCEDURE_06_vision_fidelity_threejs_hdr_and_aerospace_3d.md) | `ThreeJS-Hyperrealism-Master-Renderer.html & aerospace_3d/Teleion-Mach3-Flight-Game.html` |
 
 ## Why Every Capstone Is Independently Reproducible
 

@@ -307,6 +307,20 @@
           <span class="switch-track"></span>
         </label>
       </div>
+      <div class="toggle-row">
+        <div class="toggle-meta">
+          <strong>LEADR Anti-Firefly Guard</strong>
+          <span>Toksvig dFdx/dFdy roughness + fwidth micro-normal AA</span>
+        </div>
+        <label class="switch">
+          <input id="chkLeadr" type="checkbox" checked>
+          <span class="switch-track"></span>
+        </label>
+      </div>
+      <div class="slider-grp">
+        <div class="slider-hdr"><span>LEADR Normal-Variance κ</span><span class="val" id="valLeadrKappa">0.45</span></div>
+        <input id="slLeadrKappa" type="range" min="0.0" max="1.2" step="0.05" value="0.45">
+      </div>
     </div>
 
     <div class="section">
@@ -401,6 +415,8 @@ const state = {
   exposure: 1.14,
   distanceStreaming: true,
   autoOrbit: true,
+  leadrEnabled: true,
+  leadrKappa: 0.45,
   lighting: 'softbox',
   cameraDist: 5.8,
   activePages: 64,
@@ -753,6 +769,108 @@ function updateClipmapTexture(camDist, maxDepth, streaming) {
 }
 
 // =========================================================================
+// 2b. GPU Toksvig / LEADR Normal-Variance Anti-Firefly & Band-Limited Micro-Normal Hook
+// =========================================================================
+const leadrUniforms = {
+  uLeadrEnabled: { value: state.leadrEnabled ? 1.0 : 0.0 },
+  uLeadrKappa: { value: state.leadrKappa }
+};
+
+function attachLeadrSpecularAA(mat, opts = {}) {
+  if (!mat || mat.userData.__leadrAttached) return mat;
+  mat.userData.__leadrAttached = true;
+  const kappaScale = opts.kappaScale ?? 1.0;
+  const microRelief = opts.microRelief ?? 0.0;
+  const microFreq = opts.microFreq ?? 64.0;
+  const cacheKey = `teleion_leadr_toksvig_v1_${kappaScale.toFixed(2)}_${microRelief.toFixed(3)}_${microFreq.toFixed(1)}`;
+  const prevCompile = mat.onBeforeCompile;
+  mat.customProgramCacheKey = () => cacheKey;
+  mat.onBeforeCompile = (shader) => {
+    if (prevCompile) prevCompile(shader);
+    shader.uniforms.uLeadrEnabled = leadrUniforms.uLeadrEnabled;
+    shader.uniforms.uLeadrKappa = leadrUniforms.uLeadrKappa;
+    if (microRelief > 0.0) {
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+          varying vec3 vLeadrObjPos;
+          `
+        )
+        .replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+          vLeadrObjPos = position;
+          `
+        );
+    }
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        uniform float uLeadrEnabled;
+        uniform float uLeadrKappa;
+        ${microRelief > 0.0 ? 'varying vec3 vLeadrObjPos;' : ''}
+        `
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>
+        // GPU Toksvig / LEADR Normal-Variance Anti-Firefly Roughness Broadening
+        vec3 leadrNdx = dFdx( normal );
+        vec3 leadrNdy = dFdy( normal );
+        float leadrNormalVar = dot( leadrNdx, leadrNdx ) + dot( leadrNdy, leadrNdy );
+        vec3 leadrGdx = dFdx( nonPerturbedNormal );
+        vec3 leadrGdy = dFdy( nonPerturbedNormal );
+        float leadrGeomVar = dot( leadrGdx, leadrGdx ) + dot( leadrGdy, leadrGdy );
+        float leadrVar = max( leadrNormalVar, leadrGeomVar );
+        #ifdef USE_NORMALMAP_TANGENTSPACE
+          // Nyquist band-limited micro-normal attenuation (fwidth) with energy-conserving variance handoff
+          vec2 leadrUvFw = fwidth( vNormalMapUv );
+          float leadrNyquist = 1.0 - smoothstep( 0.012, 0.18, max( leadrUvFw.x, leadrUvFw.y ) ) * 0.82;
+          if ( uLeadrEnabled > 0.5 ) {
+            normal = normalize( mix( nonPerturbedNormal, normal, leadrNyquist ) );
+            leadrVar += ( 1.0 - leadrNyquist ) * 0.045;
+          }
+        #endif
+        ${microRelief > 0.0 ? `
+        if ( uLeadrEnabled > 0.5 ) {
+          // Object-anchored band-limited Gabor micro-relief (fwidth-filtered against grazing shimmer)
+          vec3 leadrPosFw = fwidth( vLeadrObjPos );
+          float leadrFootprint = max( leadrPosFw.x, max( leadrPosFw.y, leadrPosFw.z ) );
+          float leadrGaborFade = 1.0 - smoothstep( 0.004, 0.042, leadrFootprint );
+          float leadrGaborA = cos( vLeadrObjPos.y * ${microFreq.toFixed(1)} + vLeadrObjPos.x * ${(microFreq * 0.37).toFixed(1)} );
+          float leadrGaborB = sin( vLeadrObjPos.z * ${(microFreq * 0.83).toFixed(1)} - vLeadrObjPos.y * ${(microFreq * 0.29).toFixed(1)} );
+          float leadrGabor = leadrGaborA * leadrGaborB;
+          leadrVar += ( 1.0 - leadrGaborFade ) * ${(microRelief * 0.03).toFixed(4)};
+          roughnessFactor = clamp( roughnessFactor + leadrGabor * leadrGaborFade * ${microRelief.toFixed(4)}, 0.03, 1.0 );
+        }
+        ` : ''}
+        if ( uLeadrEnabled > 0.5 ) {
+          float leadrR2 = roughnessFactor * roughnessFactor;
+          float leadrBroaden = min( 0.36, uLeadrKappa * ${kappaScale.toFixed(3)} * leadrVar );
+          roughnessFactor = clamp( sqrt( leadrR2 + leadrBroaden ), roughnessFactor, 1.0 );
+        }
+        `
+      )
+      .replace(
+        '#include <lights_physical_fragment>',
+        `#include <lights_physical_fragment>
+        #ifdef USE_CLEARCOAT
+          if ( uLeadrEnabled > 0.5 ) {
+            float leadrCcR2 = material.clearcoatRoughness * material.clearcoatRoughness;
+            float leadrCcAdd = min( 0.28, uLeadrKappa * ${kappaScale.toFixed(3)} * leadrVar * 0.78 );
+            material.clearcoatRoughness = clamp( sqrt( leadrCcR2 + leadrCcAdd ), 0.03, 1.0 );
+          }
+        #endif
+        `
+      );
+  };
+  mat.needsUpdate = true;
+  return mat;
+}
+
+// =========================================================================
 // 3. Smooth High-Segment 64x64 Studio Hero Scene (ZERO low-poly / wireframe)
 // =========================================================================
 const tiMaps = createBrushedTitaniumMaps();
@@ -780,11 +898,11 @@ for (let i = 0; i < cycPos.count; i++) {
   cycPos.setXYZ(i, x, py, pz);
 }
 cycGeo.computeVertexNormals();
-const cycMat = new THREE.MeshStandardMaterial({
+const cycMat = attachLeadrSpecularAA(new THREE.MeshStandardMaterial({
   color: 0x131b2a,
   roughness: 0.78,
   metalness: 0.08
-});
+}), { kappaScale: 0.85, microRelief: 0.012, microFreq: 14.0 });
 const cyclorama = new THREE.Mesh(cycGeo, cycMat);
 cyclorama.receiveShadow = true;
 scene.add(cyclorama);
@@ -795,13 +913,13 @@ scene.add(heroGroup);
 
 // Calibration Plinth (smooth 64-segment beveled cylinder)
 const plinthGeo = new THREE.CylinderGeometry(2.55, 2.78, 0.24, 64);
-const plinthPbrMat = new THREE.MeshPhysicalMaterial({
+const plinthPbrMat = attachLeadrSpecularAA(new THREE.MeshPhysicalMaterial({
   color: 0x182133,
   roughness: 0.36,
   metalness: 0.52,
   clearcoat: 0.28,
   clearcoatRoughness: 0.22
-});
+}), { kappaScale: 1.0, microRelief: 0.020, microFreq: 36.0 });
 const plinthMesh = new THREE.Mesh(plinthGeo, plinthPbrMat);
 plinthMesh.position.set(0, 0.12, 0);
 plinthMesh.receiveShadow = true;
@@ -810,7 +928,7 @@ heroGroup.add(plinthMesh);
 
 // Hero 1: Brushed Anisotropic Titanium Sphere (64x64 smooth)
 const tiGeo = new THREE.SphereGeometry(1.12, 64, 64);
-const tiPbrMat = new THREE.MeshPhysicalMaterial({
+const tiPbrMat = attachLeadrSpecularAA(new THREE.MeshPhysicalMaterial({
   color: 0xd9e1ee,
   map: tiMaps.map,
   normalMap: tiMaps.normalMap,
@@ -820,7 +938,7 @@ const tiPbrMat = new THREE.MeshPhysicalMaterial({
   metalness: 0.94,
   clearcoat: 0.22,
   clearcoatRoughness: 0.18
-});
+}), { kappaScale: 1.15, microRelief: 0.026, microFreq: 72.0 });
 const tiSphere = new THREE.Mesh(tiGeo, tiPbrMat);
 tiSphere.position.set(-0.92, 1.36, -0.05);
 tiSphere.castShadow = true;
@@ -829,7 +947,7 @@ heroGroup.add(tiSphere);
 
 // Hero 2: Optical Fresnel Glass Lens Sphere (64x64 smooth + inner calibration torus)
 const glassGeo = new THREE.SphereGeometry(0.84, 64, 64);
-const glassPbrMat = new THREE.MeshPhysicalMaterial({
+const glassPbrMat = attachLeadrSpecularAA(new THREE.MeshPhysicalMaterial({
   color: 0xeff7ff,
   roughness: 0.04,
   metalness: 0.02,
@@ -841,19 +959,19 @@ const glassPbrMat = new THREE.MeshPhysicalMaterial({
   clearcoatRoughness: 0.03,
   attenuationColor: new THREE.Color(0x88c8ff),
   attenuationDistance: 3.2
-});
+}), { kappaScale: 0.90, microRelief: 0.0 });
 const glassSphere = new THREE.Mesh(glassGeo, glassPbrMat);
 glassSphere.position.set(1.12, 1.08, 0.28);
 glassSphere.castShadow = true;
 heroGroup.add(glassSphere);
 
 const coreRingGeo = new THREE.TorusGeometry(0.32, 0.036, 32, 64);
-const coreRingMat = new THREE.MeshPhysicalMaterial({
+const coreRingMat = attachLeadrSpecularAA(new THREE.MeshPhysicalMaterial({
   color: 0xf5b942,
   metalness: 0.96,
   roughness: 0.16,
   clearcoat: 0.4
-});
+}), { kappaScale: 1.10, microRelief: 0.016, microFreq: 64.0 });
 const coreRing = new THREE.Mesh(coreRingGeo, coreRingMat);
 coreRing.position.copy(glassSphere.position);
 coreRing.rotation.set(0.55, 0.4, 0.0);
@@ -861,7 +979,7 @@ heroGroup.add(coreRing);
 
 // Hero 3: Woven Carbon-Silk Swatch Plate + Optical MTF Chart Plaque
 const carbonGeo = new THREE.BoxGeometry(1.42, 0.06, 0.92, 32, 2, 32);
-const carbonPbrMat = new THREE.MeshPhysicalMaterial({
+const carbonPbrMat = attachLeadrSpecularAA(new THREE.MeshPhysicalMaterial({
   color: 0xffffff,
   map: carbonMaps.map,
   normalMap: carbonMaps.normalMap,
@@ -873,7 +991,7 @@ const carbonPbrMat = new THREE.MeshPhysicalMaterial({
   sheen: 0.55,
   sheenRoughness: 0.4,
   sheenColor: new THREE.Color(0x93c5fd)
-});
+}), { kappaScale: 1.10, microRelief: 0.022, microFreq: 54.0 });
 const carbonSwatch = new THREE.Mesh(carbonGeo, carbonPbrMat);
 carbonSwatch.position.set(-0.78, 0.27, 1.38);
 carbonSwatch.rotation.y = 0.24;
@@ -882,12 +1000,12 @@ carbonSwatch.receiveShadow = true;
 heroGroup.add(carbonSwatch);
 
 const chartGeo = new THREE.BoxGeometry(1.28, 0.05, 0.64, 16, 2, 16);
-const chartPbrMat = new THREE.MeshPhysicalMaterial({
+const chartPbrMat = attachLeadrSpecularAA(new THREE.MeshPhysicalMaterial({
   map: opticsTex,
   roughness: 0.28,
   metalness: 0.12,
   clearcoat: 0.35
-});
+}), { kappaScale: 0.95, microRelief: 0.0 });
 const chartPlaque = new THREE.Mesh(chartGeo, chartPbrMat);
 chartPlaque.position.set(0.95, 0.27, 1.36);
 chartPlaque.rotation.y = -0.22;
@@ -898,14 +1016,14 @@ heroGroup.add(chartPlaque);
 // =========================================================================
 // 4. Mode 2 Clipmap Materials & Mode 4 Custom GLSL ACES Curvature Shader
 // =========================================================================
-const clipmapMat = new THREE.MeshPhysicalMaterial({
+const clipmapMat = attachLeadrSpecularAA(new THREE.MeshPhysicalMaterial({
   map: clipmapTex,
   normalMap: tiMaps.normalMap,
   normalScale: new THREE.Vector2(0.55, 0.55),
   roughness: 0.28,
   metalness: 0.45,
   clearcoat: 0.32
-});
+}), { kappaScale: 1.0, microRelief: 0.0 });
 
 const curvatureUniforms = {
   uBudget: { value: state.depthBudget },
@@ -978,14 +1096,14 @@ const curvatureMat = new THREE.ShaderMaterial({
 // =========================================================================
 const MAX_SURFELS = 2400;
 const surfelGeo = new THREE.CircleGeometry(1.0, 32);
-const surfelMat = new THREE.MeshPhysicalMaterial({
+const surfelMat = attachLeadrSpecularAA(new THREE.MeshPhysicalMaterial({
   color: 0xffffff,
   roughness: 0.22,
   metalness: 0.72,
   clearcoat: 0.55,
   clearcoatRoughness: 0.14,
   side: THREE.DoubleSide
-});
+}), { kappaScale: 1.0, microRelief: 0.0 });
 const surfelMesh = new THREE.InstancedMesh(surfelGeo, surfelMat, MAX_SURFELS);
 surfelMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
 surfelMesh.visible = false;
@@ -1212,6 +1330,21 @@ document.getElementById('chkOrbit').addEventListener('change', e => {
   state.autoOrbit = e.target.checked;
   controls.autoRotate = state.autoOrbit;
 });
+function setLeadr(enabled, kappa = state.leadrKappa) {
+  state.leadrEnabled = !!enabled;
+  state.leadrKappa = Math.max(0.0, Math.min(1.2, Number(kappa)));
+  leadrUniforms.uLeadrEnabled.value = state.leadrEnabled ? 1.0 : 0.0;
+  leadrUniforms.uLeadrKappa.value = state.leadrKappa;
+  document.getElementById('chkLeadr').checked = state.leadrEnabled;
+  document.getElementById('slLeadrKappa').value = state.leadrKappa.toFixed(2);
+  document.getElementById('valLeadrKappa').textContent = state.leadrKappa.toFixed(2);
+}
+document.getElementById('chkLeadr').addEventListener('change', e => {
+  setLeadr(e.target.checked, state.leadrKappa);
+});
+document.getElementById('slLeadrKappa').addEventListener('input', e => {
+  setLeadr(state.leadrEnabled, parseFloat(e.target.value));
+});
 
 function build3dRecipe() {
   return {
@@ -1221,10 +1354,15 @@ function build3dRecipe() {
     exposure: state.exposure,
     mode: state.mode,
     lighting_rig: state.lighting,
+    leadr_enabled: state.leadrEnabled,
+    leadr_kappa: Number(state.leadrKappa.toFixed(2)),
     quadtree_3d: {
       split_depth_budget: state.depthBudget,
       camera_distance_streaming: state.distanceStreaming,
       micro_normal_relief: state.relief,
+      leadr_enabled: state.leadrEnabled,
+      leadr_kappa: Number(state.leadrKappa.toFixed(2)),
+      band_limited_micro_normal: true,
       active_mip_tier: state.activeTier,
       streamed_uv_pages: state.activePages,
       active_2dgs_surfels: state.activeSurfels,
@@ -1321,6 +1459,8 @@ window.__QUADTREE_3D_LAB__ = {
     isWebGL2,
     toneMappingIsACES: renderer.toneMapping === THREE.ACESFilmicToneMapping,
     exposure: renderer.toneMappingExposure,
+    leadrEnabled: state.leadrEnabled,
+    leadrKappa: state.leadrKappa,
     frameCount: state.frameCount,
     cameraDist: state.cameraDist,
     activePages: state.activePages,
@@ -1329,6 +1469,7 @@ window.__QUADTREE_3D_LAB__ = {
   }),
   applyMode,
   setCameraPreset,
+  setLeadr,
   renderNow: () => {
     controls.update();
     if (state.mode === 'surfels') updateSurfelLOD();

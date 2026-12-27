@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teleion Real-CAD 3D + 2.5D Photometric Relief Matched Aerospace Showroom</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #070b12;
+    --panel: rgba(9, 14, 24, 0.84);
+    --border: rgba(148, 163, 184, 0.24);
+    --accent: #38bdf8;
+    --gold: #f59e0b;
+    --green: #22c55e;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    font-size: 13px; -webkit-font-smoothing: antialiased;
+  }
+  canvas { display: block; width: 100%; height: 100%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .hud-top {
+    position: fixed; top: 14px; left: 14px; right: 14px; z-index: 20;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; pointer-events: none;
+  }
+  .card {
+    pointer-events: auto; background: var(--panel); backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+  .title-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--gold)); }
+  .title { font-weight: 800; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .pill {
+    font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.16); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.42);
+  }
+  .pill.gold { background: rgba(245, 158, 11, 0.16); color: #fde68a; border-color: rgba(245, 158, 11, 0.42); }
+  .pill.green { background: rgba(34, 197, 94, 0.16); color: #bbf7d0; border-color: rgba(34, 197, 94, 0.42); }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 7px; align-items: center; }
+  .row:last-child { margin-bottom: 0; }
+  .lbl { font-size: 10px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); min-width: 58px; }
+  button, a.btn {
+    background: rgba(15, 23, 42, 0.88); color: #e2e8f0; border: 1px solid var(--border);
+    border-radius: 7px; padding: 5px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+    transition: background 150ms ease, border-color 150ms ease;
+  }
+  button:hover, a.btn:hover { background: rgba(30, 41, 59, 0.96); border-color: rgba(148, 163, 184, 0.5); }
+  button.active { background: rgba(56, 189, 248, 0.24); border-color: rgba(56, 189, 248, 0.78); color: #f0f9ff; }
+  button.active-gold { background: rgba(245, 158, 11, 0.24); border-color: rgba(245, 158, 11, 0.78); color: #fef3c7; }
+  .hud-bottom {
+    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 20;
+    display: flex; gap: 16px; flex-wrap: wrap; align-items: center; max-width: calc(100% - 28px);
+  }
+  .stat { display: flex; flex-direction: column; min-width: 118px; }
+  .stat .k { font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .stat .v { font-size: 14.5px; font-weight: 800; color: #f8fafc; }
+  .stat .s { font-size: 10.5px; color: #cbd5e1; }
+  .slider-row { display: flex; align-items: center; gap: 8px; font-size: 11px; color: #cbd5e1; margin-top: 4px; }
+  input[type=range] { accent-color: var(--accent); width: 110px; }
+</style>
+</head>
+<body>
+<div class="hud-top">
+  <div class="card" style="max-width: 560px;">
+    <div class="title-row">
+      <span class="dot"></span>
+      <span class="title">Real-CAD 3D + 2.5D Photometric Relief Showroom</span>
+      <span class="pill green">CC0 Poly Haven HDRI</span>
+      <span class="pill gold">Dual-View Ortho Projection</span>
+    </div>
+    <div class="row" id="fleetBtns">
+      <span class="lbl">CAD Jet</span>
+      <button data-jet="sr71" class="active">SR-71A</button>
+      <button data-jet="f22">F-22A</button>
+      <button data-jet="f35">F-35B</button>
+      <button data-jet="b2">B-2A</button>
+      <button data-jet="f14">F-14B/D</button>
+    </div>
+    <div class="row" id="modeBtns">
+      <span class="lbl">Surface</span>
+      <button data-mode="photo25d" class="active-gold">Real-CAD + 2.5D Photo PBR</button>
+      <button data-mode="relief">Side-by-Side 2.5D Relief Mesh</button>
+      <button data-mode="crevice">2.5D Crevice &amp; Normal Map</button>
+    </div>
+    <div class="row" id="camBtns">
+      <span class="lbl">Camera</span>
+      <button data-cam="hero" class="active">Hero 3/4</button>
+      <button data-cam="cockpit">Cockpit Macro</button>
+      <button data-cam="nozzle">Nozzle Macro</button>
+      <button data-cam="top">Top Planform</button>
+      <button data-cam="side">Side Profile</button>
+    </div>
+  </div>
+
+  <div class="card" style="max-width: 390px;">
+    <div class="row" id="envBtns">
+      <span class="lbl">HDRI / Env</span>
+      <button data-env="puresky" class="active">CC0 Open Sky HDR</button>
+      <button data-env="cyclorama">CC0 Studio HDR</button>
+      <button data-env="ocean">Carrier Ocean</button>
+      <button data-env="canyon">Alpine Canyon</button>
+    </div>
+    <div class="slider-row">
+      <span class="lbl">2.5D Normal</span>
+      <input type="range" id="normalSlider" min="0" max="2.5" step="0.05" value="1.35">
+      <span id="normalVal" class="num">1.35</span>
+      <span class="lbl" style="min-width:46px;margin-left:6px;">Crevice</span>
+      <input type="range" id="creviceSlider" min="0" max="1.6" step="0.05" value="1.05">
+      <span id="creviceVal" class="num">1.05</span>
+    </div>
+    <div class="row" style="margin-top:8px;">
+      <a class="btn" href="./Teleion-Mach3-Flight-Game.html">Play Flight Game</a>
+      <a class="btn" href="./Teleion-UltraPoly-Aerospace-Showroom.html">Pass-5 Escalator</a>
+      <a class="btn" href="../Beyond-Forza-PBR-Macro-Lab.html">Beyond-Forza Lab</a>
+      <a class="btn" href="../index.html">Hub</a>
+    </div>
+  </div>
+</div>
+
+<div class="card hud-bottom">
+  <div class="stat">
+    <span class="k">Real CAD Asset</span>
+    <span class="v" id="stName">Lockheed SR-71A Blackbird</span>
+    <span class="s" id="stSrc">FlightGear GPL-2.0 · 1:1 Metric</span>
+  </div>
+  <div class="stat">
+    <span class="k">Sculpted Geometry</span>
+    <span class="v num" id="stTris">—</span>
+    <span class="s" id="stDims">32.74 × 16.94 × 5.64 m</span>
+  </div>
+  <div class="stat">
+    <span class="k">2.5D Projection Stack</span>
+    <span class="v num" id="stTex">Top+Side 2.5D Atlas</span>
+    <span class="s">Albedo + Normal + Crevice AO + LEADR</span>
+  </div>
+  <div class="stat">
+    <span class="k">HDRI Lighting</span>
+    <span class="v" id="stHdri">Poly Haven CC0 32-bit</span>
+    <span class="s">ACES Filmic · GPU LEADR</span>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from '../vendor/three.module.js';
+import { OrbitControls } from '../vendor/OrbitControls.js';
+import { GLTFLoader } from '../vendor/GLTFLoader.js';
+import { RGBELoader } from '../vendor/RGBELoader.js';
+import { buildPhotorealEnvironment } from './photoreal_flight_environments.js';
+
+const AIRCRAFT_META = {
+  sr71: { name: 'Lockheed SR-71A Blackbird', src: 'FGMEMBERS/Lockheed-SR71 (GPL-2.0)', dims: '32.74 × 16.64 × 5.20 m', radius: 18.5, metal: 0.62, rough: 0.44, tint: 0xffffff, glass: 0x3b4858, glassOp: 0.45 },
+  f22:  { name: 'Lockheed Martin F-22A Raptor', src: 'FGMEMBERS/F-22 (GPL-2.0)', dims: '18.92 × 12.95 × 4.56 m', radius: 11.5, metal: 0.56, rough: 0.36, tint: 0xffffff, glass: 0xc29848, glassOp: 0.42 },
+  f35:  { name: 'Lockheed Martin F-35B Lightning II', src: 'FGMEMBERS/F-35B (GPL-3.0)', dims: '15.67 × 9.90 × 3.34 m', radius: 9.8, metal: 0.48, rough: 0.44, tint: 0xffffff, glass: 0xb88f42, glassOp: 0.42 },
+  b2:   { name: 'Northrop Grumman B-2A Spirit', src: 'FGMEMBERS/B-2 (GPL-2.0)', dims: '21.03 × 51.77 × 3.23 m', radius: 26.0, metal: 0.36, rough: 0.52, tint: 0xffffff, glass: 0x26303c, glassOp: 0.52 },
+  f14:  { name: 'Grumman F-14B/D Super Tomcat', src: 'Zaretto/f-14b (GPL-2.0)', dims: '19.10 × 19.04 × 5.01 m', radius: 12.2, metal: 0.40, rough: 0.46, tint: 0xffffff, glass: 0x9ab5cc, glassOp: 0.34 },
+};
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.06;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x16202e);
+
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 4000);
+camera.position.set(17, 7, -19);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.maxDistance = 260;
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+pmrem.compileEquirectangularShader();
+
+const keyLight = new THREE.DirectionalLight(0xfff4e4, 2.3);
+keyLight.position.set(45, 55, -35);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+scene.add(keyLight);
+
+const fillLight = new THREE.DirectionalLight(0xb8d4f4, 0.85);
+fillLight.position.set(-40, 22, 35);
+scene.add(fillLight);
+
+const hemiLight = new THREE.HemisphereLight(0xcbe0f8, 0x3b4252, 0.55);
+scene.add(hemiLight);
+
+// Ground studio reflector disc (shown in HDRI modes)
+const floorGeo = new THREE.CircleGeometry(95, 64);
+const floorMat = new THREE.MeshStandardMaterial({ color: 0x1c222c, roughness: 0.38, metalness: 0.25 });
+const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+floorMesh.rotation.x = -Math.PI / 2;
+floorMesh.position.y = -4.2;
+floorMesh.receiveShadow = true;
+scene.add(floorMesh);
+
+const gltfLoader = new GLTFLoader();
+const rgbeLoader = new RGBELoader();
+const texLoader = new THREE.TextureLoader();
+
+const hdriCache = {};
+const modelCache = {};
+const texCache = {};
+let reliefGuideObj = null;
+
+const state = {
+  jet: 'sr71',
+  mode: 'photo25d',
+  cam: 'hero',
+  env: 'puresky',
+  normalStrength: 1.35,
+  creviceStrength: 1.05,
+  ready: false,
+  triangles: 0,
+  hdriLoaded: 'none',
+};
+
+const shaderUniformRefs = [];
+let currentModel = null;
+let currentEnvObj = null;
+
+function createDualOrthoMaterial(aid, albedoTex, normalTex, ormTex) {
+  const meta = AIRCRAFT_META[aid];
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color(meta.tint),
+    metalness: meta.metal,
+    roughness: meta.rough,
+    clearcoat: 0.16,
+    clearcoatRoughness: 0.34,
+    envMapIntensity: 1.15,
+    side: THREE.DoubleSide,
+  });
+
+  const uniforms = {
+    uAlbedoAtlas: { value: albedoTex },
+    uNormalAtlas: { value: normalTex },
+    uOrmAtlas: { value: ormTex },
+    uNormalStrength: { value: state.normalStrength },
+    uCreviceStrength: { value: state.creviceStrength },
+    uVisMode: { value: state.mode === 'crevice' ? 1.0 : 0.0 },
+  };
+  shaderUniformRefs.push(uniforms);
+
+  mat.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>
+        attribute vec2 uv1;
+        varying vec2 vTopUv;
+        varying vec2 vSideUv;
+        varying vec3 vObjNormal;
+        varying vec3 vObjPos;
+      `)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        vTopUv = uv;
+        vSideUv = uv1;
+        vObjNormal = normalize(normal);
+        vObjPos = position;
+      `);
+
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>
+        uniform sampler2D uAlbedoAtlas;
+        uniform sampler2D uNormalAtlas;
+        uniform sampler2D uOrmAtlas;
+        uniform float uNormalStrength;
+        uniform float uCreviceStrength;
+        uniform float uVisMode;
+        varying vec2 vTopUv;
+        varying vec2 vSideUv;
+        varying vec3 vObjNormal;
+        varying vec3 vObjPos;
+      `)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        vec3 an = abs(normalize(vObjNormal));
+        float wTop = pow(max(an.y, 0.001), 1.8);
+        float wSide = pow(max(an.x + 0.55 * an.z, 0.001), 1.8);
+        float wSum = max(wTop + wSide, 0.001);
+        wTop /= wSum;
+        wSide /= wSum;
+
+        vec3 albTop = texture2D(uAlbedoAtlas, vTopUv).rgb;
+        vec3 albSide = texture2D(uAlbedoAtlas, vSideUv).rgb;
+        vec3 alb = albTop * wTop + albSide * wSide;
+        // Convert sRGB atlas sample to linear
+        alb = pow(max(alb, vec3(0.0001)), vec3(2.2));
+
+        vec3 ormTop = texture2D(uOrmAtlas, vTopUv).rgb;
+        vec3 ormSide = texture2D(uOrmAtlas, vSideUv).rgb;
+        vec3 orm = ormTop * wTop + ormSide * wSide;
+
+        float creviceAO = mix(1.0, orm.r, clamp(uCreviceStrength, 0.0, 1.6));
+        if (uVisMode > 0.5) {
+          vec3 nTop = texture2D(uNormalAtlas, vTopUv).rgb;
+          vec3 nSide = texture2D(uNormalAtlas, vSideUv).rgb;
+          vec3 nVis = nTop * wTop + nSide * wSide;
+          diffuseColor.rgb = mix(nVis * creviceAO, vec3(creviceAO), 0.35);
+        } else {
+          diffuseColor.rgb *= alb * creviceAO;
+        }
+      `)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        vec3 anR = abs(normalize(vObjNormal));
+        float wtR = pow(max(anR.y, 0.001), 1.8);
+        float wsR = pow(max(anR.x + 0.55 * anR.z, 0.001), 1.8);
+        float sumR = max(wtR + wsR, 0.001);
+        vec3 ormR = (texture2D(uOrmAtlas, vTopUv).rgb * wtR + texture2D(uOrmAtlas, vSideUv).rgb * wsR) / sumR;
+        // Modulate base roughness with 2.5D roughness + GPU dFdx/dFdy LEADR broadening
+        float dnx = length(dFdx(vNormal));
+        float dny = length(dFdy(vNormal));
+        float leadrVar = clamp((dnx * dnx + dny * dny) * 0.65, 0.0, 0.25);
+        roughnessFactor = clamp(sqrt(mix(roughnessFactor * roughnessFactor, ormR.g * ormR.g, 0.55) + leadrVar), 0.14, 0.94);
+      `)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        vec3 anN = abs(normalize(vObjNormal));
+        float wtN = pow(max(anN.y, 0.001), 1.8);
+        float wsN = pow(max(anN.x + 0.55 * anN.z, 0.001), 1.8);
+        float sumN = max(wtN + wsN, 0.001);
+        vec3 nMapT = texture2D(uNormalAtlas, vTopUv).rgb * 2.0 - 1.0;
+        vec3 nMapS = texture2D(uNormalAtlas, vSideUv).rgb * 2.0 - 1.0;
+        vec3 nMap = (nMapT * wtN + nMapS * wsN) / sumN;
+        vec3 dPdx = dFdx(vViewPosition);
+        vec3 dPdy = dFdy(vViewPosition);
+        vec2 dUdx = dFdx(vTopUv * wtN + vSideUv * wsN);
+        vec2 dUdy = dFdy(vTopUv * wtN + vSideUv * wsN);
+        vec3 tVec = normalize(dPdx * dUdy.y - dPdy * dUdx.y + vec3(1e-5, 0.0, 0.0));
+        vec3 bVec = normalize(cross(normal, tVec));
+        normal = normalize(normal + (tVec * nMap.x + bVec * nMap.y) * 0.36 * uNormalStrength);
+      `);
+  };
+  return mat;
+}
+
+function loadTex(url) {
+  if (texCache[url]) return Promise.resolve(texCache[url]);
+  return new Promise((resolve, reject) => {
+    texLoader.load(url, (t) => {
+      t.flipY = false;
+      t.wrapS = THREE.ClampToEdgeWrapping;
+      t.wrapT = THREE.ClampToEdgeWrapping;
+      t.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
+      texCache[url] = t;
+      resolve(t);
+    }, undefined, reject);
+  });
+}
+
+async function setEnvironment(envId) {
+  state.env = envId;
+  if (currentEnvObj) {
+    scene.remove(currentEnvObj.group);
+    if (currentEnvObj.dispose) currentEnvObj.dispose();
+    currentEnvObj = null;
+  }
+  const hdriMap = {
+    puresky: '../media/hdri/kloppenheim_06_puresky_1k.hdr',
+    cyclorama: '../media/hdri/cyclorama_hard_light_1k.hdr',
+  };
+  if (hdriMap[envId]) {
+    floorMesh.visible = true;
+    const url = hdriMap[envId];
+    if (!hdriCache[url]) {
+      const hdrTex = await new Promise((res, rej) => rgbeLoader.load(url, res, undefined, rej));
+      const envRT = pmrem.fromEquirectangular(hdrTex);
+      hdrTex.mapping = THREE.EquirectangularReflectionMapping;
+      hdriCache[url] = { envMap: envRT.texture, bg: hdrTex };
+    }
+    scene.environment = hdriCache[url].envMap;
+    scene.background = hdriCache[url].bg;
+    scene.backgroundBlurriness = envId === 'cyclorama' ? 0.12 : 0.04;
+    state.hdriLoaded = envId;
+    document.getElementById('stHdri').textContent = envId === 'puresky' ? 'Kloppenheim Sky CC0' : 'Cyclorama Studio CC0';
+  } else {
+    floorMesh.visible = false;
+    scene.backgroundBlurriness = 0.0;
+    currentEnvObj = buildPhotorealEnvironment(scene, renderer, envId === 'ocean' ? 'ocean' : 'canyon', {});
+    scene.add(currentEnvObj.group);
+    if (currentEnvObj.pmremEnv) scene.environment = currentEnvObj.pmremEnv;
+    state.hdriLoaded = envId;
+    document.getElementById('stHdri').textContent = envId === 'ocean' ? 'Nimitz Carrier + Gerstner' : 'Triplanar Alpine Canyon';
+  }
+  document.querySelectorAll('#envBtns button').forEach(b => b.classList.toggle('active', b.dataset.env === envId));
+}
+
+async function loadAircraft(aid) {
+  state.jet = aid;
+  state.ready = false;
+  if (currentModel) { scene.remove(currentModel); currentModel = null; }
+  if (reliefGuideObj) { reliefGuideObj.visible = false; }
+
+  const meta = AIRCRAFT_META[aid];
+  if (!modelCache[aid]) {
+    const [gltf, albTex, nrmTex, ormTex] = await Promise.all([
+      new Promise((res, rej) => gltfLoader.load(`./models/${aid}_real_cad.glb`, res, undefined, rej)),
+      loadTex(`./models/${aid}_25d_albedo.jpg`),
+      loadTex(`./models/${aid}_25d_normal.jpg`),
+      loadTex(`./models/${aid}_25d_orm.jpg`),
+    ]);
+
+    const root = gltf.scene;
+    const dualMat = createDualOrthoMaterial(aid, albTex, nrmTex, ormTex);
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: meta.glass,
+      metalness: 0.12,
+      roughness: 0.06,
+      transmission: 0.58,
+      transparent: true,
+      opacity: meta.glassOp,
+      ior: 1.52,
+      iridescence: 0.72,
+      iridescenceIOR: 1.45,
+      envMapIntensity: 1.8,
+      side: THREE.DoubleSide,
+    });
+    const nozzleMat = new THREE.MeshPhysicalMaterial({
+      color: 0x262930,
+      metalness: 0.88,
+      roughness: 0.34,
+      iridescence: 0.12,
+      iridescenceIOR: 1.32,
+      iridescenceThicknessRange: [110, 210],
+      envMapIntensity: 1.35,
+      side: THREE.DoubleSide,
+    });
+    const interiorMat = new THREE.MeshStandardMaterial({
+      color: 0x161920,
+      metalness: 0.22,
+      roughness: 0.78,
+      side: THREE.DoubleSide,
+    });
+
+    let tris = 0;
+    root.traverse((obj) => {
+      if (obj.isMesh) {
+        obj.castShadow = true;
+        obj.receiveShadow = true;
+        const mname = (obj.material && obj.material.name || '').toLowerCase();
+        if (mname.includes('glass')) obj.material = glassMat;
+        else if (mname.includes('nozzle')) obj.material = nozzleMat;
+        else if (mname.includes('interior')) obj.material = interiorMat;
+        else obj.material = dualMat;
+        const idx = obj.geometry.index;
+        tris += idx ? idx.count / 3 : obj.geometry.attributes.position.count / 3;
+      }
+    });
+    modelCache[aid] = { root, tris: Math.round(tris) };
+  }
+
+  currentModel = modelCache[aid].root;
+  currentModel.position.set(0, 0, 0);
+  scene.add(currentModel);
+  state.triangles = modelCache[aid].tris;
+
+  // Load SR-71 2.5D relief guide mesh lazily if mode == 'relief'
+  await applySurfaceMode(state.mode);
+  applyCameraPreset(state.cam);
+
+  document.getElementById('stName').textContent = meta.name;
+  document.getElementById('stSrc').textContent = meta.src;
+  document.getElementById('stTris').textContent = `${state.triangles.toLocaleString()} tris`;
+  document.getElementById('stDims').textContent = meta.dims;
+  document.querySelectorAll('#fleetBtns button').forEach(b => b.classList.toggle('active', b.dataset.jet === aid));
+  state.ready = true;
+}
+
+async function applySurfaceMode(mode) {
+  state.mode = mode;
+  for (const u of shaderUniformRefs) {
+    u.uVisMode.value = mode === 'crevice' ? 1.0 : 0.0;
+  }
+  if (mode === 'relief') {
+    if (!reliefGuideObj) {
+      const [gltf, albTex] = await Promise.all([
+        new Promise((res, rej) => gltfLoader.load('./models/sr71_25d_relief_guide.glb', res, undefined, rej)),
+        loadTex('./models/sr71_25d_albedo.jpg'),
+      ]);
+      albTex.colorSpace = THREE.SRGBColorSpace;
+      reliefGuideObj = gltf.scene;
+      reliefGuideObj.traverse((o) => {
+        if (o.isMesh) {
+          o.material = new THREE.MeshStandardMaterial({
+            map: albTex, metalness: 0.45, roughness: 0.38, side: THREE.DoubleSide,
+          });
+        }
+      });
+      scene.add(reliefGuideObj);
+    }
+    const meta = AIRCRAFT_META[state.jet];
+    reliefGuideObj.visible = true;
+    reliefGuideObj.position.set(meta.radius * 0.95, -0.5, 0);
+    if (currentModel) currentModel.position.set(-meta.radius * 0.42, 0, 0);
+  } else {
+    if (reliefGuideObj) reliefGuideObj.visible = false;
+    if (currentModel) currentModel.position.set(0, 0, 0);
+  }
+  document.querySelectorAll('#modeBtns button').forEach(b => b.classList.toggle('active-gold', b.dataset.mode === mode));
+}
+
+function applyCameraPreset(camId) {
+  state.cam = camId;
+  const r = AIRCRAFT_META[state.jet].radius;
+  const presets = {
+    hero:    { pos: [r * 0.92, r * 0.36, -r * 0.98], tgt: [0, 0.2, 0] },
+    cockpit: { pos: [r * 0.28, r * 0.20, -r * 0.56], tgt: [0, 0.45, -r * 0.28] },
+    nozzle:  { pos: [r * 0.38, r * 0.16, r * 0.92],  tgt: [0, 0.15, r * 0.48] },
+    top:     { pos: [0.01, r * 1.95, 0.01],          tgt: [0, 0, 0] },
+    side:    { pos: [r * 1.65, r * 0.08, 0],         tgt: [0, 0.1, 0] },
+  };
+  const p = presets[camId] || presets.hero;
+  camera.position.set(p.pos[0], p.pos[1], p.pos[2]);
+  controls.target.set(p.tgt[0], p.tgt[1], p.tgt[2]);
+  controls.update();
+  document.querySelectorAll('#camBtns button').forEach(b => b.classList.toggle('active', b.dataset.cam === camId));
+}
+
+document.querySelectorAll('#fleetBtns button').forEach(b => b.addEventListener('click', () => loadAircraft(b.dataset.jet)));
+document.querySelectorAll('#modeBtns button').forEach(b => b.addEventListener('click', () => applySurfaceMode(b.dataset.mode)));
+document.querySelectorAll('#camBtns button').forEach(b => b.addEventListener('click', () => applyCameraPreset(b.dataset.cam)));
+document.querySelectorAll('#envBtns button').forEach(b => b.addEventListener('click', () => setEnvironment(b.dataset.env)));
+
+document.getElementById('normalSlider').addEventListener('input', (e) => {
+  state.normalStrength = parseFloat(e.target.value);
+  document.getElementById('normalVal').textContent = state.normalStrength.toFixed(2);
+  for (const u of shaderUniformRefs) u.uNormalStrength.value = state.normalStrength;
+});
+document.getElementById('creviceSlider').addEventListener('input', (e) => {
+  state.creviceStrength = parseFloat(e.target.value);
+  document.getElementById('creviceVal').textContent = state.creviceStrength.toFixed(2);
+  for (const u of shaderUniformRefs) u.uCreviceStrength.value = state.creviceStrength;
+});
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+window.__TELEION_REALCAD__ = {
+  setAircraft: (id) => loadAircraft(id),
+  setMode: (m) => applySurfaceMode(m),
+  setCamera: (c) => applyCameraPreset(c),
+  setOrbitPose: (azimRad, elevRad, distScale = 1.26) => {
+    const r = (AIRCRAFT_META[state.jet] ? AIRCRAFT_META[state.jet].radius : 14.0) * distScale;
+    const x = Math.sin(azimRad) * Math.cos(elevRad) * r;
+    const y = Math.sin(elevRad) * r;
+    const z = -Math.cos(azimRad) * Math.cos(elevRad) * r;
+    camera.position.set(x, y, z);
+    controls.target.set(0, 0.15, 0);
+    controls.update();
+    renderer.render(scene, camera);
+  },
+  setEnvironment: (e) => setEnvironment(e),
+  getState: () => ({ ...state, isWebGL2: renderer.capabilities.isWebGL2 }),
+};
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const elapsed = clock.elapsedTime;
+  if (currentEnvObj && currentEnvObj.update) currentEnvObj.update(dt, elapsed, camera.position);
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+await setEnvironment('puresky');
+await loadAircraft('sr71');
+animate();
+</script>
+</body>
+</html>

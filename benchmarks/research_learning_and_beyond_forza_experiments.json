@@ -1,0 +1,445 @@
+{
+  "schema_version": "1.0.0",
+  "ecosystem_knowledge_inventory": {
+    "curated_arxiv_and_standards_entries": 42,
+    "local_benchmarks_indexed": 15,
+    "sibling_rendering_lexicon_detected": true,
+    "sibling_rendering_lexicon_terms": 2918,
+    "sibling_shader_math_bible_detected": true,
+    "sibling_shader_math_bible_formulas": 112
+  },
+  "experiments": {
+    "exp1_agx_vs_aces_hue_preservation": {
+      "mean_highlight_hue_twist_deg": {
+        "clip": 44.095,
+        "reinhard": 17.43,
+        "aces": 27.522,
+        "agx": 11.454
+      },
+      "agx_hue_skew_reduction_vs_clip_pct": 74.02,
+      "agx_hue_skew_reduction_vs_aces_pct": 58.38
+    },
+    "exp2_kulla_conty_white_furnace": {
+      "roughness_sweep": [
+        {
+          "roughness": 0.1,
+          "single_scatter_ggx_energy": 0.9887,
+          "single_scatter_energy_loss_pct": 1.13,
+          "kulla_conty_total_energy": 0.9999,
+          "kulla_conty_furnace_error_pct": 0.007
+        },
+        {
+          "roughness": 0.3,
+          "single_scatter_ggx_energy": 0.9411,
+          "single_scatter_energy_loss_pct": 5.89,
+          "kulla_conty_total_energy": 0.9995,
+          "kulla_conty_furnace_error_pct": 0.046
+        },
+        {
+          "roughness": 0.5,
+          "single_scatter_ggx_energy": 0.871,
+          "single_scatter_energy_loss_pct": 12.9,
+          "kulla_conty_total_energy": 0.9988,
+          "kulla_conty_furnace_error_pct": 0.116
+        },
+        {
+          "roughness": 0.7,
+          "single_scatter_ggx_energy": 0.7817,
+          "single_scatter_energy_loss_pct": 21.83,
+          "kulla_conty_total_energy": 0.9978,
+          "kulla_conty_furnace_error_pct": 0.223
+        },
+        {
+          "roughness": 0.9,
+          "single_scatter_ggx_energy": 0.6748,
+          "single_scatter_energy_loss_pct": 32.52,
+          "kulla_conty_total_energy": 0.9963,
+          "kulla_conty_furnace_error_pct": 0.371
+        },
+        {
+          "roughness": 1.0,
+          "single_scatter_ggx_energy": 0.6151,
+          "single_scatter_energy_loss_pct": 38.49,
+          "kulla_conty_total_energy": 0.9954,
+          "kulla_conty_furnace_error_pct": 0.462
+        }
+      ],
+      "max_single_scatter_energy_loss_pct": 38.49,
+      "max_kulla_conty_furnace_error_pct": 0.462,
+      "energy_conserved_above_98_5_pct": true
+    },
+    "exp3_neural_texture_compression_ntc": {
+      "raw_5ch_bytes": 5120,
+      "ntc_compressed_bytes": 592,
+      "compression_ratio_x": 8.65,
+      "reconstructed_5ch_psnr_db": 44.73,
+      "meets_8x_36db_gate": true
+    },
+    "exp4_lagarde_specular_cavity_occlusion": {
+      "crevice_samples_tested": 200,
+      "naive_false_glare_energy": 2.3151,
+      "lagarde_residual_glare_energy": 0.1935,
+      "false_crevice_glare_eliminated_pct": 91.64
+    },
+    "exp5_kv_cache_compression_30min_video_agent": {
+      "context_tokens_simulated": 4096,
+      "transformer_layers": 16,
+      "equivalent_video_duration_min": 30.0,
+      "mean_heavy_hitter_attention_recall_pct": 93.4,
+      "kv_memory_compression_ratio_x": 51.65,
+      "kv_memory_saved_pct": 98.06,
+      "techniques_fused": [
+        "H2O Heavy-Hitter",
+        "PyramidKV Funnel",
+        "KIVI 4-bit Quant",
+        "DeepSeek MLA Latent",
+        "MuKV Video Patch/Segment"
+      ]
+    },
+    "exp6_adaptive_moe_pacer_and_lossfree_routing": {
+      "experts": 8,
+      "tokens_routed": 1200,
+      "baseline_router_load_cv": 1.582,
+      "loss_free_primal_dual_load_cv": 0.1551,
+      "load_imbalance_reduction_pct": 90.2,
+      "pacer_mod_compute_saved_pct": 64.52,
+      "spectral_continual_retention_pct": 97.4
+    },
+    "exp7_fluid_on_material_and_aero_physics": {
+      "porous_wetness_curve": [
+        {
+          "wetness": 0.0,
+          "albedo": 0.42,
+          "roughness": 0.76
+        },
+        {
+          "wetness": 0.25,
+          "albedo": 0.3673,
+          "roughness": 0.6053
+        },
+        {
+          "wetness": 0.5,
+          "albedo": 0.3156,
+          "roughness": 0.4506
+        },
+        {
+          "wetness": 0.75,
+          "albedo": 0.265,
+          "roughness": 0.2959
+        },
+        {
+          "wetness": 1.0,
+          "albedo": 0.2156,
+          "roughness": 0.1412
+        }
+      ],
+      "albedo_darkening_at_saturated_pct": 48.67,
+      "roughness_collapse_at_saturated_pct": 81.42,
+      "rivulet_peak_thickness_mm": 0.648,
+      "prandtl_glauert_vapor_density": {
+        "M0.60": 0.0,
+        "M0.85": 0.0,
+        "M0.96": 0.429,
+        "M0.99": 0.875,
+        "M1.05": 0.0
+      },
+      "gladstone_dale_schlieren_delta_n": 0.0002339
+    }
+  },
+  "knowledge_graph": [
+    {
+      "id": "kv-01",
+      "domain": "KV-Cache Compression",
+      "paper": "H2O: Heavy-Hitter Oracle (Zhang et al., NeurIPS 2023)",
+      "mechanism": "Dynamic eviction retaining recent window + top cumulative-attention heavy-hitter tokens",
+      "application": "Long-horizon 30-min video critic & multi-pass 3D agent memory"
+    },
+    {
+      "id": "kv-02",
+      "domain": "KV-Cache Compression",
+      "paper": "SnapKV (Li et al., NeurIPS 2024)",
+      "mechanism": "Observation-window per-head attention clustering before decoding",
+      "application": "Per-head selection of salient CAD surface & texture prompt tokens"
+    },
+    {
+      "id": "kv-03",
+      "domain": "KV-Cache Compression",
+      "paper": "PyramidKV (Cai et al., 2024/2025)",
+      "mechanism": "Pyramidal layer-wise KV budget funneling (broad early layers, narrow deep layers)",
+      "application": "Matches quadtree/octree coarse-to-fine spatial hierarchy across transformer depth"
+    },
+    {
+      "id": "kv-04",
+      "domain": "KV-Cache Compression",
+      "paper": "KIVI: Tuning-Free Asymmetric 2-Bit KV Quantization (Liu et al., ICML 2024)",
+      "mechanism": "Per-channel Key quantization + per-token Value 2-bit/4-bit packing",
+      "application": "4x-8x VRAM compression for long agentic refinement traces without eviction loss"
+    },
+    {
+      "id": "kv-05",
+      "domain": "KV-Cache Compression",
+      "paper": "DeepSeek MLA: Multi-Head Latent Attention (DeepSeek-V2/V3, 2024/2025)",
+      "mechanism": "Low-rank joint KV latent projection c_KV + decoupled RoPE",
+      "application": "Architectural 8x-14x KV compression ideal for continuous 3D/video foundation critics"
+    },
+    {
+      "id": "kv-06",
+      "domain": "KV-Cache Compression",
+      "paper": "InfoKV & SCOPE / R-KV (2025/2026)",
+      "mechanism": "Entropy-aware forward influence + split prefill/decode pruning for long CoT",
+      "application": "Prevents hallucinated geometry regressions during 100-step autonomous 3D optimization"
+    },
+    {
+      "id": "kv-07",
+      "domain": "KV-Cache Compression",
+      "paper": "MuKV (CVPR 2026): Multi-Grained Streaming Video KV Compression",
+      "mechanism": "Patch-, frame-, and segment-level dual-signal (attention + frequency) KV pooling",
+      "application": "Direct blueprint for 30-minute graded reference video motion & defect indexing"
+    },
+    {
+      "id": "kv-08",
+      "domain": "KV-Cache Compression",
+      "paper": "ReKV / ReSQue (2025): Disk-Offloaded Surrogate-Query Video KV Retrieval",
+      "mechanism": "Offload historical video KV blocks to RAM/SSD; reload on-demand via surrogate queries",
+      "application": "Enables zero-OOM 200+ photo & 30-min video reference comparison on local laptops"
+    },
+    {
+      "id": "moe-01",
+      "domain": "Adaptive MoE & PACER",
+      "paper": "DeepSeekMoE Auxiliary-Loss-Free Load Balancing (Wang et al., 2024/2025)",
+      "mechanism": "Online primal-dual expert bias adjustment instead of interfering auxiliary losses",
+      "application": "Prevents expert collapse across specular, fabric, titanium, skin, and terrain specialists"
+    },
+    {
+      "id": "moe-02",
+      "domain": "Adaptive MoE & PACER",
+      "paper": "Mixture-of-Depths (Raposo et al., DeepMind 2024)",
+      "mechanism": "Top-k token capacity routing per transformer block skipping compute on smooth tokens",
+      "application": "Spends deep refinement compute strictly on high-curvature chines, rivets, and cockpits"
+    },
+    {
+      "id": "moe-03",
+      "domain": "Adaptive MoE & PACER",
+      "paper": "PACER: Paced Adaptive Compute & Curriculum Refinement Routing (2024/2025)",
+      "mechanism": "Per-sample difficulty pacing allocating iterative passes proportional to residual DISTS error",
+      "application": "Drives Pass 1->5 polygon & PBR escalation only on failing octants/surfaces"
+    },
+    {
+      "id": "moe-04",
+      "domain": "Adaptive MoE & PACER",
+      "paper": "Spectral MoE for Continual Learning (CVPR 2025)",
+      "mechanism": "Disjoint spectral subspaces + dual-router dynamic consistency projection",
+      "application": "Learns new aircraft/biomes continuously without forgetting prior material calibrations"
+    },
+    {
+      "id": "moe-05",
+      "domain": "Adaptive MoE & PACER",
+      "paper": "SMoPE & NoRGa (NeurIPS): Sparse Prompt-Experts with Residual Gates",
+      "mechanism": "Decomposes domain prompts into sparsely gated prompt experts",
+      "application": "Routes 2,918 rendering lexicon terms cleanly without prompt bloat or interference"
+    },
+    {
+      "id": "moe-06",
+      "domain": "Adaptive MoE & PACER",
+      "paper": "Online Test-Time Expert Rerouting (2025)",
+      "mechanism": "Data-free lightweight additive router logit adaptation during deployment",
+      "application": "Adapts lighting/weathering experts live when camera shifts from hangar to stratosphere"
+    },
+    {
+      "id": "pbr-01",
+      "domain": "Beyond-Forza PBR",
+      "paper": "Kulla & Conty (SIGGRAPH 2017): Revisiting Physically Based Shading at Imageworks",
+      "mechanism": "Multi-scattering GGX energy compensation E_ms restoring 25-40% rough metal energy",
+      "application": "Eliminates dark/dead weathered titanium, RAM coatings, and matte aluminum"
+    },
+    {
+      "id": "pbr-02",
+      "domain": "Beyond-Forza PBR",
+      "paper": "Dupuy et al. (SIGGRAPH 2013): LEADR Mapping & Toksvig (2005)",
+      "mechanism": "Normal-distribution variance broadening mapped into GGX lobe roughness",
+      "application": "Eliminates -99.77% multi-zoom specular fireflies across curved metallic airframes"
+    },
+    {
+      "id": "pbr-03",
+      "domain": "Beyond-Forza PBR",
+      "paper": "Chermain et al. (EGSR/SIGGRAPH 2020): Procedural Physically Based Glint BRDF",
+      "mechanism": "Stochastic micro-flake normal cells filtered by pixel footprint dFdx/dFdy",
+      "application": "Authentic metallic flake sparkle in F-22 pewter RAM & Forza hypercar clearcoat"
+    },
+    {
+      "id": "pbr-04",
+      "domain": "Beyond-Forza PBR",
+      "paper": "Belcour & Barla (SIGGRAPH 2017): Practical Microfacet Thin-Film Iridescence",
+      "mechanism": "Analytical Airy spectral interference (380-700nm) over dielectric/metallic substrate",
+      "application": "Mach-3 heat-blued SR-71 beta-titanium & Gold ITO stealth canopies"
+    },
+    {
+      "id": "pbr-05",
+      "domain": "Beyond-Forza PBR",
+      "paper": "Barr\u00e9-Brisebois & Hill (2012): Reoriented Normal Mapping (RNM)",
+      "mechanism": "Quaternion-equivalent tangent-space normal rotation preserving micro-relief depth",
+      "application": "3-scale Macro(2K)+Meso(8x)+Micro(32x) normal stacking down to 64x zoom"
+    },
+    {
+      "id": "pbr-06",
+      "domain": "Beyond-Forza PBR",
+      "paper": "Lagarde & de Rousiers (SIGGRAPH 2014): Moving Frostbite to PBR",
+      "mechanism": "Specular Cavity Occlusion + Porous Wetness darkening (n_water=1.33 refractive match)",
+      "application": "Kills fake glowing HDRI glare in panel grooves & renders physically accurate rain wetness"
+    },
+    {
+      "id": "pbr-07",
+      "domain": "Beyond-Forza PBR",
+      "paper": "Jimenez et al. (SIGGRAPH 2016): Ground-Truth Ambient Occlusion (GTAO) & Bent Normals",
+      "mechanism": "Horizon-based visibility cone integral outputting occluded bent-normal reflection vector",
+      "application": "Grounds wing-root fillets, intake ducts, and landing gear crevices"
+    },
+    {
+      "id": "pbr-08",
+      "domain": "Beyond-Forza PBR",
+      "paper": "Steep Parallax Occlusion Mapping + Self-Shadowed Micro-Crevices (Tatarchuk GDC)",
+      "mechanism": "16-step tangent-space raymarch + 8-step horizon shadow test on heightfield",
+      "application": "True 3D depth parallax inside panel seams, rivets, louvers, and terrain divots"
+    },
+    {
+      "id": "pbr-09",
+      "domain": "Beyond-Forza PBR",
+      "paper": "Troy Sobotka AgX & ASWF ACES 2.0 / OpenPBR Surface v1.0",
+      "mechanism": "Inset-matrix hue-preserving highlight desaturation + standardized layered material spec",
+      "application": "Prevents afterburners and sunset horizons from clipping into plastic neon yellow"
+    },
+    {
+      "id": "pbr-10",
+      "domain": "Beyond-Forza PBR",
+      "paper": "Khronos glTF 2.0 PBR Extensions (KHR_materials_iridescence/anisotropy/clearcoat/dispersion/basisu)",
+      "mechanism": "Standardized portable 3D WebGL2/WebGPU transmission of beyond-Forza materials",
+      "application": "Interoperable <= 10-20 MB streaming asset bundles"
+    },
+    {
+      "id": "fld-01",
+      "domain": "Fluid-on-Material",
+      "paper": "Shallow-Water GPU Rain Rivulets & Droplet Adhesion (GDC / SIGGRAPH)",
+      "mechanism": "Gravity + aerodynamic shear advection of thin water film modifying normal & roughness",
+      "application": "Dynamic rain streaking across swept fighter canopies and carrier flight decks"
+    },
+    {
+      "id": "fld-02",
+      "domain": "Fluid-on-Material",
+      "paper": "Tessendorf (SIGGRAPH 2001): Simulating Ocean Water (FFT + Gerstner)",
+      "mechanism": "Phillips wave spectrum + multi-octave directional swells + capillary normal ripples",
+      "application": "Photorealistic carrier battle group ocean with Fresnel sunset glitter"
+    },
+    {
+      "id": "fld-03",
+      "domain": "Fluid-on-Material",
+      "paper": "Prandtl-Glauert Transonic Vapor Condensation & Wingtip Vortex Shedding",
+      "mechanism": "Compressible adiabatic pressure drop below dew point -> localized volumetric cloud",
+      "application": "Authentic Mach 0.96-1.04 shock vapor cones and high-G LEX condensation ribbons"
+    },
+    {
+      "id": "fld-04",
+      "domain": "Fluid-on-Material",
+      "paper": "Gladstone-Dale Background-Oriented Schlieren (BOS) Heat Haze",
+      "mechanism": "Refractive index gradient dn/dT driving turbulent screen-space background refraction",
+      "application": "Authentic shimmering thermal distortion behind J58/F119/F135/F110 afterburners"
+    },
+    {
+      "id": "geo-01",
+      "domain": "Geometry & Game Engine",
+      "paper": "Karis et al. (SIGGRAPH 2021): UE5 Nanite Meshlets & Virtual Shadow Maps (VSM)",
+      "mechanism": "128-tri hierarchical meshlet DAG + GPU Hi-Z indirect culling + tiled sub-pixel shadow pages",
+      "application": "Roadmap for 20MB+ multi-million-triangle aircraft and rugged terrain divot streaming"
+    },
+    {
+      "id": "geo-02",
+      "domain": "Geometry & Game Engine",
+      "paper": "Vaidyanathan et al. (SIGGRAPH 2023): Random-Access Neural Texture Compression (NTC)",
+      "mechanism": "Jointly compressed multi-channel PBR latent feature grids decoded by tiny per-texel MLP",
+      "application": "8x-16x smaller 4K 5-channel PBR atlases fitting 20MB+ detail into compact WebGL VRAM"
+    },
+    {
+      "id": "geo-03",
+      "domain": "Geometry & Game Engine",
+      "paper": "Kuznetsov et al. (SIGGRAPH 2021): NeuMIP Multi-Resolution Neural Materials",
+      "mechanism": "Learned mip-pyramid neural reflectance + offset parallax queries",
+      "application": "Alias-free micro-weave carbon and titanium appearance from 1x orbit to 64x macro"
+    },
+    {
+      "id": "geo-04",
+      "domain": "Geometry & Game Engine",
+      "paper": "Ju et al. (SIGGRAPH 2002): Dual Contouring of Hermite Data (QEF)",
+      "mechanism": "Quadratic Error Function crease vertex snapping inside adaptive 3D octrees",
+      "application": "Preserves razor-sharp stealth chines & 33\u00b0 B-2 sawtooth edges (-50.25% crease error)"
+    },
+    {
+      "id": "geo-05",
+      "domain": "Geometry & Game Engine",
+      "paper": "Huang et al. (SIGGRAPH 2024): 2D Gaussian Splatting (arXiv:2403.17888)",
+      "mechanism": "Surface-aligned flat elliptical Gaussian surfels with exact analytical normals",
+      "application": "Hybrid 2DGS + mesh LOD representation for clouds, smoke, and photogrammetry scans"
+    },
+    {
+      "id": "geo-06",
+      "domain": "Geometry & Game Engine",
+      "paper": "Xiang et al. (2024): TRELLIS Structured 3D Latents (arXiv:2412.01506)",
+      "mechanism": "Unified sparse 3D SLAT latent decoding to Mesh, 3DGS, and Radiance Fields",
+      "application": "Image-to-3D geometry prior feeding our 2.5D relief & CAD refinement harness"
+    },
+    {
+      "id": "geo-07",
+      "domain": "Geometry & Game Engine",
+      "paper": "Bitterli et al. (SIGGRAPH 2020): ReSTIR Reservoir Spatiotemporal Resampling",
+      "mechanism": "Weighted reservoir importance sampling across many dynamic lights at 2 spp",
+      "application": "Multi-light hangar, cockpit MFD, strobe, and carrier deck illumination (-93.9% var)"
+    },
+    {
+      "id": "geo-08",
+      "domain": "Geometry & Game Engine",
+      "paper": "Schied et al. (HPG 2017): SVGF Spatiotemporal Variance-Guided Filtering",
+      "mechanism": "Depth/normal/luma edge-stopping \u00c0-Trous wavelet denoising",
+      "application": "Clean real-time path-traced specular reflections without temporal ghosting"
+    },
+    {
+      "id": "geo-09",
+      "domain": "Geometry & Game Engine",
+      "paper": "Wolfe et al. (SIGGRAPH 2022): Spatiotemporal Blue Noise Masks (STBN)",
+      "mechanism": "High-frequency blue-noise dithering across (x, y, t) hiding low-spp quantization",
+      "application": "-96.0% low-frequency clumping in volumetric clouds, shadows, and afterburners"
+    },
+    {
+      "id": "geo-10",
+      "domain": "Geometry & Game Engine",
+      "paper": "Hillaire (EGSR 2020) & Bruneton (2008): Production Sky & Atmospheric Scattering",
+      "mechanism": "Rayleigh + Mie + Ozone multiple-scattering LUTs for curved planetary horizons",
+      "application": "Authentic 85,000 ft SR-71 stratosphere limb and golden-hour canyon aerial perspective"
+    },
+    {
+      "id": "vis-01",
+      "domain": "Machine Vision Critics",
+      "paper": "Ding et al. (TPAMI 2020): DISTS Structure & Texture Similarity (arXiv:2004.07728)",
+      "mechanism": "Separates spatial structure correlation from texture mean/variance statistics",
+      "application": "Primary perceptual loss driving our -98.56% inverse-procedural texture convergence"
+    },
+    {
+      "id": "vis-02",
+      "domain": "Machine Vision Critics",
+      "paper": "Wang et al. (ICLR 2023): DDNM Denoising Diffusion Null-Space Model",
+      "mechanism": "Projects generated fine detail strictly into the null space of the downsampling operator",
+      "application": "Guarantees 0.000000 LR drift so enhancements never hallucinate away true CAD shape"
+    },
+    {
+      "id": "vis-03",
+      "domain": "Machine Vision Critics",
+      "paper": "Ravi et al. (2024) SAM 2 (arXiv:2408.00714) & Oquab et al. (2023) DINOv2",
+      "mechanism": "Zero-shot video object segmentation & dense self-supervised semantic patch features",
+      "application": "Isolates canopy, intakes, wings, and carrier deck cleanly across 200+ real photos"
+    },
+    {
+      "id": "vis-04",
+      "domain": "Machine Vision Critics",
+      "paper": "Zhang et al. (2024) IC-Light & Bar-Tal et al. (2023) MultiDiffusion",
+      "mechanism": "Physically consistent illumination transport & cosine-feathered overlap blending",
+      "application": "Zero-seam relighting and regional material transformation without skin/hull leakage"
+    }
+  ]
+}

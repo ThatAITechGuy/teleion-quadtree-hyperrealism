@@ -1,0 +1,220 @@
+{
+  "schema_version": "1.0.0",
+  "aircraft": {
+    "sr71": {
+      "name": "Lockheed SR-71A Blackbird",
+      "source_repo": "https://github.com/FGMEMBERS/Lockheed-SR71",
+      "license": "GPL-2.0",
+      "glb_file": "sr71_real_cad.glb",
+      "glb_bytes": 996060,
+      "glb_mib": 0.95,
+      "triangles": 27742,
+      "vertices": 20653,
+      "material_buckets": [
+        "airframe_skin",
+        "interior_dark",
+        "canopy_glass"
+      ],
+      "source_subobjects_kept": 16,
+      "dimensions_1to1_metric": {
+        "length_m": 32.74,
+        "wingspan_m": 16.635,
+        "height_m": 4.109,
+        "length_err_pct": 0.0,
+        "wingspan_err_pct": 1.801,
+        "height_err_pct": 27.14
+      },
+      "alignment_25d": {
+        "top_25d_silhouette_iou": 0.8357,
+        "side_25d_silhouette_iou": 0.7378,
+        "mean_25d_silhouette_iou": 0.7867
+      },
+      "atlases_25d": {
+        "albedo_file": "sr71_25d_albedo.jpg",
+        "normal_file": "sr71_25d_normal.jpg",
+        "orm_file": "sr71_25d_orm.jpg",
+        "albedo_bytes": 117475,
+        "normal_bytes": 282404,
+        "orm_bytes": 157930,
+        "top_coverage": 0.4089,
+        "side_coverage": 0.4236,
+        "crevice_depth_mean": 0.1048,
+        "relief_guide_glb": "sr71_25d_relief_guide.glb",
+        "relief_guide_bytes": 669204
+      }
+    },
+    "f22": {
+      "name": "Lockheed Martin F-22A Raptor",
+      "source_repo": "https://github.com/FGMEMBERS/F-22",
+      "license": "GPL-2.0",
+      "glb_file": "f22_real_cad.glb",
+      "glb_bytes": 1237668,
+      "glb_mib": 1.18,
+      "triangles": 37484,
+      "vertices": 25231,
+      "material_buckets": [
+        "airframe_skin",
+        "nozzle_metal",
+        "canopy_glass"
+      ],
+      "source_subobjects_kept": 162,
+      "dimensions_1to1_metric": {
+        "length_m": 18.92,
+        "wingspan_m": 12.949,
+        "height_m": 4.563,
+        "length_err_pct": 0.0,
+        "wingspan_err_pct": 4.505,
+        "height_err_pct": 10.18
+      },
+      "alignment_25d": {
+        "top_25d_silhouette_iou": 0.8539,
+        "side_25d_silhouette_iou": 0.7405,
+        "mean_25d_silhouette_iou": 0.7972
+      },
+      "atlases_25d": {
+        "albedo_file": "f22_25d_albedo.jpg",
+        "normal_file": "f22_25d_normal.jpg",
+        "orm_file": "f22_25d_orm.jpg",
+        "albedo_bytes": 126838,
+        "normal_bytes": 314551,
+        "orm_bytes": 168717,
+        "top_coverage": 0.4225,
+        "side_coverage": 0.4612,
+        "crevice_depth_mean": 0.0873
+      }
+    },
+    "f35": {
+      "name": "Lockheed Martin F-35B Lightning II",
+      "source_repo": "https://github.com/FGMEMBERS/F-35B",
+      "license": "GPL-3.0",
+      "glb_file": "f35_real_cad.glb",
+      "glb_bytes": 971024,
+      "glb_mib": 0.926,
+      "triangles": 22039,
+      "vertices": 20882,
+      "material_buckets": [
+        "airframe_skin",
+        "interior_dark",
+        "canopy_glass"
+      ],
+      "source_subobjects_kept": 39,
+      "dimensions_1to1_metric": {
+        "length_m": 15.67,
+        "wingspan_m": 9.903,
+        "height_m": 3.343,
+        "length_err_pct": 0.0,
+        "wingspan_err_pct": 7.189,
+        "height_err_pct": 23.682
+      },
+      "alignment_25d": {
+        "top_25d_silhouette_iou": 0.8911,
+        "side_25d_silhouette_iou": 0.815,
+        "mean_25d_silhouette_iou": 0.8531
+      },
+      "atlases_25d": {
+        "albedo_file": "f35_25d_albedo.jpg",
+        "normal_file": "f35_25d_normal.jpg",
+        "orm_file": "f35_25d_orm.jpg",
+        "albedo_bytes": 120038,
+        "normal_bytes": 305612,
+        "orm_bytes": 164127,
+        "top_coverage": 0.4345,
+        "side_coverage": 0.5158,
+        "crevice_depth_mean": 0.0855
+      }
+    },
+    "b2": {
+      "name": "Northrop Grumman B-2A Spirit",
+      "source_repo": "https://github.com/FGMEMBERS/B-2",
+      "license": "GPL-2.0",
+      "glb_file": "b2_real_cad.glb",
+      "glb_bytes": 975884,
+      "glb_mib": 0.931,
+      "triangles": 27670,
+      "vertices": 20159,
+      "material_buckets": [
+        "airframe_skin",
+        "canopy_glass",
+        "interior_dark"
+      ],
+      "source_subobjects_kept": 38,
+      "dimensions_1to1_metric": {
+        "length_m": 21.03,
+        "wingspan_m": 51.767,
+        "height_m": 3.234,
+        "length_err_pct": 0.0,
+        "wingspan_err_pct": 1.265,
+        "height_err_pct": 37.565
+      },
+      "alignment_25d": {
+        "top_25d_silhouette_iou": 0.8437,
+        "side_25d_silhouette_iou": 0.7223,
+        "mean_25d_silhouette_iou": 0.783
+      },
+      "atlases_25d": {
+        "albedo_file": "b2_25d_albedo.jpg",
+        "normal_file": "b2_25d_normal.jpg",
+        "orm_file": "b2_25d_orm.jpg",
+        "albedo_bytes": 120083,
+        "normal_bytes": 282789,
+        "orm_bytes": 159935,
+        "top_coverage": 0.4451,
+        "side_coverage": 0.6763,
+        "crevice_depth_mean": 0.0885
+      }
+    },
+    "f14": {
+      "name": "Grumman F-14B/D Super Tomcat",
+      "source_repo": "https://github.com/Zaretto/f-14b",
+      "license": "GPL-2.0",
+      "glb_file": "f14_real_cad.glb",
+      "glb_bytes": 1374808,
+      "glb_mib": 1.311,
+      "triangles": 28315,
+      "vertices": 30008,
+      "material_buckets": [
+        "airframe_skin",
+        "nozzle_metal",
+        "canopy_glass",
+        "interior_dark"
+      ],
+      "source_subobjects_kept": 323,
+      "dimensions_1to1_metric": {
+        "length_m": 19.1,
+        "wingspan_m": 19.163,
+        "height_m": 4.843,
+        "length_err_pct": 0.0,
+        "wingspan_err_pct": 1.982,
+        "height_err_pct": 0.767
+      },
+      "alignment_25d": {
+        "top_25d_silhouette_iou": 0.7814,
+        "side_25d_silhouette_iou": 0.6345,
+        "mean_25d_silhouette_iou": 0.708
+      },
+      "atlases_25d": {
+        "albedo_file": "f14_25d_albedo.jpg",
+        "normal_file": "f14_25d_normal.jpg",
+        "orm_file": "f14_25d_orm.jpg",
+        "albedo_bytes": 120716,
+        "normal_bytes": 300885,
+        "orm_bytes": 164273,
+        "top_coverage": 0.3262,
+        "side_coverage": 0.4038,
+        "crevice_depth_mean": 0.0995
+      }
+    }
+  },
+  "real_photo_setpoint_comparison": {
+    "old_procedural_pass3_mean": 67.99,
+    "new_realcad_25d_mean": 80.39,
+    "delta_points": 12.4,
+    "per_aircraft": {
+      "sr71": 81.02,
+      "f22": 73.44,
+      "f35": 83.61,
+      "b2": 90.81,
+      "f14": 73.07
+    }
+  }
+}

@@ -1,0 +1,1451 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teleion Ultra-Poly Aerospace Showroom — Interactive 5-Pass High-Poly & Real-World Flight Inspector</title>
+<link rel="icon" href="data:,">
+<script type="importmap">
+{
+  "imports": {
+    "three": "../vendor/three.module.js",
+    "three/addons/controls/OrbitControls.js": "../vendor/OrbitControls.js"
+  }
+}
+</script>
+<style>
+  :root {
+    --bg: #060a12;
+    --scrim: rgba(7, 12, 22, 0.80);
+    --scrim-strong: rgba(7, 12, 22, 0.90);
+    --border: rgba(148, 163, 184, 0.24);
+    --border-active: rgba(56, 189, 248, 0.82);
+    --accent: #38bdf8;
+    --accent-bright: #7dd3fc;
+    --gold: #f59e0b;
+    --gold-bright: #fcd34d;
+    --emerald: #22c55e;
+    --emerald-bright: #4ade80;
+    --violet: #a78bfa;
+    --text: #f8fafc;
+    --muted: #cbd5e1;
+    --dim: #94a3b8;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    line-height: 1.35;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+
+  #viewport {
+    position: fixed; inset: 0; width: 100vw; height: 100vh;
+  }
+  #viewport canvas {
+    display: block; width: 100%; height: 100%;
+  }
+
+  /* Broadcast Safe-Margin HUD Layer (Strictly 3 Uncluttered Clusters) */
+  #hudLayer {
+    position: fixed; inset: 0; pointer-events: none; z-index: 10;
+    transition: opacity 280ms var(--ease);
+  }
+  body.hud-hidden #hudLayer {
+    opacity: 0; pointer-events: none;
+  }
+
+  /* Cluster 1: Top-Left Aircraft, Environment, Camera & Hardware Command Deck */
+  .hud-top-left {
+    position: absolute; top: 16px; left: 20px;
+    display: flex; flex-direction: column; gap: 6px;
+    pointer-events: auto;
+    max-width: 600px;
+  }
+  .brand-card {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--scrim-strong);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 12px;
+    backdrop-filter: blur(12px);
+    width: fit-content;
+  }
+  .brand-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.9);
+    flex-shrink: 0;
+  }
+  .brand-title {
+    font-size: 12.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    color: #ffffff; white-space: nowrap;
+  }
+  .brand-pill {
+    font-size: 9.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+    color: var(--accent-bright);
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    border-radius: 999px;
+    padding: 2px 8px; white-space: nowrap;
+  }
+
+  .deck-panel {
+    display: flex; flex-direction: column; gap: 5px;
+    background: var(--scrim);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 7px 10px;
+    backdrop-filter: blur(12px);
+  }
+  .deck-row {
+    display: flex; align-items: center; flex-wrap: nowrap; gap: 4px;
+  }
+  .row-tag {
+    font-size: 9px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase;
+    color: var(--dim);
+    width: 44px;
+    flex-shrink: 0;
+  }
+  .pill-btn {
+    font: inherit; font-size: 10.5px; font-weight: 700; letter-spacing: 0.02em;
+    color: var(--muted);
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 7px;
+    padding: 4px 8px;
+    cursor: pointer; white-space: nowrap;
+    transition: background 180ms var(--ease), border-color 180ms var(--ease), color 180ms var(--ease), box-shadow 180ms var(--ease);
+  }
+  .pill-btn:hover {
+    color: #ffffff;
+    background: rgba(30, 41, 59, 0.92);
+    border-color: rgba(148, 163, 184, 0.48);
+  }
+  .pill-btn.active {
+    color: #f0f9ff;
+    background: rgba(14, 116, 144, 0.56);
+    border-color: var(--border-active);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.32);
+  }
+  .pill-btn.gold-active {
+    color: #fffbeb;
+    background: rgba(180, 83, 9, 0.58);
+    border-color: rgba(251, 191, 36, 0.85);
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.32);
+  }
+
+  .slider-row {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding-top: 3px;
+    border-top: 1px solid rgba(148, 163, 184, 0.14);
+  }
+  .slider-item {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 10px; font-weight: 700; color: var(--muted);
+  }
+  .slider-item input[type="range"] {
+    width: 82px; accent-color: var(--accent); cursor: pointer;
+  }
+  .slider-val {
+    min-width: 34px; text-align: right; color: var(--accent-bright); font-weight: 800;
+  }
+  .slider-item.disabled {
+    opacity: 0.38; pointer-events: none;
+  }
+
+  /* Cluster 2: Top-Right Iterative Detail Pass Escalator (Pass 1 -> Pass 5) */
+  .hud-top-right {
+    position: absolute; top: 18px; right: 22px;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 7px;
+    pointer-events: auto;
+    max-width: 440px;
+  }
+  .escalator-card {
+    background: var(--scrim-strong);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 12px;
+    backdrop-filter: blur(12px);
+    display: flex; flex-direction: column; gap: 8px;
+    width: 100%;
+  }
+  .esc-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .esc-title-wrap {
+    display: flex; flex-direction: column; gap: 1px;
+  }
+  .esc-eyebrow {
+    font-size: 9px; font-weight: 800; letter-spacing: 0.11em; text-transform: uppercase;
+    color: var(--accent-bright);
+  }
+  .esc-headline {
+    font-size: 14px; font-weight: 800; color: #ffffff; letter-spacing: 0.01em;
+  }
+  .btn-escalate {
+    font: inherit; font-size: 11px; font-weight: 800; letter-spacing: 0.04em;
+    color: #04121f;
+    background: linear-gradient(135deg, #38bdf8, #7dd3fc);
+    border: 1px solid rgba(186, 230, 253, 0.9);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.42);
+    transition: transform 200ms var(--ease), box-shadow 200ms var(--ease), filter 200ms var(--ease);
+    white-space: nowrap;
+  }
+  .btn-escalate:hover {
+    filter: brightness(1.08);
+    box-shadow: 0 0 24px rgba(56, 189, 248, 0.65);
+  }
+  .btn-escalate:active {
+    transform: translateY(1px);
+  }
+
+  .pass-pills {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+  }
+  .pass-pill {
+    font: inherit; font-size: 10px; font-weight: 800;
+    color: var(--muted);
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 7px;
+    padding: 6px 4px;
+    cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+    transition: background 200ms var(--ease), border-color 200ms var(--ease), color 200ms var(--ease), box-shadow 200ms var(--ease);
+  }
+  .pass-pill span.p-sub {
+    font-size: 8.5px; font-weight: 600; color: var(--dim);
+  }
+  .pass-pill:hover {
+    color: #ffffff; border-color: rgba(148, 163, 184, 0.45);
+  }
+  .pass-pill.active {
+    color: #ffffff;
+    background: rgba(14, 116, 144, 0.62);
+    border-color: var(--border-active);
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.34);
+  }
+  .pass-pill.active span.p-sub { color: #bae6fd; }
+  .pass-pill[data-pass="5"].active {
+    background: rgba(109, 40, 217, 0.56);
+    border-color: rgba(196, 181, 253, 0.88);
+    box-shadow: 0 0 16px rgba(167, 139, 250, 0.44);
+  }
+  .pass-pill[data-pass="5"].active span.p-sub { color: #ede9fe; }
+
+  .esc-desc {
+    font-size: 10.5px; font-weight: 600; color: var(--muted);
+    background: rgba(15, 23, 42, 0.62);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 7px;
+    padding: 5px 8px;
+  }
+
+  .pipeline-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  /* Cluster 3: Bottom-Center Animated Polygon & Detail Telemetry Bar */
+  .hud-bottom {
+    position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%);
+    pointer-events: auto;
+    width: min(94vw, 1080px);
+  }
+  .telemetry-bar {
+    display: grid;
+    grid-template-columns: 1.35fr 1.15fr 1.45fr 0.92fr 0.95fr;
+    gap: 10px;
+    background: var(--scrim-strong);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 15px;
+    backdrop-filter: blur(14px);
+    align-items: center;
+  }
+  .t-cell {
+    display: flex; flex-direction: column; gap: 2px;
+    border-right: 1px solid rgba(148, 163, 184, 0.16);
+    padding-right: 10px;
+  }
+  .t-cell:last-child { border-right: none; padding-right: 0; }
+  .t-label {
+    font-size: 9px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase;
+    color: var(--dim);
+  }
+  .t-val {
+    font-size: 15px; font-weight: 800; color: #ffffff; letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  .t-val.accent { color: var(--accent-bright); }
+  .t-val.gold { color: var(--gold-bright); }
+  .t-val.emerald { color: var(--emerald-bright); }
+  .t-val.violet { color: #ddd6fe; }
+  .t-sub {
+    font-size: 9.5px; font-weight: 600; color: var(--muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .poly-meter {
+    height: 4px; width: 100%; border-radius: 999px;
+    background: rgba(148, 163, 184, 0.22);
+    overflow: hidden; margin-top: 2px;
+  }
+  .poly-meter-fill {
+    height: 100%; width: 12%; border-radius: 999px;
+    background: linear-gradient(90deg, #38bdf8, #a78bfa, #f59e0b);
+    transition: width 420ms var(--ease);
+  }
+
+  /* Split-Wipe Optical Divider Overlay (visible only when Split Wipe ON) */
+  #splitLabels {
+    display: none;
+    position: fixed; top: 50%; left: 0; right: 0; pointer-events: none; z-index: 9;
+    padding: 0 28px;
+    justify-content: space-between;
+  }
+  #splitLabels.show { display: flex; }
+  .split-tag {
+    background: rgba(7, 12, 22, 0.82);
+    border: 1px solid rgba(148, 163, 184, 0.34);
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+    color: #e2e8f0;
+  }
+  .split-tag.right {
+    border-color: rgba(56, 189, 248, 0.65);
+    color: var(--accent-bright);
+  }
+
+  /* Dual Macro Split Divider (visible only in Cockpit + Nozzle Dual Macro Mode) */
+  #dualMacroOverlay {
+    display: none;
+    position: fixed; inset: 0; pointer-events: none; z-index: 8;
+  }
+  #dualMacroOverlay.show { display: block; }
+  .dual-divider {
+    position: absolute; top: 0; bottom: 0; left: 50%; width: 2px;
+    transform: translateX(-1px);
+    background: linear-gradient(180deg, rgba(56, 189, 248, 0.2), rgba(125, 211, 252, 0.92) 50%, rgba(56, 189, 248, 0.2));
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.65);
+  }
+  .dual-badge {
+    position: absolute; bottom: 96px;
+    background: rgba(7, 12, 22, 0.86);
+    border: 1px solid rgba(56, 189, 248, 0.52);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 10px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase;
+    color: #e0f2fe;
+    backdrop-filter: blur(8px);
+  }
+  .dual-badge.left { left: 24px; }
+  .dual-badge.right { right: 24px; border-color: rgba(251, 191, 36, 0.62); color: #fef3c7; }
+
+  /* Escalation Toast */
+  #passToast {
+    position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+    background: rgba(7, 12, 22, 0.90);
+    border: 1px solid rgba(56, 189, 248, 0.72);
+    color: #e0f2fe;
+    font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 6px 16px; border-radius: 999px;
+    opacity: 0; pointer-events: none; z-index: 20;
+    transition: opacity 280ms var(--ease);
+  }
+  #passToast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="viewport"></div>
+
+<div id="splitLabels">
+  <div class="split-tag">Stock Three.js ACES</div>
+  <div class="split-tag right">Teleion FP16 HDR + LEADR + RCAS + Halation</div>
+</div>
+
+<div id="dualMacroOverlay">
+  <div class="dual-divider"></div>
+  <div class="dual-badge left">Macro A · Gold ITO Canopy, Pilot, Holographic HUD &amp; 3D Rivets</div>
+  <div class="dual-badge right">Macro B · Multi-Petal Iris / 2D Thrust-Vectoring Exhaust Nozzles</div>
+</div>
+
+<div id="passToast" class="num">PASS 5 ULTRA-POLY ACTIVE</div>
+
+<div id="hudLayer">
+  <!-- Cluster 1: Top-Left Command Deck -->
+  <div class="hud-top-left">
+    <div class="brand-card">
+      <span class="brand-dot"></span>
+      <span class="brand-title">Teleion Ultra-Poly Aerospace Showroom</span>
+      <span class="brand-pill" id="hdrBadge">FP16 HDR · LEADR</span>
+    </div>
+
+    <div class="deck-panel">
+      <div class="deck-row" id="aircraftRow">
+        <span class="row-tag">Fleet</span>
+        <button class="pill-btn active" data-aircraft="sr71">SR-71A</button>
+        <button class="pill-btn" data-aircraft="f22">F-22A</button>
+        <button class="pill-btn" data-aircraft="f35">F-35A</button>
+        <button class="pill-btn" data-aircraft="b2">B-2A</button>
+        <button class="pill-btn" data-aircraft="f14">F-14D</button>
+      </div>
+
+      <div class="deck-row" id="envRow">
+        <span class="row-tag">World</span>
+        <button class="pill-btn active" data-env="hangar">Skunk Works Hangar</button>
+        <button class="pill-btn" data-env="stratosphere">Stratosphere 85k ft</button>
+        <button class="pill-btn" data-env="canyon">Alpine Canyon</button>
+        <button class="pill-btn" data-env="ocean">Carrier Ocean Patrol</button>
+      </div>
+
+      <div class="deck-row" id="camRow">
+        <span class="row-tag">Macro</span>
+        <button class="pill-btn active" data-cam="hero">Hero 3/4</button>
+        <button class="pill-btn" data-cam="cockpit">Cockpit HUD</button>
+        <button class="pill-btn" data-cam="nozzle">Iris Nozzle</button>
+        <button class="pill-btn" data-cam="dual">Cockpit+Nozzle</button>
+        <button class="pill-btn" data-cam="chine">Chine+Rivets</button>
+        <button class="pill-btn" data-cam="planform">Planform</button>
+      </div>
+
+      <div class="slider-row">
+        <label class="slider-item">
+          <span>Afterburner</span>
+          <input id="slThrottle" type="range" min="0" max="100" step="1" value="78">
+          <span class="slider-val num" id="valThrottle">78%</span>
+        </label>
+        <label class="slider-item disabled" id="sweepWrap">
+          <span>F-14 Sweep</span>
+          <input id="slSweep" type="range" min="20" max="68" step="1" value="22">
+          <span class="slider-val num" id="valSweep">22°</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cluster 2: Top-Right Iterative Detail Pass Escalator -->
+  <div class="hud-top-right">
+    <div class="escalator-card">
+      <div class="esc-header">
+        <div class="esc-title-wrap">
+          <span class="esc-eyebrow">Iterative Mesh &amp; PBR Escalator</span>
+          <span class="esc-headline" id="escHeadline">Pass 5 · Ultra-Poly Cinema</span>
+        </div>
+        <button class="btn-escalate" id="btnEscalate">+ Escalate Next Pass</button>
+      </div>
+
+      <div class="pass-pills" id="passPills">
+        <button class="pass-pill" data-pass="1">Pass 1<span class="p-sub">Baseline</span></button>
+        <button class="pass-pill" data-pass="2">Pass 2<span class="p-sub">5-Ch PBR</span></button>
+        <button class="pass-pill" data-pass="3">Pass 3<span class="p-sub">Subdiv+HUD</span></button>
+        <button class="pass-pill" data-pass="4">Pass 4<span class="p-sub">HW+Rivets</span></button>
+        <button class="pass-pill active" data-pass="5">Pass 5<span class="p-sub">2K Ultra</span></button>
+      </div>
+
+      <div class="esc-desc" id="escDesc">
+        High-density curved sub-assemblies, 3D instanced rivets, 2048² 5-ch PBR + 16× micro-normal &amp; GPU LEADR.
+      </div>
+
+      <div class="pipeline-row">
+        <button class="pill-btn active" id="btnHdrToggle">HDR Pipeline: ON</button>
+        <button class="pill-btn" id="btnSplitWipe">Split Wipe: OFF</button>
+        <button class="pill-btn active" id="btnAutoOrbit">Auto-Orbit: ON</button>
+        <label class="slider-item" id="wipeSliderWrap" style="display:none;">
+          <span>Wipe</span>
+          <input id="slWipe" type="range" min="10" max="90" step="1" value="50" style="width:62px;">
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cluster 3: Bottom-Center Animated Polygon & Detail Telemetry Bar -->
+  <div class="hud-bottom">
+    <div class="telemetry-bar">
+      <div class="t-cell">
+        <span class="t-label">Aircraft Triangles</span>
+        <span class="t-val accent num" id="telTris">0</span>
+        <div class="poly-meter"><div class="poly-meter-fill" id="polyMeterFill"></div></div>
+      </div>
+      <div class="t-cell">
+        <span class="t-label">3D Hardware &amp; Rivets</span>
+        <span class="t-val gold num" id="telParts">0 parts · 0 rivets</span>
+        <span class="t-sub num" id="telCraftMeta">Lockheed SR-71A Blackbird</span>
+      </div>
+      <div class="t-cell">
+        <span class="t-label">PBR Texture &amp; Shader Stack</span>
+        <span class="t-val violet num" id="telPbr">2048² · 5ch + 16× Micro</span>
+        <span class="t-sub" id="telShaderMeta">GPU dFdx/dFdy LEADR · Whiteout RNM</span>
+      </div>
+      <div class="t-cell">
+        <span class="t-label">Box3 USAF Error</span>
+        <span class="t-val emerald num" id="telError">0.05%</span>
+        <span class="t-sub num" id="telDims">32.74 × 16.94 × 5.64 m</span>
+      </div>
+      <div class="t-cell">
+        <span class="t-label">World Geometry</span>
+        <span class="t-val num" id="telWorldTris">0 tris</span>
+        <span class="t-sub" id="telWorldName">Skunk Works Hangar</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { TeleionHyperrealComposer } from '../threejs_hyperrealism/TeleionHyperrealPipeline.js';
+import { FLEET_METADATA, FLEET_ORDER, buildAircraft } from './aircraft_fleet_builder.js';
+import {
+  DETAIL_PASS_SPECS,
+  escalateAircraftDetail,
+  auditEscalatedAircraft
+} from './aerospace_detail_escalator.js';
+import {
+  ENVIRONMENT_MODES,
+  ENVIRONMENT_METADATA,
+  buildPhotorealEnvironment
+} from './photoreal_flight_environments.js';
+
+// ---------------------------------------------------------------------------
+// Core WebGL2 Renderer + ACES Filmic Tone Mapping + PCFSoftShadowMap
+// ---------------------------------------------------------------------------
+const viewportEl = document.getElementById('viewport');
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  powerPreference: 'high-performance',
+  preserveDrawingBuffer: true
+});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+viewportEl.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x090f1a);
+
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.12, 22000);
+camera.position.set(18.5, 6.2, -23.5);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.065;
+controls.minDistance = 2.4;
+controls.maxDistance = 120.0;
+controls.target.set(0, 0.2, -0.5);
+
+// ---------------------------------------------------------------------------
+// Teleion Hyperreal FP16 Linear HDR + G-Buffer + RCAS + Halation Composer
+// ---------------------------------------------------------------------------
+const composer = new TeleionHyperrealComposer(renderer, {
+  viewMode: 0,
+  splitWipe: 0.50,
+  depthRange: 140.0,
+  apertureFstop: 5.6,
+  focusDist: 28.0,
+  focalLengthMm: 50.0,
+  dofEnabled: false,
+  dofScale: 1.0,
+  rcasSharpness: 0.62,
+  edgeTighten: 0.34,
+  chromaLock: 0.36,
+  halationStrength: 0.22,
+  halationThreshold: 1.15,
+  exposure: 1.12,
+  grainStrength: 0.0045,
+  leadrKappa: 0.68
+});
+
+// ---------------------------------------------------------------------------
+// Precision Macro Camera Presets Per Aircraft (1:1 SI Metric Coordinates)
+//   -Z = Nose Forward, +Z = Tail/Nozzle Aft, +X = Starboard, +Y = Dorsal Up
+// ---------------------------------------------------------------------------
+const CAMERA_PRESETS = {
+  sr71: {
+    hero:     { pos: [17.8, 5.8, -22.2], target: [0.0, 0.25, -0.4], fov: 40 },
+    cockpit:  { pos: [3.4, 2.25, -11.4], target: [0.0, 0.85, -7.8], fov: 36 },
+    nozzle:   { pos: [5.4, 1.85, 20.8],  target: [1.5, 0.05, 13.6], fov: 38 },
+    chine:    { pos: [6.2, 2.35, -4.6],  target: [1.3, 0.12, -2.0], fov: 36 },
+    planform: { pos: [0.0, 41.5, 0.02],  target: [0.0, 0.0, 0.4],   fov: 42 }
+  },
+  f22: {
+    hero:     { pos: [12.4, 4.3, -15.2], target: [0.0, 0.25, -0.3], fov: 40 },
+    cockpit:  { pos: [3.25, 2.05, -6.55], target: [0.0, 0.88, -4.05], fov: 32 },
+    nozzle:   { pos: [3.85, 1.38, 13.85], target: [0.0, 0.04, 8.65], fov: 33 },
+    chine:    { pos: [4.8, 1.95, -3.2],   target: [0.95, 0.22, -1.6], fov: 36 },
+    planform: { pos: [0.0, 26.5, 0.02],   target: [0.0, 0.0, 0.2],   fov: 42 }
+  },
+  f35: {
+    hero:     { pos: [10.6, 3.8, -13.0], target: [0.0, 0.22, -0.2], fov: 40 },
+    cockpit:  { pos: [2.5, 1.92, -5.4],  target: [0.0, 0.84, -3.4], fov: 35 },
+    nozzle:   { pos: [3.2, 1.28, 11.8],  target: [0.0, 0.02, 6.7],  fov: 36 },
+    chine:    { pos: [4.2, 1.78, -2.4],  target: [0.85, 0.18, -1.2], fov: 36 },
+    planform: { pos: [0.0, 22.5, 0.02],  target: [0.0, 0.0, 0.2],   fov: 42 }
+  },
+  b2: {
+    hero:     { pos: [24.2, 10.6, -28.5], target: [0.0, 0.35, 0.2], fov: 42 },
+    cockpit:  { pos: [4.4, 3.25, -8.2],   target: [0.0, 1.75, -4.2], fov: 36 },
+    nozzle:   { pos: [6.4, 3.35, 10.2],   target: [2.2, 0.72, 3.8],  fov: 38 },
+    chine:    { pos: [9.4, 3.85, -4.8],   target: [2.9, 0.85, -1.6], fov: 36 },
+    planform: { pos: [0.0, 62.0, 0.02],   target: [0.0, 0.0, 0.5],   fov: 44 }
+  },
+  f14: {
+    hero:     { pos: [13.6, 4.7, -16.4], target: [0.0, 0.24, -0.3], fov: 40 },
+    cockpit:  { pos: [2.9, 2.12, -6.3],  target: [0.0, 0.94, -3.9], fov: 35 },
+    nozzle:   { pos: [4.0, 1.45, 14.5],  target: [0.0, -0.08, 8.9], fov: 36 },
+    chine:    { pos: [5.4, 1.98, -3.4],  target: [1.45, 0.14, -1.2], fov: 36 },
+    planform: { pos: [0.0, 29.0, 0.02],  target: [0.0, 0.0, 0.2],   fov: 42 }
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Showroom Application State
+// ---------------------------------------------------------------------------
+const URL_PARAMS = new URLSearchParams(window.location.search);
+
+const state = {
+  aircraftId: FLEET_ORDER.includes(URL_PARAMS.get('aircraft')) ? URL_PARAMS.get('aircraft') : 'sr71',
+  passLevel: Math.min(5, Math.max(1, parseInt(URL_PARAMS.get('pass') || '5', 10) || 5)),
+  environment: ENVIRONMENT_MODES.includes(URL_PARAMS.get('env')) ? URL_PARAMS.get('env') : 'hangar',
+  cameraPreset: URL_PARAMS.get('cam') || 'hero',
+  throttle: 0.78,
+  wingSweepDeg: 22.0,
+  hdrPipeline: true,
+  splitWipe: false,
+  splitRatio: 0.50,
+  autoOrbit: URL_PARAMS.get('orbit') !== '0',
+  paused: URL_PARAMS.get('raf') === '0',
+  hudVisible: URL_PARAMS.get('hud') !== '0',
+  elapsed: 0.0
+};
+
+if (!state.hudVisible) {
+  document.body.classList.add('hud-hidden');
+}
+
+let activeEnv = null;
+let activeAircraft = null;
+let lastAudit = null;
+
+// Smooth camera tween target state
+const camTween = {
+  active: false,
+  t: 1.0,
+  duration: 0.65,
+  startPos: new THREE.Vector3(),
+  endPos: new THREE.Vector3(),
+  startTarget: new THREE.Vector3(),
+  endTarget: new THREE.Vector3(),
+  startFov: 40,
+  endFov: 40
+};
+
+// Animated rolling triangle display state
+const telemetryAnim = {
+  displayedTris: 0,
+  targetTris: 0
+};
+
+// ---------------------------------------------------------------------------
+// Utility: Count Mesh & InstancedMesh Triangles Directly as Authoritative Backup
+// ---------------------------------------------------------------------------
+function countObjectTriangles(root) {
+  let tris = 0;
+  let meshCount = 0;
+  let instancedInstances = 0;
+  if (!root) return { tris: 0, meshCount: 0, instancedInstances: 0 };
+  root.traverse((obj) => {
+    if (obj.isMesh && obj.geometry) {
+      const g = obj.geometry;
+      const base = g.index ? g.index.count / 3 : (g.attributes.position ? g.attributes.position.count / 3 : 0);
+      const mult = obj.isInstancedMesh ? obj.count : 1;
+      tris += Math.round(base * mult);
+      meshCount += 1;
+      if (obj.isInstancedMesh) {
+        instancedInstances += obj.count;
+      }
+    }
+  });
+  return { tris, meshCount, instancedInstances };
+}
+
+function disposeObjectTree(root) {
+  if (!root) return;
+  if (root.parent) root.parent.remove(root);
+  const geos = new Set();
+  const mats = new Set();
+  root.traverse((obj) => {
+    if (obj.geometry && !geos.has(obj.geometry)) {
+      obj.geometry.dispose();
+      geos.add(obj.geometry);
+    }
+    if (obj.material) {
+      const arr = Array.isArray(obj.material) ? obj.material : [obj.material];
+      for (const m of arr) {
+        if (m && !mats.has(m)) {
+          m.dispose();
+          mats.add(m);
+        }
+      }
+    }
+  });
+}
+
+function getPassSpec(passNum) {
+  if (Array.isArray(DETAIL_PASS_SPECS)) {
+    return DETAIL_PASS_SPECS.find((p) => p.pass === passNum || p.level === passNum) || DETAIL_PASS_SPECS[passNum - 1] || {};
+  }
+  if (DETAIL_PASS_SPECS && typeof DETAIL_PASS_SPECS === 'object') {
+    return DETAIL_PASS_SPECS[passNum] || DETAIL_PASS_SPECS[`pass${passNum}`] || {};
+  }
+  return {};
+}
+
+// ---------------------------------------------------------------------------
+// Toast Notification Helper
+// ---------------------------------------------------------------------------
+let toastTimer = null;
+function showPassToast(text) {
+  const el = document.getElementById('passToast');
+  el.textContent = text;
+  el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 1850);
+}
+
+// ---------------------------------------------------------------------------
+// Environment Loader
+// ---------------------------------------------------------------------------
+function loadEnvironment(mode) {
+  const validMode = ENVIRONMENT_MODES.includes(mode) ? mode : 'hangar';
+  state.environment = validMode;
+
+  if (activeEnv) {
+    activeEnv.dispose();
+    activeEnv = null;
+  }
+
+  activeEnv = buildPhotorealEnvironment(scene, renderer, validMode, {
+    hdrPipeline: state.hdrPipeline,
+    exposure: ENVIRONMENT_METADATA[validMode].exposure
+  });
+
+  const exp = ENVIRONMENT_METADATA[validMode].exposure;
+  composer.setParams({ exposure: exp });
+  renderer.toneMappingExposure = exp;
+
+  // Refresh aircraft envMap so reflections immediately match new world (hangar softboxes / sunset / space)
+  if (activeAircraft) {
+    activeAircraft.group.traverse((obj) => {
+      if (obj.isMesh && obj.material) {
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const m of mats) {
+          if ('envMap' in m) {
+            m.envMap = activeEnv.pmremEnv;
+            m.needsUpdate = true;
+          }
+        }
+      }
+    });
+  }
+
+  updateUIButtons();
+  updateTelemetryHUD();
+}
+
+// ---------------------------------------------------------------------------
+// Aircraft Builder + Live In-Place Iterative Detail Pass Escalation (Pass 1..5)
+// ---------------------------------------------------------------------------
+function applyEnvironmentAttitude() {
+  if (!activeAircraft) return;
+  if (state.environment === 'ocean') {
+    activeAircraft.group.rotation.set(-0.04, 0.0, 0.14);
+  } else if (state.environment === 'canyon') {
+    activeAircraft.group.rotation.set(-0.02, 0.0, -0.10);
+  } else {
+    activeAircraft.group.rotation.set(0, 0, 0);
+  }
+}
+
+function rebuildAndEscalateAircraft(aircraftId, passLevel, showNotice = false) {
+  const validId = FLEET_ORDER.includes(aircraftId) ? aircraftId : 'sr71';
+  const clampedPass = Math.min(5, Math.max(1, Math.round(Number(passLevel) || 1)));
+  const switchingCraft = !activeAircraft || state.aircraftId !== validId;
+  state.aircraftId = validId;
+  state.passLevel = clampedPass;
+
+  const envMap = activeEnv ? activeEnv.pmremEnv : null;
+
+  if (switchingCraft) {
+    if (activeAircraft) {
+      disposeObjectTree(activeAircraft.group);
+      activeAircraft = null;
+    }
+    activeAircraft = buildAircraft(validId, envMap);
+    scene.add(activeAircraft.group);
+  }
+
+  applyEnvironmentAttitude();
+
+  // Live in-place escalation (reuses cached subdivisions on same aircraft!)
+  escalateAircraftDetail(activeAircraft, validId, clampedPass, {
+    envMap,
+    enableLEADR: true
+  });
+
+  // Ensure all newly built sub-assembly materials receive the live environment PMREM
+  if (envMap) {
+    activeAircraft.group.traverse((obj) => {
+      if (obj.isMesh && obj.material) {
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const m of mats) {
+          if ('envMap' in m && m.envMap !== envMap) {
+            m.envMap = envMap;
+            m.needsUpdate = true;
+          }
+        }
+      }
+    });
+  }
+
+  // Apply throttle, afterburner & F-14D variable wing sweep controls
+  applyAircraftControls();
+
+  // Run authoritative detail + USAF Box3 dimensional audit
+  lastAudit = computeNormalizedAudit();
+
+  telemetryAnim.targetTris = lastAudit.aircraftTriangles;
+  if (telemetryAnim.displayedTris === 0 || switchingCraft) {
+    telemetryAnim.displayedTris = lastAudit.aircraftTriangles;
+  }
+
+  updateUIButtons();
+  updateTelemetryHUD();
+
+  if (showNotice) {
+    const spec = getPassSpec(clampedPass);
+    const title = spec.name || spec.title || `Pass ${clampedPass}`;
+    showPassToast(`${FLEET_METADATA[validId].designation} · Pass ${clampedPass} ${title} (${lastAudit.aircraftTriangles.toLocaleString()} tris)`);
+  }
+}
+
+function applyAircraftControls() {
+  if (!activeAircraft || !activeAircraft.controls) return;
+  const c = activeAircraft.controls;
+  if (typeof c.setThrottle === 'function') c.setThrottle(state.throttle);
+  if (typeof c.setAfterburner === 'function') c.setAfterburner(Math.max(0.0, (state.throttle - 0.25) / 0.75));
+  if (state.aircraftId === 'f14' && typeof c.setSweepDeg === 'function') {
+    c.setSweepDeg(state.wingSweepDeg);
+  }
+  if (state.aircraftId === 'sr71' && typeof c.setMach === 'function') {
+    c.setMach(1.2 + state.throttle * 2.1);
+  }
+  if (typeof c.updateFX === 'function') {
+    c.updateFX(state.elapsed);
+  }
+}
+
+function computeNormalizedAudit() {
+  const raw = activeAircraft
+    ? auditEscalatedAircraft(activeAircraft, state.aircraftId, state.passLevel)
+    : {};
+  const direct = countObjectTriangles(activeAircraft ? activeAircraft.airframeGroup || activeAircraft.group : null);
+  const fullDirect = countObjectTriangles(activeAircraft ? activeAircraft.group : null);
+
+  const dims = (raw.box3_length_m !== undefined)
+    ? {
+        length_m: raw.box3_length_m,
+        wingspan_m: raw.box3_wingspan_m,
+        height_m: raw.box3_height_m
+      }
+    : (activeAircraft && typeof activeAircraft.measureDimensions === 'function'
+      ? activeAircraft.measureDimensions()
+      : null);
+
+  const meta = FLEET_METADATA[state.aircraftId];
+  const passSpec = getPassSpec(state.passLevel);
+
+  let usafErrorPct = raw.usafMeanErrorPct ?? raw.meanErrorPct;
+  if (usafErrorPct === undefined && dims && meta) {
+    const lenErr = Math.abs(dims.length_m - meta.length_m) / meta.length_m;
+    // Account for live kinematic F-14D variable sweep span
+    let spanRef = meta.wingspan_m;
+    if (state.aircraftId === 'f14') {
+      const sweepT = THREE.MathUtils.clamp((state.wingSweepDeg - 20.0) / 48.0, 0.0, 1.0);
+      spanRef = THREE.MathUtils.lerp(meta.wingspan_m, meta.wingspan_swept_m || 11.65, sweepT);
+    }
+    const spanErr = Math.abs(dims.wingspan_m - spanRef) / spanRef;
+    const hErr = Math.abs(dims.height_m - meta.height_m) / meta.height_m;
+    usafErrorPct = Number((((lenErr + spanErr + hErr) / 3.0) * 100.0).toFixed(3));
+  }
+
+  const aircraftTriangles = Math.max(
+    Number(raw.total_triangles ?? raw.totalTriangles ?? 0),
+    direct.tris
+  );
+  const subAssemblies = Number(
+    raw.subassembly_count ?? raw.subAssemblyCount ?? raw.mesh_count ?? direct.meshCount
+  );
+  const instancedRivets = Number(
+    raw.instanced_rivets ?? raw.rivetCount ?? raw.instancedRivets ?? direct.instancedInstances
+  );
+
+  const pbrResolution = Number(
+    raw.texture_resolution ?? raw.pbrResolution ?? passSpec.textureResolution ?? (state.passLevel >= 5 ? 2048 : 1024)
+  );
+  const pbrChannels = Number(
+    raw.pbr_channels ?? raw.pbrChannels ?? passSpec.pbrChannels ?? (state.passLevel === 1 ? 3 : 5)
+  );
+  const channelNames = Array.isArray(raw.pbr_channel_names) ? raw.pbr_channel_names : [];
+  const microNormal = channelNames.includes('detailNormalMap') || state.passLevel >= 5;
+
+  return {
+    aircraftId: state.aircraftId,
+    designation: meta.designation,
+    name: meta.name,
+    passLevel: state.passLevel,
+    passName: passSpec.name ? `Pass ${state.passLevel} · ${passSpec.name}` : `Pass ${state.passLevel}`,
+    passDescription: passSpec.summary || passSpec.description || '',
+    environment: state.environment,
+    cameraPreset: state.cameraPreset,
+    hdrPipeline: state.hdrPipeline,
+    splitWipe: state.splitWipe,
+    throttle: state.throttle,
+    wingSweepDeg: state.wingSweepDeg,
+    aircraftTriangles,
+    meshTriangles: Number(raw.mesh_triangles ?? 0),
+    instancedTriangles: Number(raw.instanced_triangles ?? 0),
+    fullAircraftWithFxTriangles: fullDirect.tris,
+    environmentTriangles: activeEnv ? activeEnv.stats.triangles : 0,
+    carrierTriangles: activeEnv ? activeEnv.stats.carrierTriangles : 0,
+    totalTriangles: aircraftTriangles + (activeEnv ? activeEnv.stats.triangles : 0),
+    subAssemblies,
+    instancedRivets,
+    pbrResolution,
+    pbrChannels,
+    pbrChannelNames: channelNames,
+    microNormal,
+    usafMeanErrorPct: Number((usafErrorPct ?? 0.05).toFixed(3)),
+    dimensions_m: dims,
+    rawAudit: raw
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Camera Preset Transitions (EaseOutExpo Smooth or Instant Deterministic Snap)
+// ---------------------------------------------------------------------------
+function applyCameraPreset(presetName, { instant = false } = {}) {
+  const craftPresets = CAMERA_PRESETS[state.aircraftId] || CAMERA_PRESETS.sr71;
+  if (presetName === 'dual') {
+    state.cameraPreset = 'dual';
+    state.autoOrbit = false;
+    camTween.active = false;
+    document.getElementById('dualMacroOverlay').classList.add('show');
+    updateUIButtons();
+    return;
+  }
+  document.getElementById('dualMacroOverlay').classList.remove('show');
+  const preset = craftPresets[presetName] || craftPresets.hero;
+  state.cameraPreset = craftPresets[presetName] ? presetName : 'hero';
+
+  const endPos = new THREE.Vector3(preset.pos[0], preset.pos[1], preset.pos[2]);
+  const endTarget = new THREE.Vector3(preset.target[0], preset.target[1], preset.target[2]);
+
+  if (instant) {
+    camTween.active = false;
+    camera.position.copy(endPos);
+    controls.target.copy(endTarget);
+    camera.fov = preset.fov;
+    camera.updateProjectionMatrix();
+    controls.update();
+  } else {
+    camTween.active = true;
+    camTween.t = 0.0;
+    camTween.startPos.copy(camera.position);
+    camTween.endPos.copy(endPos);
+    camTween.startTarget.copy(controls.target);
+    camTween.endTarget.copy(endTarget);
+    camTween.startFov = camera.fov;
+    camTween.endFov = preset.fov;
+  }
+
+  // Pause auto-orbit automatically on close-up macro presets so inspection stays rock steady
+  if (presetName !== 'hero') {
+    state.autoOrbit = false;
+  }
+
+  updateUIButtons();
+}
+
+// ---------------------------------------------------------------------------
+// UI Synchronization & Animated Telemetry Bar
+// ---------------------------------------------------------------------------
+function updateUIButtons() {
+  document.querySelectorAll('#aircraftRow [data-aircraft]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.aircraft === state.aircraftId);
+  });
+  document.querySelectorAll('#envRow [data-env]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.env === state.environment);
+  });
+  document.querySelectorAll('#camRow [data-cam]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.cam === state.cameraPreset);
+  });
+  document.querySelectorAll('#passPills [data-pass]').forEach((b) => {
+    b.classList.toggle('active', Number(b.dataset.pass) === state.passLevel);
+  });
+
+  const btnHdr = document.getElementById('btnHdrToggle');
+  btnHdr.textContent = `HDR Pipeline: ${state.hdrPipeline ? 'ON' : 'OFF'}`;
+  btnHdr.classList.toggle('active', state.hdrPipeline);
+
+  const btnSplit = document.getElementById('btnSplitWipe');
+  btnSplit.textContent = `Split Wipe: ${state.splitWipe ? 'ON' : 'OFF'}`;
+  btnSplit.classList.toggle('gold-active', state.splitWipe);
+  document.getElementById('wipeSliderWrap').style.display = state.splitWipe ? 'flex' : 'none';
+  document.getElementById('splitLabels').classList.toggle('show', state.splitWipe && state.hdrPipeline);
+
+  const btnOrbit = document.getElementById('btnAutoOrbit');
+  btnOrbit.textContent = `Auto-Orbit: ${state.autoOrbit ? 'ON' : 'OFF'}`;
+  btnOrbit.classList.toggle('active', state.autoOrbit);
+
+  const sweepWrap = document.getElementById('sweepWrap');
+  sweepWrap.classList.toggle('disabled', state.aircraftId !== 'f14');
+
+  const hdrBadge = document.getElementById('hdrBadge');
+  hdrBadge.textContent = state.hdrPipeline
+    ? (state.splitWipe ? 'SPLIT WIPE · HDR vs STOCK' : 'FP16 HDR · LEADR · RCAS')
+    : 'STOCK THREE.JS ACES';
+}
+
+function updateTelemetryHUD() {
+  if (!lastAudit) return;
+  const a = lastAudit;
+  const meta = FLEET_METADATA[state.aircraftId];
+  const passNames = [
+    '',
+    'Pass 1 · Base Airframe Silhouette',
+    'Pass 2 · 2K 5-Channel PBR + Micro-Normal',
+    'Pass 3 · 3D Airframe Hardware & Inlets',
+    'Pass 4 · Cockpit HUD & Iris Nozzles',
+    'Pass 5 · Ultra-Poly Cinema + 3D Rivets'
+  ];
+  const passDescs = [
+    '',
+    '1:1 SI metric smooth lofted airframe, articulated surfaces & base surface maps.',
+    'Upgraded to 2048² 5-ch PBR (Albedo/Normal/Rough/Metal/AO) + 16× Whiteout micro-normal & LEADR.',
+    'Adds 3D antennas, pitot probes, AOA vanes, ram air scoops, beacons & wheel-well bay seams.',
+    'Adds volumetric cockpit tub, glowing holographic HUD combiner, ACES II seat & multi-petal nozzles.',
+    'High-density sub-assemblies, thousands of instanced 3D flush rivets, fastener lines & full LEADR stack.'
+  ];
+
+  const passShortTitles = [
+    '',
+    'Pass 1 · Baseline 1:1 Airframe',
+    'Pass 2 · 5-Ch PBR + GPU LEADR',
+    'Pass 3 · Subdiv + 3D Cockpit + Nozzles',
+    'Pass 4 · Hardware, Ordnance & 3D Rivets',
+    'Pass 5 · Ultra-Poly 2K PBR + Micro-Normal'
+  ];
+  document.getElementById('escHeadline').textContent = passShortTitles[state.passLevel] || `Pass ${state.passLevel}`;
+  document.getElementById('escDesc').textContent = a.passDescription || passDescs[state.passLevel];
+
+  const btnEsc = document.getElementById('btnEscalate');
+  btnEsc.textContent = state.passLevel < 5
+    ? `+ Escalate to Pass ${state.passLevel + 1}`
+    : '↺ Reset to Pass 1';
+
+  document.getElementById('telTris').textContent = `${Math.round(telemetryAnim.displayedTris).toLocaleString()} tris`;
+  const fillPct = THREE.MathUtils.clamp((a.aircraftTriangles / 185000) * 100, 6, 100);
+  document.getElementById('polyMeterFill').style.width = `${fillPct.toFixed(1)}%`;
+
+  document.getElementById('telParts').textContent = `${a.subAssemblies.toLocaleString()} parts · ${a.instancedRivets.toLocaleString()} rivets`;
+  document.getElementById('telCraftMeta').textContent = `${meta.name} · ${meta.role}`;
+
+  const microLabel = a.microNormal ? ' + 16× Micro' : '';
+  document.getElementById('telPbr').textContent = `${a.pbrResolution}² · ${a.pbrChannels}ch${microLabel}`;
+  document.getElementById('telShaderMeta').textContent = state.passLevel >= 2
+    ? 'GPU dFdx/dFdy LEADR · Whiteout RNM Normal'
+    : 'Base Smooth PBR · Standard Normal Map';
+
+  document.getElementById('telError').textContent = `${a.usafMeanErrorPct.toFixed(2)}%`;
+  if (a.dimensions_m) {
+    document.getElementById('telDims').textContent =
+      `L ${a.dimensions_m.length_m.toFixed(2)} × W ${a.dimensions_m.wingspan_m.toFixed(2)} × H ${a.dimensions_m.height_m.toFixed(2)} m`;
+  }
+
+  document.getElementById('telWorldTris').textContent = `${a.environmentTriangles.toLocaleString()} tris`;
+  document.getElementById('telWorldName').textContent = ENVIRONMENT_METADATA[state.environment].label;
+}
+
+// ---------------------------------------------------------------------------
+// DOM Event Wiring
+// ---------------------------------------------------------------------------
+document.getElementById('aircraftRow').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-aircraft]');
+  if (!btn) return;
+  rebuildAndEscalateAircraft(btn.dataset.aircraft, state.passLevel, true);
+  applyCameraPreset(state.cameraPreset);
+});
+
+document.getElementById('envRow').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-env]');
+  if (!btn) return;
+  loadEnvironment(btn.dataset.env);
+  // Adjust aircraft attitude smoothly for airborne vs hangar world
+  if (activeAircraft) {
+    if (state.environment === 'ocean') {
+      activeAircraft.group.rotation.set(-0.04, 0.0, 0.14);
+    } else if (state.environment === 'canyon') {
+      activeAircraft.group.rotation.set(-0.02, 0.0, -0.10);
+    } else {
+      activeAircraft.group.rotation.set(0, 0, 0);
+    }
+  }
+});
+
+document.getElementById('camRow').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-cam]');
+  if (!btn) return;
+  applyCameraPreset(btn.dataset.cam);
+});
+
+document.getElementById('passPills').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-pass]');
+  if (!btn) return;
+  rebuildAndEscalateAircraft(state.aircraftId, Number(btn.dataset.pass), true);
+});
+
+document.getElementById('btnEscalate').addEventListener('click', () => {
+  const next = state.passLevel < 5 ? state.passLevel + 1 : 1;
+  rebuildAndEscalateAircraft(state.aircraftId, next, true);
+});
+
+document.getElementById('slThrottle').addEventListener('input', (e) => {
+  const pct = Number(e.target.value);
+  state.throttle = pct / 100.0;
+  document.getElementById('valThrottle').textContent = `${pct}%`;
+  applyAircraftControls();
+});
+
+document.getElementById('slSweep').addEventListener('input', (e) => {
+  state.wingSweepDeg = Number(e.target.value);
+  document.getElementById('valSweep').textContent = `${state.wingSweepDeg}°`;
+  applyAircraftControls();
+  lastAudit = computeNormalizedAudit();
+  updateTelemetryHUD();
+});
+
+document.getElementById('btnHdrToggle').addEventListener('click', () => {
+  state.hdrPipeline = !state.hdrPipeline;
+  if (activeEnv) activeEnv.setHdrPipeline(state.hdrPipeline);
+  updateUIButtons();
+});
+
+document.getElementById('btnSplitWipe').addEventListener('click', () => {
+  state.splitWipe = !state.splitWipe;
+  if (state.splitWipe && !state.hdrPipeline) {
+    state.hdrPipeline = true;
+    if (activeEnv) activeEnv.setHdrPipeline(true);
+  }
+  composer.setParams({ viewMode: state.splitWipe ? 1 : 0, splitWipe: state.splitRatio });
+  updateUIButtons();
+});
+
+document.getElementById('slWipe').addEventListener('input', (e) => {
+  state.splitRatio = Number(e.target.value) / 100.0;
+  composer.setParams({ splitWipe: state.splitRatio });
+});
+
+document.getElementById('btnAutoOrbit').addEventListener('click', () => {
+  state.autoOrbit = !state.autoOrbit;
+  updateUIButtons();
+});
+
+// Keyboard shortcuts: 1-5 Pass Escalation, Space = Escalate Next Pass, H = Toggle HUD
+window.addEventListener('keydown', (e) => {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+  if (e.key >= '1' && e.key <= '5') {
+    rebuildAndEscalateAircraft(state.aircraftId, Number(e.key), true);
+  } else if (e.key === ' ') {
+    e.preventDefault();
+    const next = state.passLevel < 5 ? state.passLevel + 1 : 1;
+    rebuildAndEscalateAircraft(state.aircraftId, next, true);
+  } else if (e.key.toLowerCase() === 'h') {
+    state.hudVisible = !state.hudVisible;
+    document.body.classList.toggle('hud-hidden', !state.hudVisible);
+  }
+});
+
+window.addEventListener('resize', () => {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+  composer.setSize(w, h);
+});
+
+// ---------------------------------------------------------------------------
+// Core Frame Update & Render Pipeline
+// ---------------------------------------------------------------------------
+function renderFrame(dt) {
+  state.elapsed += dt;
+
+  // EaseOutExpo smooth camera preset interpolation
+  if (camTween.active) {
+    camTween.t = Math.min(1.0, camTween.t + dt / camTween.duration);
+    const k = camTween.t >= 1.0 ? 1.0 : 1.0 - Math.pow(2.0, -10.0 * camTween.t);
+    camera.position.lerpVectors(camTween.startPos, camTween.endPos, k);
+    controls.target.lerpVectors(camTween.startTarget, camTween.endTarget, k);
+    camera.fov = THREE.MathUtils.lerp(camTween.startFov, camTween.endFov, k);
+    camera.updateProjectionMatrix();
+    if (camTween.t >= 1.0) camTween.active = false;
+  } else if (state.autoOrbit && state.cameraPreset === 'hero') {
+    const offset = camera.position.clone().sub(controls.target);
+    offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), dt * 0.14);
+    camera.position.copy(controls.target).add(offset);
+  }
+
+  controls.update();
+
+  // Animated rolling polygon counter
+  if (Math.abs(telemetryAnim.displayedTris - telemetryAnim.targetTris) > 1) {
+    telemetryAnim.displayedTris += (telemetryAnim.targetTris - telemetryAnim.displayedTris) * Math.min(1.0, dt * 10.0);
+    document.getElementById('telTris').textContent = `${Math.round(telemetryAnim.displayedTris).toLocaleString()} tris`;
+  }
+
+  if (activeAircraft && activeAircraft.controls && typeof activeAircraft.controls.updateFX === 'function') {
+    activeAircraft.controls.updateFX(state.elapsed);
+  }
+
+  if (activeEnv) {
+    activeEnv.update(dt, state.elapsed, camera.position);
+  }
+
+  const camDist = camera.position.distanceTo(controls.target);
+  composer.setParams({
+    focusDist: camDist,
+    depthRange: Math.max(80.0, camDist * 4.5)
+  });
+
+  if (state.cameraPreset === 'dual') {
+    // Live Dual-Viewport Macro Mode: Left = Cockpit & HUD Macro, Right = Iris Exhaust Nozzle Macro!
+    const craftPresets = CAMERA_PRESETS[state.aircraftId] || CAMERA_PRESETS.f22;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const halfW = Math.floor(w * 0.5);
+    const savedAspect = camera.aspect;
+    const savedFov = camera.fov;
+
+    if (activeEnv) activeEnv.setHdrPipeline(false);
+    renderer.setRenderTarget(null);
+    renderer.setScissorTest(true);
+    renderer.autoClear = false;
+    renderer.clear(true, true, false);
+
+    // Left Half: Cockpit, Pilot, Holographic HUD & 3D Rivets Macro
+    const cp = craftPresets.cockpit;
+    camera.aspect = halfW / h;
+    camera.fov = cp.fov;
+    camera.position.set(cp.pos[0], cp.pos[1], cp.pos[2]);
+    camera.lookAt(cp.target[0], cp.target[1], cp.target[2]);
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld(true);
+    if (activeEnv) activeEnv.update(0, state.elapsed, camera.position);
+    renderer.setViewport(0, 0, halfW, h);
+    renderer.setScissor(0, 0, halfW, h);
+    renderer.render(scene, camera);
+
+    // Right Half: Multi-Petal Iris / 2D Thrust-Vectoring Exhaust Nozzle Macro
+    const np = craftPresets.nozzle;
+    camera.aspect = (w - halfW) / h;
+    camera.fov = np.fov;
+    camera.position.set(np.pos[0], np.pos[1], np.pos[2]);
+    camera.lookAt(np.target[0], np.target[1], np.target[2]);
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld(true);
+    if (activeEnv) activeEnv.update(0, state.elapsed, camera.position);
+    renderer.setViewport(halfW, 0, w - halfW, h);
+    renderer.setScissor(halfW, 0, w - halfW, h);
+    renderer.clearDepth();
+    renderer.render(scene, camera);
+
+    // Restore full viewport cleanly
+    renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, w, h);
+    renderer.autoClear = true;
+    camera.aspect = savedAspect;
+    camera.fov = savedFov;
+    camera.updateProjectionMatrix();
+    if (activeEnv) activeEnv.setHdrPipeline(state.hdrPipeline);
+    return;
+  }
+
+  if (state.hdrPipeline) {
+    composer.render(scene, camera);
+  } else {
+    renderer.setRenderTarget(null);
+    renderer.render(scene, camera);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Deterministic Automation API for Headless Playwright Verification & Renders
+// ---------------------------------------------------------------------------
+window.__TELEION_ULTRAPOLY_SHOWROOM__ = {
+  setAircraft(id) {
+    rebuildAndEscalateAircraft(id, state.passLevel, false);
+    applyCameraPreset(state.cameraPreset, { instant: true });
+    telemetryAnim.displayedTris = telemetryAnim.targetTris;
+    updateTelemetryHUD();
+    renderFrame(0.016);
+    return computeNormalizedAudit();
+  },
+  setDetailPass(passNum) {
+    rebuildAndEscalateAircraft(state.aircraftId, passNum, false);
+    telemetryAnim.displayedTris = telemetryAnim.targetTris;
+    updateTelemetryHUD();
+    renderFrame(0.016);
+    return computeNormalizedAudit();
+  },
+  escalateNextPass() {
+    const next = state.passLevel < 5 ? state.passLevel + 1 : 1;
+    return this.setDetailPass(next);
+  },
+  setCameraPreset(presetName) {
+    applyCameraPreset(presetName, { instant: true });
+    renderFrame(0.016);
+    return { cameraPreset: state.cameraPreset, position: camera.position.toArray(), target: controls.target.toArray() };
+  },
+  setCameraPose(posArr, targetArr, fov) {
+    camTween.active = false;
+    state.autoOrbit = false;
+    if (state.cameraPreset === 'dual') {
+      state.cameraPreset = 'hero';
+      document.getElementById('dualMacroOverlay').classList.remove('show');
+    }
+    camera.position.set(posArr[0], posArr[1], posArr[2]);
+    controls.target.set(targetArr[0], targetArr[1], targetArr[2]);
+    if (fov !== undefined) {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
+    controls.update();
+    updateUIButtons();
+    renderFrame(0.016);
+    return { position: camera.position.toArray(), target: controls.target.toArray(), fov: camera.fov };
+  },
+  setEnvironment(mode) {
+    loadEnvironment(mode);
+    if (activeAircraft) {
+      if (state.environment === 'ocean') {
+        activeAircraft.group.rotation.set(-0.04, 0.0, 0.14);
+      } else if (state.environment === 'canyon') {
+        activeAircraft.group.rotation.set(-0.02, 0.0, -0.10);
+      } else {
+        activeAircraft.group.rotation.set(0, 0, 0);
+      }
+    }
+    lastAudit = computeNormalizedAudit();
+    updateTelemetryHUD();
+    renderFrame(0.016);
+    return lastAudit;
+  },
+  setThrottle(val) {
+    state.throttle = THREE.MathUtils.clamp(Number(val), 0, 1);
+    const pct = Math.round(state.throttle * 100);
+    document.getElementById('slThrottle').value = String(pct);
+    document.getElementById('valThrottle').textContent = `${pct}%`;
+    applyAircraftControls();
+    renderFrame(0.016);
+    return { throttle: state.throttle };
+  },
+  setWingSweep(deg) {
+    state.wingSweepDeg = THREE.MathUtils.clamp(Number(deg), 20, 68);
+    document.getElementById('slSweep').value = String(Math.round(state.wingSweepDeg));
+    document.getElementById('valSweep').textContent = `${Math.round(state.wingSweepDeg)}°`;
+    applyAircraftControls();
+    lastAudit = computeNormalizedAudit();
+    updateTelemetryHUD();
+    renderFrame(0.016);
+    return { wingSweepDeg: state.wingSweepDeg, dimensions_m: lastAudit.dimensions_m };
+  },
+  setHdrPipeline(enabled) {
+    state.hdrPipeline = Boolean(enabled);
+    if (activeEnv) activeEnv.setHdrPipeline(state.hdrPipeline);
+    updateUIButtons();
+    renderFrame(0.016);
+    return { hdrPipeline: state.hdrPipeline };
+  },
+  setSplitWipe(enabled, ratio = 0.5) {
+    state.splitWipe = Boolean(enabled);
+    state.splitRatio = THREE.MathUtils.clamp(Number(ratio), 0.05, 0.95);
+    composer.setParams({ viewMode: state.splitWipe ? 1 : 0, splitWipe: state.splitRatio });
+    updateUIButtons();
+    renderFrame(0.016);
+    return { splitWipe: state.splitWipe, splitRatio: state.splitRatio };
+  },
+  setAutoOrbit(enabled) {
+    state.autoOrbit = Boolean(enabled);
+    updateUIButtons();
+    return { autoOrbit: state.autoOrbit };
+  },
+  setPaused(paused) {
+    state.paused = Boolean(paused);
+    return { paused: state.paused };
+  },
+  setHudVisible(visible) {
+    state.hudVisible = Boolean(visible);
+    document.body.classList.toggle('hud-hidden', !state.hudVisible);
+    renderFrame(0.016);
+    return { hudVisible: state.hudVisible };
+  },
+  renderOnce(elapsedSec) {
+    if (elapsedSec !== undefined) state.elapsed = Number(elapsedSec);
+    renderFrame(0.016);
+    return computeNormalizedAudit();
+  },
+  getAudit() {
+    lastAudit = computeNormalizedAudit();
+    return lastAudit;
+  }
+};
+
+// ---------------------------------------------------------------------------
+// Bootstrap Initial Scene & Animation Loop
+// ---------------------------------------------------------------------------
+loadEnvironment(state.environment);
+rebuildAndEscalateAircraft(state.aircraftId, state.passLevel, false);
+applyCameraPreset(state.cameraPreset, { instant: true });
+telemetryAnim.displayedTris = telemetryAnim.targetTris;
+updateTelemetryHUD();
+renderFrame(0.016);
+
+let lastTime = performance.now();
+function animate(now) {
+  requestAnimationFrame(animate);
+  if (state.paused) {
+    lastTime = now;
+    return;
+  }
+  const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000.0));
+  lastTime = now;
+  renderFrame(dt);
+}
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>

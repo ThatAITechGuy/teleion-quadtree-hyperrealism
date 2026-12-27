@@ -1,0 +1,58 @@
+{
+  "name": "Closed-Loop Machine-Vision Inverse-Procedural Texture & Wear Fidelity Critic",
+  "inverse_procedural_texture_fit": {
+    "true_params": {
+      "gabor_freq": 6.0,
+      "gabor_angle_rad": 0.5585,
+      "gabor_amp": 0.44,
+      "worley_amp": 0.14,
+      "base_roughness": 0.28
+    },
+    "fitted_params": {
+      "gabor_freq": 6.0,
+      "gabor_angle_rad": 0.5518,
+      "gabor_amp": 0.5564,
+      "worley_amp": 0.1808,
+      "base_roughness": 0.5438
+    },
+    "initial_dists_distance": 0.5867,
+    "final_dists_distance": 0.0084,
+    "dists_error_reduction_pct": 98.56,
+    "final_structure_dist": 0.0061,
+    "final_texture_dist": 0.0104,
+    "recovered_angle_error_deg": 0.38,
+    "recovered_freq_error_cycles": 0.0,
+    "convergence_trace": [
+      0.5867,
+      0.0827,
+      0.0584,
+      0.0384,
+      0.035,
+      0.0216,
+      0.0212,
+      0.0085,
+      0.0085,
+      0.0084,
+      0.0084
+    ]
+  },
+  "physics_wear_regression": {
+    "octants_analyzed": 256,
+    "true_weights_ao_curv_flow_heat": [
+      0.42,
+      0.34,
+      0.28,
+      0.52
+    ],
+    "fitted_weights_ao_curv_flow_heat": [
+      0.4192,
+      0.339,
+      0.29,
+      0.4592
+    ],
+    "r2_explained_variance": 0.9928,
+    "rmse_uniform_baseline": 0.21088,
+    "rmse_physics_wear_model": 0.01793,
+    "wear_error_reduction_vs_uniform_pct": 91.5
+  }
+}

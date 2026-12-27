@@ -1,0 +1,1773 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teleion Three.js Hyperrealism Master Renderer — WebGL2 LEADR, Gabor &amp; 8-Stage Cinema Pipeline</title>
+<link rel="icon" href="data:,">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js"
+  }
+}
+</script>
+<style>
+  :root {
+    --bg: #06090f;
+    --panel: rgba(10, 14, 23, 0.95);
+    --card: rgba(17, 24, 38, 0.92);
+    --card-hover: rgba(25, 35, 54, 0.98);
+    --border: rgba(148, 163, 184, 0.18);
+    --border-strong: rgba(148, 163, 184, 0.36);
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.16);
+    --amber: #f59e0b;
+    --emerald: #22c55e;
+    --text: #f8fafc;
+    --muted: #a3b3c9;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+
+  #app {
+    display: grid;
+    grid-template-columns: 326px 1fr;
+    grid-template-rows: 50px 1fr;
+    width: 100vw; height: 100vh;
+  }
+
+  header {
+    grid-column: 1 / 3;
+    display: flex; align-items: center; gap: 10px; padding: 0 14px;
+    background: linear-gradient(90deg, #080c15, #101829);
+    border-bottom: 1px solid var(--border);
+    z-index: 20;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 9px;
+    font-weight: 800; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--text); text-decoration: none;
+  }
+  .brand-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--amber), var(--accent));
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.72);
+  }
+  .badge {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 3px 9px; border-radius: 999px;
+    background: var(--accent-soft); color: #bae6fd;
+    border: 1px solid rgba(56, 189, 248, 0.38);
+  }
+  .badge.amber {
+    background: rgba(245, 158, 11, 0.16); color: #fde68a;
+    border-color: rgba(245, 158, 11, 0.42);
+  }
+  .spacer { flex: 1; }
+  .nav-links { display: flex; align-items: center; gap: 6px; }
+  .nav-btn, button {
+    font: inherit; font-weight: 600; font-size: 11px;
+    color: var(--text); background: var(--card);
+    border: 1px solid var(--border); border-radius: 7px;
+    padding: 5px 10px; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: background 180ms var(--ease), border-color 180ms var(--ease), color 180ms var(--ease);
+  }
+  .nav-btn:hover, button:hover {
+    background: var(--card-hover); border-color: var(--border-strong);
+  }
+  button.primary {
+    background: rgba(56, 189, 248, 0.20); border-color: rgba(56, 189, 248, 0.55); color: #e0f2fe;
+  }
+  button.primary:hover {
+    background: rgba(56, 189, 248, 0.30); border-color: rgba(56, 189, 248, 0.75);
+  }
+
+  aside {
+    background: var(--panel); border-right: 1px solid var(--border);
+    overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 10px;
+    z-index: 10;
+  }
+  .section {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .section-title {
+    font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+    color: #cbd5e1; display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  }
+  .section-title .tag {
+    font-size: 9.5px; color: #7dd3fc; font-weight: 700;
+  }
+
+  .mode-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  }
+  .mode-btn {
+    padding: 7px 8px; border-radius: 8px; text-align: left;
+    flex-direction: column; align-items: flex-start; gap: 2px;
+    font-size: 11px; line-height: 1.25;
+  }
+  .mode-btn .sub {
+    font-size: 9.5px; font-weight: 500; color: var(--muted);
+  }
+  .mode-btn.active {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: rgba(56, 189, 248, 0.72);
+    color: #f0f9ff;
+  }
+  .mode-btn.active .sub { color: #bae6fd; }
+
+  .rig-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  }
+  .rig-btn {
+    padding: 6px 8px; font-size: 10.5px; justify-content: flex-start;
+  }
+  .rig-btn:last-child { grid-column: 1 / 3; }
+  .rig-swatch {
+    width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0;
+  }
+  .rig-btn.active {
+    background: rgba(245, 158, 11, 0.20);
+    border-color: rgba(245, 158, 11, 0.68);
+    color: #fef3c7;
+  }
+
+  .ctrl {
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .ctrl-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .ctrl label {
+    font-size: 11px; color: #e2e8f0; font-weight: 600;
+  }
+  .ctrl .val {
+    font-size: 11px; color: #7dd3fc; font-weight: 700;
+  }
+  input[type="range"] {
+    width: 100%; accent-color: var(--accent); cursor: pointer; height: 4px;
+  }
+  .toggle-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 3px 0; font-size: 11px; color: #e2e8f0; font-weight: 600;
+  }
+  .toggle-row input[type="checkbox"] {
+    width: 14px; height: 14px; accent-color: var(--accent); cursor: pointer;
+  }
+  .btn-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  }
+
+  #viewport {
+    position: relative; width: 100%; height: 100%; overflow: hidden;
+    background: #05080e;
+  }
+  #glCanvas {
+    display: block; width: 100%; height: 100%;
+  }
+
+  /* Strictly <= 3 HUD clusters, WCAG >= 4.5:1 over dark scrims, broadcast safe margins */
+  .hud-top-left {
+    position: absolute; top: 16px; left: 18px; max-width: 420px;
+    background: rgba(8, 12, 21, 0.84); backdrop-filter: blur(10px);
+    border: 1px solid rgba(148, 163, 184, 0.26); border-radius: 10px;
+    padding: 9px 12px; pointer-events: none;
+  }
+  .hud-top-left h1 {
+    font-size: 12.5px; font-weight: 800; color: #f8fafc; letter-spacing: 0.02em;
+    margin-bottom: 3px;
+  }
+  .hud-top-left p {
+    font-size: 11px; color: #cbd5e1; line-height: 1.38;
+  }
+
+  .hud-top-right {
+    position: absolute; top: 16px; right: 18px;
+    display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end;
+    pointer-events: none;
+  }
+  .metric-chip {
+    background: rgba(8, 12, 21, 0.86); backdrop-filter: blur(10px);
+    border: 1px solid rgba(148, 163, 184, 0.26); border-radius: 8px;
+    padding: 5px 9px; display: flex; flex-direction: column; min-width: 68px;
+  }
+  .metric-chip .k {
+    font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em;
+    color: #94a3b8;
+  }
+  .metric-chip .v {
+    font-size: 12px; font-weight: 800; color: #f8fafc;
+  }
+  .metric-chip .v.cyan { color: #7dd3fc; }
+  .metric-chip .v.amber { color: #fcd34d; }
+
+  .hud-bottom {
+    position: absolute; left: 18px; right: 18px; bottom: 16px;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    pointer-events: none;
+  }
+  .hud-pill {
+    background: rgba(8, 12, 21, 0.86); backdrop-filter: blur(10px);
+    border: 1px solid rgba(148, 163, 184, 0.26); border-radius: 999px;
+    padding: 6px 13px; font-size: 11px; color: #e2e8f0;
+  }
+  .hud-pill strong { color: #7dd3fc; font-weight: 700; }
+
+  #splitBanner {
+    display: none;
+    position: absolute; top: 108px; left: 18px; right: 18px;
+    justify-content: space-between; pointer-events: none;
+  }
+  #splitBanner.visible { display: flex; }
+  .split-tag {
+    background: rgba(8, 12, 21, 0.88); border: 1px solid rgba(148, 163, 184, 0.34);
+    border-radius: 6px; padding: 4px 10px; font-size: 10.5px; font-weight: 800;
+    letter-spacing: 0.06em; text-transform: uppercase; color: #f8fafc;
+  }
+  .split-tag.teleion {
+    border-color: rgba(56, 189, 248, 0.65); color: #bae6fd;
+  }
+
+  #jsonModal {
+    position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(4, 7, 13, 0.78); backdrop-filter: blur(8px); z-index: 50;
+  }
+  #jsonModal.open { display: flex; }
+  .modal-box {
+    width: min(700px, 92vw); max-height: 82vh;
+    background: #0c1220; border: 1px solid rgba(148, 163, 184, 0.36);
+    border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+  }
+  #jsonArea {
+    width: 100%; height: 390px; resize: none;
+    background: #060911; color: #dbeafe; border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px; line-height: 1.45;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="brand" href="./index.html">
+      <span class="brand-dot"></span>
+      <span>Teleion Hyperrealism Master</span>
+    </a>
+    <span class="badge">WebGL2 · HalfFloat HDR</span>
+    <span class="badge amber">LEADR + 8-Stage Cinema</span>
+    <div class="spacer"></div>
+    <nav class="nav-links" aria-label="Studio Navigation">
+      <a class="nav-btn" href="./index.html">Hub</a>
+      <a class="nav-btn" href="./Quadtree-3D-WebGL2-Lab.html">3D Quadtree Lab</a>
+      <a class="nav-btn" href="./Quadtree-Hyperrealism-Studio.html">2D 8-Paradigm Studio</a>
+      <button id="btnExportRecipe" class="primary">Export Recipe JSON</button>
+    </nav>
+  </header>
+
+  <aside aria-label="Hyperreal Pipeline Controls">
+    <div class="section">
+      <div class="section-title">
+        <span>1. View &amp; Diagnostics</span>
+        <span class="tag">Keys 1–6</span>
+      </div>
+      <div class="mode-grid">
+        <button class="mode-btn active" data-view-mode="0">
+          <span>0 · Full Hyperreal</span>
+          <span class="sub">8-Stage GPU Cinema</span>
+        </button>
+        <button class="mode-btn" data-view-mode="1">
+          <span>1 · Split Compare</span>
+          <span class="sub">Stock vs Teleion</span>
+        </button>
+        <button class="mode-btn" data-view-mode="2">
+          <span>2 · LEADR Variance</span>
+          <span class="sub">Toksvig Roughness</span>
+        </button>
+        <button class="mode-btn" data-view-mode="3">
+          <span>3 · Optics DoF CoC</span>
+          <span class="sub">Thin-Lens Focus</span>
+        </button>
+        <button class="mode-btn" data-view-mode="4">
+          <span>4 · Normal &amp; Depth</span>
+          <span class="sub">World G-Buffer</span>
+        </button>
+        <button class="mode-btn" data-view-mode="5">
+          <span>5 · HDR Halation</span>
+          <span class="sub">&gt;1.0 Linear Bloom</span>
+        </button>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row">
+          <label for="slSplitWipe">Split-Screen Wipe</label>
+          <span class="val num" id="valSplitWipe">50%</span>
+        </div>
+        <input id="slSplitWipe" type="range" min="0" max="1" step="0.01" value="0.50">
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <span>2. Lighting Rig Presets</span>
+        <span class="tag">HDR PMREM</span>
+      </div>
+      <div class="rig-grid">
+        <button class="rig-btn active" data-rig="tungsten_cyan">
+          <span class="rig-swatch" style="background:linear-gradient(135deg,#ffcf8b,#38bdf8)"></span>
+          <span>Tungsten / Cyan</span>
+        </button>
+        <button class="rig-btn" data-rig="golden_hour">
+          <span class="rig-swatch" style="background:linear-gradient(135deg,#f59e0b,#818cf8)"></span>
+          <span>Golden Hour Rim</span>
+        </button>
+        <button class="rig-btn" data-rig="overcast_softbox">
+          <span class="rig-swatch" style="background:linear-gradient(135deg,#f8fafc,#94a3b8)"></span>
+          <span>Overcast Softbox</span>
+        </button>
+        <button class="rig-btn" data-rig="noir_contrast">
+          <span class="rig-swatch" style="background:linear-gradient(135deg,#e2e8f0,#1e293b)"></span>
+          <span>Noir High-Contrast</span>
+        </button>
+        <button class="rig-btn" data-rig="automotive_showroom">
+          <span class="rig-swatch" style="background:linear-gradient(135deg,#ffffff,#0ea5e9)"></span>
+          <span>Automotive Showroom</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <span>3. LEADR &amp; Band-Limited Micro</span>
+        <span class="tag">Material GPU</span>
+      </div>
+      <div class="toggle-row">
+        <label for="chkMicro">Gabor &amp; Worley Micro-Relief</label>
+        <input id="chkMicro" type="checkbox" checked>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row">
+          <label for="slLeadr">LEADR Anti-Firefly &kappa;</label>
+          <span class="val num" id="valLeadr">0.65</span>
+        </div>
+        <input id="slLeadr" type="range" min="0" max="2.0" step="0.05" value="0.65">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row">
+          <label for="slGaborStr">Gabor Anisotropy</label>
+          <span class="val num" id="valGaborStr">0.42</span>
+        </div>
+        <input id="slGaborStr" type="range" min="0" max="1.0" step="0.02" value="0.42">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row">
+          <label for="slGaborFreq">Gabor Groove Freq</label>
+          <span class="val num" id="valGaborFreq">52</span>
+        </div>
+        <input id="slGaborFreq" type="range" min="16" max="96" step="2" value="52">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row">
+          <label for="slWorleyStr">Worley Micro-Pores</label>
+          <span class="val num" id="valWorleyStr">0.22</span>
+        </div>
+        <input id="slWorleyStr" type="range" min="0" max="0.60" step="0.02" value="0.22">
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <span>4. Optics &amp; Cinema Finishing</span>
+        <span class="tag">GLSL ES 3.00</span>
+      </div>
+      <div class="toggle-row">
+        <label for="chkDof">Physical Thin-Lens DoF Bokeh</label>
+        <input id="chkDof" type="checkbox" checked>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row">
+          <label for="slAperture">Aperture (f-stop)</label>
+          <span class="val num" id="valAperture">f/2.0</span>
+        </div>
+        <input id="slAperture" type="range" min="1.4" max="11.0" step="0.1" value="2.0">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row">
+          <label for="slFocus">Focus Distance</label>
+          <span class="val num" id="valFocus">6.40 m</span>
+        </div>
+        <input id="slFocus" type="range" min="2.5" max="12.5" step="0.05" value="6.40">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row">
+          <label for="slRcas">Optics-Gated RCAS</label>
+          <span class="val num" id="valRcas">0.80</span>
+        </div>
+        <input id="slRcas" type="range" min="0" max="1.20" step="0.02" value="0.80">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row">
+          <label for="slEdgeTighten">Directional Edge Tighten</label>
+          <span class="val num" id="valEdgeTighten">0.45</span>
+        </div>
+        <input id="slEdgeTighten" type="range" min="0" max="1.00" step="0.02" value="0.45">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row">
+          <label for="slChromaLock">Chroma-Fringe Lock</label>
+          <span class="val num" id="valChromaLock">0.40</span>
+        </div>
+        <input id="slChromaLock" type="range" min="0" max="1.00" step="0.02" value="0.40">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row">
+          <label for="slHalation">35mm HDR Halation</label>
+          <span class="val num" id="valHalation">0.28</span>
+        </div>
+        <input id="slHalation" type="range" min="0" max="0.65" step="0.01" value="0.28">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row">
+          <label for="slExposure">ACES Exposure</label>
+          <span class="val num" id="valExposure">1.12</span>
+        </div>
+        <input id="slExposure" type="range" min="0.60" max="1.80" step="0.02" value="1.12">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row">
+          <label for="slGrain">STBN Blue-Noise Dither</label>
+          <span class="val num" id="valGrain">0.0065</span>
+        </div>
+        <input id="slGrain" type="range" min="0" max="0.025" step="0.0005" value="0.0065">
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <span>5. Camera Studio Rig</span>
+        <span class="tag">Orbit</span>
+      </div>
+      <div class="toggle-row">
+        <label for="chkOrbit">Smooth Auto-Orbit</label>
+        <input id="chkOrbit" type="checkbox" checked>
+      </div>
+      <div class="btn-row">
+        <button id="btnResetCam">Reset Framing</button>
+        <button id="btnFocusBg">Rack Focus BG</button>
+      </div>
+    </div>
+  </aside>
+
+  <main id="viewport">
+    <canvas id="glCanvas" aria-label="Three.js WebGL2 Hyperrealistic Showroom"></canvas>
+
+    <!-- HUD Cluster 1: Top-Left Active Mode Caption -->
+    <div class="hud-top-left">
+      <h1 id="modeTitle">0 · Full Teleion Hyperreal Pipeline — ACES Filmic HDR</h1>
+      <p id="modeDesc">Live GPU LEADR normal-variance roughness, band-limited Gabor/Worley micro-surfaces, thin-lens HDR disc bokeh, optics-gated RCAS, 35mm linear halation &amp; STBN blue-noise dither.</p>
+    </div>
+
+    <!-- HUD Cluster 2: Top-Right Live Telemetry -->
+    <div class="hud-top-right">
+      <div class="metric-chip"><span class="k">Pipeline</span><span class="v cyan num" id="hudPipeline">WebGL2 HDR</span></div>
+      <div class="metric-chip"><span class="k">Optics</span><span class="v amber num" id="hudOptics">f/2.0 · 6.4m</span></div>
+      <div class="metric-chip"><span class="k">Pass</span><span class="v num" id="hudPassMs">0.0 ms</span></div>
+      <div class="metric-chip"><span class="k">FPS</span><span class="v num" id="hudFps">60</span></div>
+    </div>
+
+    <div id="splitBanner">
+      <span class="split-tag">Left · Stock Three.js ACES</span>
+      <span class="split-tag teleion">Right · Teleion 8-Stage Hyperreal</span>
+    </div>
+
+    <!-- HUD Cluster 3: Bottom Navigation Bar -->
+    <div class="hud-bottom">
+      <div class="hud-pill">
+        <strong>Drag</strong> Orbit · <strong>Scroll</strong> Zoom · <strong>Rig:</strong> <span id="hudRigLabel">Studio Tungsten/Cyan</span>
+      </div>
+      <div class="hud-pill num" id="hudGeoBadge">96-seg Lathe · 64×64 Crystal · 128×48 Carbon-Twill</div>
+    </div>
+  </main>
+</div>
+
+<div id="jsonModal" role="dialog" aria-modal="true" aria-label="Export Hyperrealism Recipe JSON">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong style="font-size:13px;color:#bae6fd">Teleion Three.js Hyperrealism Recipe JSON (Schema v1.0)</strong>
+      <button id="btnCloseModal">Close</button>
+    </div>
+    <textarea id="jsonArea" spellcheck="false" readonly></textarea>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button id="btnCopyJson">Copy JSON</button>
+      <button id="btnDownloadJson" class="primary">Download .json</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import {
+  enhanceMaterialWithLEADRAndGabor,
+  TeleionHyperrealComposer
+} from './threejs_hyperrealism/TeleionHyperrealPipeline.js';
+
+const VIEW_MODE_META = [
+  {
+    title: '0 · Full Teleion Hyperreal Pipeline — ACES Filmic HDR',
+    desc: 'Live GPU LEADR normal-variance roughness, band-limited Gabor/Worley micro-surfaces, thin-lens HDR disc bokeh, optics-gated RCAS, 35mm linear halation & STBN dither.'
+  },
+  {
+    title: '1 · Live Split Compare — Stock Three.js vs Teleion 8-Stage',
+    desc: 'Left renders raw Stock Three.js ACES without LEADR/Gabor/DoF/RCAS/Halation/STBN. Right renders the full GPU Teleion Hyperreal Pipeline.'
+  },
+  {
+    title: '2 · Toksvig / LEADR Normal-Variance Diagnostic Map',
+    desc: 'Visualizes sub-pixel normal slope variance feeding GPU GGX roughness broadening, eliminating specular fireflies across high-curvature chamfers.'
+  },
+  {
+    title: '3 · Physical Thin-Lens DoF Circle-of-Confusion Map',
+    desc: 'Emerald-teal traces the crisp focal plane (CoC < 1.2 px, full RCAS); cobalt marks near defocus and amber-crimson maps far-field bokeh discs.'
+  },
+  {
+    title: '4 · World-Space Normal & Linear Depth G-Buffer',
+    desc: 'HalfFloat G-Buffer encoding world surface normals (GBA) and linear camera depth (R) with 1-meter isoline contours driving DoF and edge guidance.'
+  },
+  {
+    title: '5 · Linear HDR Specular Halation Buffer (> 1.0)',
+    desc: 'Isolates unclamped > 1.0 linear HDR highlights blooming into 35mm warm crimson-amber emulsion scatter prior to Narkowicz ACES Filmic ODT.'
+  }
+];
+
+const LIGHTING_RIGS = {
+  tungsten_cyan: {
+    label: 'Studio Tungsten/Cyan',
+    bg: 0x070b14,
+    fog: 0x070b14,
+    cycColor: 0x161f2f,
+    envBg: 0x090f1c,
+    envIntensity: 1.25,
+    hemi: { sky: 0xd8e8ff, ground: 0x101624, intensity: 0.52 },
+    key: { color: 0xffdfb6, intensity: 3.4, pos: [-4.4, 6.4, 4.8] },
+    rim: { color: 0x70ccff, intensity: 2.75, pos: [5.5, 4.2, -4.6] },
+    fill: { color: 0xffc684, intensity: 1.65, pos: [-4.8, 2.5, -2.2] },
+    panels: [
+      { w: 11, h: 6.5, hdr: [6.8, 5.9, 4.6], pos: [-3.4, 8.2, 4.6] },
+      { w: 7.5, h: 3.4, hdr: [2.1, 5.2, 7.6], pos: [7.4, 4.6, -3.4] },
+      { w: 6.2, h: 3.0, hdr: [7.6, 4.7, 2.3], pos: [-7.8, 3.0, -2.4] }
+    ],
+    bokehColors: [0xffcf88, 0x62cbff, 0xffa366, 0x7ce0ff]
+  },
+  golden_hour: {
+    label: 'Golden Hour Rim',
+    bg: 0x110b10,
+    fog: 0x110b10,
+    cycColor: 0x24191e,
+    envBg: 0x160e16,
+    envIntensity: 1.32,
+    hemi: { sky: 0xffd7b0, ground: 0x1c1424, intensity: 0.56 },
+    key: { color: 0xffb35c, intensity: 4.1, pos: [-5.8, 3.8, 3.6] },
+    rim: { color: 0xff7b38, intensity: 3.5, pos: [4.2, 3.4, -5.8] },
+    fill: { color: 0x7e92eb, intensity: 1.45, pos: [4.8, 4.8, 3.2] },
+    panels: [
+      { w: 10, h: 5.5, hdr: [8.4, 4.6, 1.8], pos: [-6.5, 4.2, 3.5] },
+      { w: 8.5, h: 3.2, hdr: [9.0, 3.4, 1.3], pos: [4.2, 3.6, -6.5] },
+      { w: 9.0, h: 6.0, hdr: [2.2, 2.8, 5.4], pos: [5.5, 7.8, 4.0] }
+    ],
+    bokehColors: [0xffa947, 0xff6e3b, 0xffd479, 0x8b9cf5]
+  },
+  overcast_softbox: {
+    label: 'Overcast Softbox',
+    bg: 0x101620,
+    fog: 0x101620,
+    cycColor: 0x2a3342,
+    envBg: 0x182130,
+    envIntensity: 1.38,
+    hemi: { sky: 0xf0f6ff, ground: 0x252e3c, intensity: 0.92 },
+    key: { color: 0xf4f8ff, intensity: 2.85, pos: [-2.4, 8.0, 4.6] },
+    rim: { color: 0xd6e6ff, intensity: 2.15, pos: [5.2, 5.6, -3.6] },
+    fill: { color: 0xdce7f5, intensity: 1.85, pos: [-5.2, 3.8, 1.6] },
+    panels: [
+      { w: 14, h: 9.5, hdr: [5.8, 6.1, 6.6], pos: [0.0, 8.8, 2.0] },
+      { w: 9.0, h: 6.0, hdr: [4.2, 4.6, 5.2], pos: [-7.5, 4.5, 2.0] },
+      { w: 9.0, h: 6.0, hdr: [4.0, 4.5, 5.4], pos: [7.5, 4.5, -1.5] }
+    ],
+    bokehColors: [0xe6f0ff, 0xc3d8f7, 0xffffff, 0xa8c6ed]
+  },
+  noir_contrast: {
+    label: 'Noir High-Contrast',
+    bg: 0x04060a,
+    fog: 0x04060a,
+    cycColor: 0x0c1018,
+    envBg: 0x04060b,
+    envIntensity: 0.95,
+    hemi: { sky: 0x7b92b8, ground: 0x06080d, intensity: 0.22 },
+    key: { color: 0xf2f6ff, intensity: 4.8, pos: [-3.2, 7.6, 2.2] },
+    rim: { color: 0x9ec5ff, intensity: 3.1, pos: [4.6, 3.2, -5.2] },
+    fill: { color: 0x4b6491, intensity: 0.55, pos: [-5.4, 1.8, 2.8] },
+    panels: [
+      { w: 4.5, h: 9.0, hdr: [9.5, 9.8, 10.6], pos: [-3.2, 8.6, 2.5] },
+      { w: 3.2, h: 7.5, hdr: [3.2, 5.2, 8.5], pos: [6.8, 3.8, -5.2] },
+      { w: 3.0, h: 2.2, hdr: [1.2, 1.4, 1.8], pos: [-7.2, 2.2, 2.0] }
+    ],
+    bokehColors: [0xdce9ff, 0x7daeff, 0xf8fafc, 0x5c8ae0]
+  },
+  automotive_showroom: {
+    label: 'Automotive Showroom',
+    bg: 0x060b13,
+    fog: 0x060b13,
+    cycColor: 0x141d2b,
+    envBg: 0x09111d,
+    envIntensity: 1.45,
+    hemi: { sky: 0xd9ecff, ground: 0x0e1828, intensity: 0.62 },
+    key: { color: 0xffffff, intensity: 3.6, pos: [0.0, 8.2, 3.8] },
+    rim: { color: 0x38bdf8, intensity: 3.1, pos: [6.0, 3.6, -4.4] },
+    fill: { color: 0xffd7a3, intensity: 2.2, pos: [-5.8, 3.2, 2.2] },
+    panels: [
+      { w: 16.0, h: 1.8, hdr: [8.8, 9.0, 9.4], pos: [0.0, 8.2, 2.8] },
+      { w: 16.0, h: 1.6, hdr: [8.4, 8.8, 9.4], pos: [0.0, 7.6, -2.6] },
+      { w: 11.0, h: 1.8, hdr: [1.6, 6.4, 9.2], pos: [7.6, 3.4, -1.5] },
+      { w: 10.0, h: 1.8, hdr: [8.2, 5.4, 2.6], pos: [-7.8, 3.0, 1.5] }
+    ],
+    bokehColors: [0x38bdf8, 0xffffff, 0xffcb85, 0x60d5ff]
+  }
+};
+
+const state = {
+  viewMode: 0,
+  lightingRig: 'tungsten_cyan',
+  splitWipe: 0.50,
+  leadrKappa: 0.65,
+  gaborStrength: 0.42,
+  gaborFreq: 52.0,
+  worleyStrength: 0.22,
+  microEnabled: true,
+  dofEnabled: true,
+  apertureFstop: 2.0,
+  focusDist: 6.40,
+  rcasSharpness: 0.80,
+  edgeTighten: 0.45,
+  chromaLock: 0.40,
+  halationStrength: 0.28,
+  exposure: 1.12,
+  grainStrength: 0.0065,
+  autoOrbit: true,
+  frameCount: 0,
+  fps: 60
+};
+
+// =========================================================================
+// 1. Renderer, Scene, Camera & Teleion Hyperreal Composer
+// =========================================================================
+const canvas = document.getElementById('glCanvas');
+const viewport = document.getElementById('viewport');
+
+const renderer = new THREE.WebGLRenderer({
+  canvas,
+  antialias: true,
+  powerPreference: 'high-performance',
+  preserveDrawingBuffer: true
+});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = state.exposure;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(LIGHTING_RIGS.tungsten_cyan.bg);
+scene.fog = new THREE.FogExp2(LIGHTING_RIGS.tungsten_cyan.fog, 0.026);
+
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 60);
+const DEFAULT_CAM_POS = new THREE.Vector3(0.22, 2.28, 6.45);
+const DEFAULT_CAM_TARGET = new THREE.Vector3(0.0, 1.02, 0.08);
+camera.position.copy(DEFAULT_CAM_POS);
+
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 2.2;
+controls.maxDistance = 12.5;
+controls.maxPolarAngle = Math.PI * 0.485;
+controls.target.copy(DEFAULT_CAM_TARGET);
+controls.autoRotate = state.autoOrbit;
+controls.autoRotateSpeed = 0.48;
+controls.update();
+
+const composer = new TeleionHyperrealComposer(renderer, {
+  viewMode: state.viewMode,
+  splitWipe: state.splitWipe,
+  depthRange: 28.0,
+  apertureFstop: state.apertureFstop,
+  focusDist: state.focusDist,
+  focalLengthMm: 50.0,
+  dofEnabled: state.dofEnabled,
+  dofScale: 2.25,
+  rcasSharpness: state.rcasSharpness,
+  edgeTighten: state.edgeTighten,
+  chromaLock: state.chromaLock,
+  halationStrength: state.halationStrength,
+  halationThreshold: 1.0,
+  exposure: state.exposure,
+  grainStrength: state.grainStrength,
+  leadrKappa: state.leadrKappa
+});
+
+// =========================================================================
+// 2. Procedural HDR Softbox PMREM Generator (Cached per Lighting Rig)
+// =========================================================================
+const pmremGenerator = new THREE.PMREMGenerator(renderer);
+const pmremCache = new Map();
+
+function getStudioHDREnvironment(rigId) {
+  if (pmremCache.has(rigId)) {
+    return pmremCache.get(rigId);
+  }
+  const rig = LIGHTING_RIGS[rigId];
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(rig.envBg);
+
+  for (const p of rig.panels) {
+    // True linear HDR emissive values (> 4.0) so reflections trigger 35mm linear halation
+    const hdrColor = new THREE.Color(p.hdr[0], p.hdr[1], p.hdr[2]);
+    const panelMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(p.w, p.h),
+      new THREE.MeshBasicMaterial({ color: hdrColor, side: THREE.DoubleSide })
+    );
+    panelMesh.position.set(p.pos[0], p.pos[1], p.pos[2]);
+    panelMesh.lookAt(0, 1.0, 0);
+    envScene.add(panelMesh);
+  }
+
+  // Subtle architectural floor bounce
+  const bounce = new THREE.Mesh(
+    new THREE.PlaneGeometry(22, 22),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(0.18, 0.22, 0.30), side: THREE.DoubleSide })
+  );
+  bounce.rotation.x = -Math.PI * 0.5;
+  bounce.position.y = -4.0;
+  envScene.add(bounce);
+
+  const rt = pmremGenerator.fromScene(envScene, 0.032);
+  pmremCache.set(rigId, rt.texture);
+  return rt.texture;
+}
+
+// Studio 3-Point Lights
+const hemiLight = new THREE.HemisphereLight(0xd8e8ff, 0x101624, 0.52);
+scene.add(hemiLight);
+
+const keyLight = new THREE.DirectionalLight(0xffdfb6, 3.4);
+keyLight.position.set(-4.4, 6.4, 4.8);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(1024, 1024);
+keyLight.shadow.camera.near = 1.0;
+keyLight.shadow.camera.far = 22.0;
+keyLight.shadow.camera.left = -5.5;
+keyLight.shadow.camera.right = 5.5;
+keyLight.shadow.camera.top = 5.5;
+keyLight.shadow.camera.bottom = -5.5;
+keyLight.shadow.bias = -0.0005;
+scene.add(keyLight);
+
+const rimLight = new THREE.DirectionalLight(0x70ccff, 2.75);
+rimLight.position.set(5.5, 4.2, -4.6);
+scene.add(rimLight);
+
+const fillLight = new THREE.PointLight(0xffc684, 1.65, 18.0, 1.5);
+fillLight.position.set(-4.8, 2.5, -2.2);
+scene.add(fillLight);
+
+// =========================================================================
+// 3. Procedural 512x512 Photographic PBR Maps (Zero External Textures)
+// =========================================================================
+function createBrushedTitaniumMaps() {
+  const S = 256;
+  const colC = document.createElement('canvas'); colC.width = S; colC.height = S;
+  const nrmC = document.createElement('canvas'); nrmC.width = S; nrmC.height = S;
+  const rghC = document.createElement('canvas'); rghC.width = S; rghC.height = S;
+  const colCtx = colC.getContext('2d');
+  const nrmCtx = nrmC.getContext('2d');
+  const rghCtx = rghC.getContext('2d');
+  const colImg = colCtx.createImageData(S, S);
+  const nrmImg = nrmCtx.createImageData(S, S);
+  const rghImg = rghCtx.createImageData(S, S);
+
+  const hBuf = new Float32Array(S * S);
+  for (let y = 0; y < S; y++) {
+    const v = y / S;
+    const fineLathe = Math.sin(v * Math.PI * 192.0) * 0.42;
+    const macroTurn = Math.sin(v * Math.PI * 44.0 + 0.6) * 0.24;
+    const rowRand = Math.abs(Math.sin(y * 12.9898) * 43758.5453) % 1;
+    for (let x = 0; x < S; x++) {
+      const u = x / S;
+      const brushStreak = Math.sin((u * 6.0 + rowRand * 5.0) * Math.PI) * 0.15;
+      hBuf[y * S + x] = 0.5 + 0.27 * (fineLathe + macroTurn + brushStreak);
+    }
+  }
+
+  for (let y = 0; y < S; y++) {
+    const ym = (y - 1 + S) % S;
+    const yp = (y + 1) % S;
+    for (let x = 0; x < S; x++) {
+      const xm = (x - 1 + S) % S;
+      const xp = (x + 1) % S;
+      const idx = y * S + x;
+      const p = idx * 4;
+      const h = hBuf[idx];
+      const dx = (hBuf[y * S + xp] - hBuf[y * S + xm]) * 2.6;
+      const dy = (hBuf[yp * S + x] - hBuf[ym * S + x]) * 4.4;
+      const inv = 1.0 / Math.hypot(dx, dy, 1.0);
+
+      const base = 186 + Math.round((h - 0.5) * 38);
+      colImg.data[p] = Math.min(255, Math.max(0, base - 2));
+      colImg.data[p + 1] = Math.min(255, Math.max(0, base + 2));
+      colImg.data[p + 2] = Math.min(255, Math.max(0, base + 10));
+      colImg.data[p + 3] = 255;
+
+      nrmImg.data[p] = Math.round((-dx * inv * 0.5 + 0.5) * 255);
+      nrmImg.data[p + 1] = Math.round((-dy * inv * 0.5 + 0.5) * 255);
+      nrmImg.data[p + 2] = Math.round((inv * 0.5 + 0.5) * 255);
+      nrmImg.data[p + 3] = 255;
+
+      const r = Math.min(255, Math.max(28, Math.round((0.18 + Math.abs(h - 0.5) * 0.30) * 255)));
+      rghImg.data[p] = r; rghImg.data[p + 1] = r; rghImg.data[p + 2] = r; rghImg.data[p + 3] = 255;
+    }
+  }
+  colCtx.putImageData(colImg, 0, 0);
+  nrmCtx.putImageData(nrmImg, 0, 0);
+  rghCtx.putImageData(rghImg, 0, 0);
+
+  const mkTex = (c, isColor) => {
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(3, 2);
+    if (isColor) t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  };
+  return {
+    map: mkTex(colC, true),
+    normalMap: mkTex(nrmC, false),
+    roughnessMap: mkTex(rghC, false)
+  };
+}
+
+function createCarbonTwillMaps() {
+  const S = 256;
+  const colC = document.createElement('canvas'); colC.width = S; colC.height = S;
+  const nrmC = document.createElement('canvas'); nrmC.width = S; nrmC.height = S;
+  const rghC = document.createElement('canvas'); rghC.width = S; rghC.height = S;
+  const colCtx = colC.getContext('2d');
+  const nrmCtx = nrmC.getContext('2d');
+  const rghCtx = rghC.getContext('2d');
+  const colImg = colCtx.createImageData(S, S);
+  const nrmImg = nrmCtx.createImageData(S, S);
+  const rghImg = rghCtx.createImageData(S, S);
+
+  const hBuf = new Float32Array(S * S);
+  const twillPitch = 16.0;
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      // Classic 2x2 diagonal twill weave pattern
+      const gx = x / twillPitch;
+      const gy = y / twillPitch;
+      const ix = Math.floor(gx);
+      const iy = Math.floor(gy);
+      const fx = gx - ix;
+      const fy = gy - iy;
+      const phase = ((ix + iy) % 4 + 4) % 4;
+      const isWarp = phase < 2;
+      const arch = isWarp ? Math.sin(fx * Math.PI) : Math.sin(fy * Math.PI);
+      const strand = isWarp ? Math.sin(fy * Math.PI * 10.0) * 0.08 : Math.sin(fx * Math.PI * 10.0) * 0.08;
+      hBuf[y * S + x] = 0.22 + 0.68 * arch + strand;
+    }
+  }
+
+  for (let y = 0; y < S; y++) {
+    const ym = (y - 1 + S) % S;
+    const yp = (y + 1) % S;
+    for (let x = 0; x < S; x++) {
+      const xm = (x - 1 + S) % S;
+      const xp = (x + 1) % S;
+      const idx = y * S + x;
+      const p = idx * 4;
+      const h = hBuf[idx];
+      const dx = (hBuf[y * S + xp] - hBuf[y * S + xm]) * 3.8;
+      const dy = (hBuf[yp * S + x] - hBuf[ym * S + x]) * 3.8;
+      const inv = 1.0 / Math.hypot(dx, dy, 1.0);
+
+      const val = Math.min(255, Math.max(20, Math.round(34 + h * 58)));
+      colImg.data[p] = val;
+      colImg.data[p + 1] = Math.min(255, val + 4);
+      colImg.data[p + 2] = Math.min(255, val + 11);
+      colImg.data[p + 3] = 255;
+
+      nrmImg.data[p] = Math.round((-dx * inv * 0.5 + 0.5) * 255);
+      nrmImg.data[p + 1] = Math.round((-dy * inv * 0.5 + 0.5) * 255);
+      nrmImg.data[p + 2] = Math.round((inv * 0.5 + 0.5) * 255);
+      nrmImg.data[p + 3] = 255;
+
+      const r = Math.min(255, Math.max(40, Math.round((0.26 + (1.0 - h) * 0.28) * 255)));
+      rghImg.data[p] = r; rghImg.data[p + 1] = r; rghImg.data[p + 2] = r; rghImg.data[p + 3] = 255;
+    }
+  }
+  colCtx.putImageData(colImg, 0, 0);
+  nrmCtx.putImageData(nrmImg, 0, 0);
+  rghCtx.putImageData(rghImg, 0, 0);
+
+  const mkTex = (c, isColor) => {
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(8, 3);
+    if (isColor) t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  };
+  return {
+    map: mkTex(colC, true),
+    normalMap: mkTex(nrmC, false),
+    roughnessMap: mkTex(rghC, false)
+  };
+}
+
+function createEtchedObsidianMaps() {
+  const S = 512;
+  const colC = document.createElement('canvas'); colC.width = S; colC.height = S;
+  const rghC = document.createElement('canvas'); rghC.width = S; rghC.height = S;
+  const colCtx = colC.getContext('2d');
+  const rghCtx = rghC.getContext('2d');
+
+  colCtx.fillStyle = '#131924';
+  colCtx.fillRect(0, 0, S, S);
+  rghCtx.fillStyle = '#4a4a4a';
+  rghCtx.fillRect(0, 0, S, S);
+
+  // Subtle precision studio calibration rings etched into the plinth
+  colCtx.strokeStyle = 'rgba(148, 178, 214, 0.24)';
+  rghCtx.strokeStyle = '#929292';
+  for (let i = 1; i <= 12; i++) {
+    const r = (i / 12) * (S * 0.48);
+    colCtx.lineWidth = i % 3 === 0 ? 1.8 : 0.9;
+    rghCtx.lineWidth = colCtx.lineWidth;
+    colCtx.beginPath();
+    colCtx.arc(S * 0.5, S * 0.5, r, 0, Math.PI * 2);
+    colCtx.stroke();
+    rghCtx.beginPath();
+    rghCtx.arc(S * 0.5, S * 0.5, r, 0, Math.PI * 2);
+    rghCtx.stroke();
+  }
+
+  const colTex = new THREE.CanvasTexture(colC);
+  colTex.colorSpace = THREE.SRGBColorSpace;
+  colTex.anisotropy = 8;
+  const rghTex = new THREE.CanvasTexture(rghC);
+  rghTex.anisotropy = 8;
+  return { map: colTex, roughnessMap: rghTex };
+}
+
+function createSoftContactShadowTexture() {
+  const S = 256;
+  const c = document.createElement('canvas'); c.width = S; c.height = S;
+  const ctx = c.getContext('2d');
+  const grad = ctx.createRadialGradient(S * 0.5, S * 0.5, S * 0.05, S * 0.5, S * 0.5, S * 0.48);
+  grad.addColorStop(0.0, 'rgba(0, 0, 0, 0.72)');
+  grad.addColorStop(0.55, 'rgba(0, 0, 0, 0.34)');
+  grad.addColorStop(1.0, 'rgba(0, 0, 0, 0.0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, S, S);
+  return new THREE.CanvasTexture(c);
+}
+
+// =========================================================================
+// 4. Curved Photographic Studio Cyclorama & Etched Obsidian Plinth
+// =========================================================================
+function buildCurvedCycloramaGeometry() {
+  // Smooth parametric infinity sweep (64 x 48 segments) from floor z=+7 into vertical cove z=-10.5
+  const segX = 64;
+  const segZ = 48;
+  const width = 30.0;
+  const positions = [];
+  const uvs = [];
+  const indices = [];
+
+  for (let iz = 0; iz <= segZ; iz++) {
+    const t = iz / segZ;
+    let y = 0.0;
+    let z = 0.0;
+    if (t < 0.52) {
+      const f = t / 0.52;
+      z = 7.5 - f * 14.0; // +7.5 to -6.5
+      y = 0.0;
+    } else if (t < 0.78) {
+      // Quarter-circle studio cove radius = 4.0m
+      const a = ((t - 0.52) / 0.26) * (Math.PI * 0.5);
+      z = -6.5 - Math.sin(a) * 4.0;
+      y = 4.0 - Math.cos(a) * 4.0;
+    } else {
+      const f = (t - 0.78) / 0.22;
+      z = -10.5;
+      y = 4.0 + f * 9.0;
+    }
+
+    for (let ix = 0; ix <= segX; ix++) {
+      const u = ix / segX;
+      const x = (u - 0.5) * width;
+      positions.push(x, y, z);
+      uvs.push(u * 4.0, t * 4.0);
+    }
+  }
+
+  const row = segX + 1;
+  for (let iz = 0; iz < segZ; iz++) {
+    for (let ix = 0; ix < segX; ix++) {
+      const a = iz * row + ix;
+      const b = a + 1;
+      const c = a + row;
+      const d = c + 1;
+      indices.push(a, b, c, b, d, c);
+    }
+  }
+
+  const geom = new THREE.BufferGeometry();
+  geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geom.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geom.setIndex(indices);
+  geom.computeVertexNormals();
+  return geom;
+}
+
+const cycloramaMat = new THREE.MeshStandardMaterial({
+  color: LIGHTING_RIGS.tungsten_cyan.cycColor,
+  roughness: 0.78,
+  metalness: 0.06
+});
+
+const cycloramaMesh = new THREE.Mesh(buildCurvedCycloramaGeometry(), cycloramaMat);
+cycloramaMesh.receiveShadow = true;
+scene.add(cycloramaMesh);
+
+// Etched Brushed-Obsidian Studio Plinth (96-segment smooth chamfered LatheGeometry)
+function buildPlinthGeometry() {
+  const pts = [
+    new THREE.Vector2(0.0, 0.0),
+    new THREE.Vector2(2.75, 0.0),
+    new THREE.Vector2(2.78, 0.03),
+    new THREE.Vector2(2.78, 0.14),
+    new THREE.Vector2(2.72, 0.21),
+    new THREE.Vector2(2.60, 0.24),
+    new THREE.Vector2(0.0, 0.24)
+  ];
+  return new THREE.LatheGeometry(pts, 96);
+}
+
+const obsidianMaps = createEtchedObsidianMaps();
+const plinthMat = new THREE.MeshPhysicalMaterial({
+  color: 0x2b3850,
+  map: obsidianMaps.map,
+  roughnessMap: obsidianMaps.roughnessMap,
+  roughness: 0.30,
+  metalness: 0.42,
+  clearcoat: 0.58,
+  clearcoatRoughness: 0.18
+});
+const plinthHandle = enhanceMaterialWithLEADRAndGabor(plinthMat, {
+  leadrKappa: state.leadrKappa,
+  gaborStrength: 0.16,
+  gaborFreq: 38.0,
+  worleyStrength: 0.14,
+  worleyScale: 32.0,
+  uvScale: [3.0, 3.0],
+  microEnabled: state.microEnabled
+});
+composer.trackMaterial(plinthHandle);
+
+const plinthMesh = new THREE.Mesh(buildPlinthGeometry(), plinthMat);
+plinthMesh.position.set(0.0, 0.0, 0.15);
+plinthMesh.receiveShadow = true;
+plinthMesh.castShadow = true;
+scene.add(plinthMesh);
+
+// Soft Contact Shadow Discs under heroes
+const contactTex = createSoftContactShadowTexture();
+const addContactShadow = (x, z, radius) => {
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(radius * 2, radius * 2),
+    new THREE.MeshBasicMaterial({
+      map: contactTex,
+      transparent: true,
+      depthWrite: false,
+      opacity: 0.72
+    })
+  );
+  m.rotation.x = -Math.PI * 0.5;
+  m.position.set(x, 0.244, z);
+  scene.add(m);
+};
+addContactShadow(-1.62, 0.54, 1.02);
+addContactShadow(0.0, -0.10, 1.18);
+addContactShadow(1.62, 0.58, 1.00);
+
+// =========================================================================
+// 5. Three Hero Sculptural PBR Subjects (All >= 48–128 Smooth Segments)
+// =========================================================================
+const heroGroup = new THREE.Group();
+scene.add(heroGroup);
+
+// --- HERO 1 (Foreground Left): Machined Brushed Titanium Precision Gyro-Sphere ---
+function buildMachinedGyroSphereGeometry() {
+  const pts = [];
+  const steps = 84;
+  const R = 0.72;
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const phi = -Math.PI * 0.5 + t * Math.PI;
+    let r = R;
+    // Precision machined equatorial chamfer grooves (smooth sinusoidal reliefs)
+    const eqDist = Math.abs(phi);
+    if (eqDist < 0.36) {
+      const grooveA = Math.exp(-Math.pow((eqDist - 0.14) / 0.028, 2.0)) * 0.042;
+      const grooveB = Math.exp(-Math.pow((eqDist - 0.26) / 0.024, 2.0)) * 0.032;
+      const crownRidge = Math.exp(-Math.pow(eqDist / 0.045, 2.0)) * 0.022;
+      r = R - grooveA - grooveB + crownRidge;
+    }
+    const x = Math.max(0.001, Math.cos(phi) * r);
+    const y = Math.sin(phi) * r;
+    pts.push(new THREE.Vector2(x, y));
+  }
+  return new THREE.LatheGeometry(pts, 96);
+}
+
+const titaniumMaps = createBrushedTitaniumMaps();
+const titaniumMat = new THREE.MeshPhysicalMaterial({
+  color: 0xd9e1ec,
+  map: titaniumMaps.map,
+  normalMap: titaniumMaps.normalMap,
+  normalScale: new THREE.Vector2(0.85, 0.85),
+  roughnessMap: titaniumMaps.roughnessMap,
+  metalness: 0.94,
+  roughness: 0.22,
+  clearcoat: 0.28,
+  clearcoatRoughness: 0.18,
+  envMapIntensity: 1.55
+});
+const titaniumHandle = enhanceMaterialWithLEADRAndGabor(titaniumMat, {
+  leadrKappa: state.leadrKappa,
+  gaborStrength: state.gaborStrength,
+  gaborFreq: state.gaborFreq,
+  gaborBandwidth: 14.0,
+  anisoAngle: 0.0,
+  worleyStrength: state.worleyStrength * 0.65,
+  worleyScale: 32.0,
+  uvScale: [3.0, 2.0],
+  microEnabled: state.microEnabled
+});
+composer.trackMaterial(titaniumHandle);
+
+const gyroGroup = new THREE.Group();
+gyroGroup.position.set(-1.62, 1.02, 0.54);
+const gyroSphere = new THREE.Mesh(buildMachinedGyroSphereGeometry(), titaniumMat);
+gyroSphere.castShadow = true;
+gyroSphere.receiveShadow = true;
+gyroGroup.add(gyroSphere);
+
+// Precision brushed-gold calibration bezel ring around Gyro-Sphere
+const goldBezelMat = new THREE.MeshPhysicalMaterial({
+  color: 0xf4c274,
+  metalness: 0.96,
+  roughness: 0.18,
+  clearcoat: 0.35,
+  clearcoatRoughness: 0.12,
+  envMapIntensity: 1.7
+});
+const goldHandle = enhanceMaterialWithLEADRAndGabor(goldBezelMat, {
+  leadrKappa: state.leadrKappa,
+  gaborStrength: state.gaborStrength * 0.75,
+  gaborFreq: 64.0,
+  anisoAngle: Math.PI * 0.5,
+  worleyStrength: 0.08,
+  uvScale: [4.0, 1.5],
+  microEnabled: state.microEnabled
+});
+composer.trackMaterial(goldHandle);
+
+const gyroRing = new THREE.Mesh(new THREE.TorusGeometry(0.82, 0.036, 48, 96), goldBezelMat);
+gyroRing.rotation.x = Math.PI * 0.32;
+gyroRing.rotation.y = 0.42;
+gyroRing.castShadow = true;
+gyroGroup.add(gyroRing);
+heroGroup.add(gyroGroup);
+
+// --- HERO 2 (Foreground Center-Right): Optical Crystal Fresnel Glass Sphere ---
+const crystalGroup = new THREE.Group();
+crystalGroup.position.set(1.62, 1.01, 0.58);
+
+const crystalMat = new THREE.MeshPhysicalMaterial({
+  color: 0xeaf8ff,
+  metalness: 0.04,
+  roughness: 0.02,
+  ior: 1.52,
+  reflectivity: 1.0,
+  transparent: true,
+  opacity: 0.30,
+  clearcoat: 1.0,
+  clearcoatRoughness: 0.015,
+  specularIntensity: 1.6,
+  envMapIntensity: 2.8
+});
+const crystalSphere = new THREE.Mesh(new THREE.SphereGeometry(0.74, 64, 64), crystalMat);
+crystalSphere.castShadow = true;
+crystalGroup.add(crystalSphere);
+
+// Subtle inner optical Fresnel refraction shell inside the crystal sphere
+const crystalInnerShell = new THREE.Mesh(
+  new THREE.SphereGeometry(0.68, 48, 48),
+  new THREE.MeshPhysicalMaterial({
+    color: 0xbde8ff,
+    metalness: 0.0,
+    roughness: 0.08,
+    ior: 1.52,
+    transparent: true,
+    opacity: 0.14,
+    clearcoat: 0.9,
+    clearcoatRoughness: 0.04,
+    envMapIntensity: 1.9,
+    depthWrite: false
+  })
+);
+crystalGroup.add(crystalInnerShell);
+
+// Warm luminous optical filament inside crystal sphere (triggers clean > 1.0 HDR halation)
+const crystalCore = new THREE.Mesh(
+  new THREE.SphereGeometry(0.14, 48, 48),
+  new THREE.MeshStandardMaterial({
+    color: 0xffd79e,
+    emissive: new THREE.Color(0xffb454),
+    emissiveIntensity: 3.6,
+    roughness: 0.2,
+    metalness: 0.1
+  })
+);
+crystalGroup.add(crystalCore);
+
+// Anodized dark-titanium optical mount collar under crystal sphere
+const collarPts = [
+  new THREE.Vector2(0.0, 0.0),
+  new THREE.Vector2(0.56, 0.0),
+  new THREE.Vector2(0.56, 0.08),
+  new THREE.Vector2(0.49, 0.15),
+  new THREE.Vector2(0.42, 0.15),
+  new THREE.Vector2(0.38, 0.06),
+  new THREE.Vector2(0.0, 0.06)
+];
+const collarMesh = new THREE.Mesh(new THREE.LatheGeometry(collarPts, 96), plinthMat);
+collarMesh.position.y = -0.77;
+collarMesh.castShadow = true;
+collarMesh.receiveShadow = true;
+crystalGroup.add(collarMesh);
+heroGroup.add(crystalGroup);
+
+// --- HERO 3 (Hero Focal Centerpiece): Smooth 128x48 Woven Carbon-Twill & Satin Ceramic Torus-Knot ---
+const carbonMaps = createCarbonTwillMaps();
+const carbonCeramicMat = new THREE.MeshPhysicalMaterial({
+  color: 0x3b4456,
+  map: carbonMaps.map,
+  normalMap: carbonMaps.normalMap,
+  normalScale: new THREE.Vector2(0.95, 0.95),
+  roughnessMap: carbonMaps.roughnessMap,
+  metalness: 0.44,
+  roughness: 0.28,
+  clearcoat: 0.78,
+  clearcoatRoughness: 0.12,
+  envMapIntensity: 1.65
+});
+const carbonHandle = enhanceMaterialWithLEADRAndGabor(carbonCeramicMat, {
+  leadrKappa: state.leadrKappa,
+  gaborStrength: state.gaborStrength * 0.92,
+  gaborFreq: state.gaborFreq * 0.85,
+  gaborBandwidth: 16.0,
+  anisoAngle: Math.PI * 0.25,
+  worleyStrength: state.worleyStrength,
+  worleyScale: 28.0,
+  uvScale: [6.0, 2.5],
+  microEnabled: state.microEnabled
+});
+composer.trackMaterial(carbonHandle);
+
+const torusKnot = new THREE.Mesh(
+  new THREE.TorusKnotGeometry(0.68, 0.21, 128, 48, 2, 3),
+  carbonCeramicMat
+);
+torusKnot.position.set(0.0, 1.32, -0.10);
+torusKnot.castShadow = true;
+torusKnot.receiveShadow = true;
+heroGroup.add(torusKnot);
+
+// =========================================================================
+// 6. Background Depth-of-Field Bokeh Array (Smooth Pillars & Accent Orbs)
+// =========================================================================
+const bokehGroup = new THREE.Group();
+scene.add(bokehGroup);
+
+const bokehEmissiveMats = [];
+const pillarHousingMat = new THREE.MeshStandardMaterial({
+  color: 0x1c2536,
+  roughness: 0.34,
+  metalness: 0.78
+});
+const accentChromeMat = new THREE.MeshPhysicalMaterial({
+  color: 0xd0dce8,
+  metalness: 0.95,
+  roughness: 0.14,
+  clearcoat: 0.4,
+  envMapIntensity: 1.6
+});
+const accentBronzeMat = new THREE.MeshPhysicalMaterial({
+  color: 0xc99262,
+  metalness: 0.88,
+  roughness: 0.22,
+  envMapIntensity: 1.5
+});
+
+const pillarSpecs = [
+  { x: -4.4, z: -5.6, h: 5.4, cIdx: 0 },
+  { x: -1.9, z: -6.8, h: 6.0, cIdx: 1 },
+  { x:  1.9, z: -6.6, h: 5.8, cIdx: 2 },
+  { x:  4.5, z: -5.4, h: 5.2, cIdx: 3 }
+];
+for (const ps of pillarSpecs) {
+  const baseCyl = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.14, 0.18, 0.55, 48),
+    pillarHousingMat
+  );
+  baseCyl.position.set(ps.x, 0.275, ps.z);
+  bokehGroup.add(baseCyl);
+
+  const tubeMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    emissive: new THREE.Color(LIGHTING_RIGS.tungsten_cyan.bokehColors[ps.cIdx]),
+    emissiveIntensity: 5.4,
+    roughness: 0.18,
+    metalness: 0.05
+  });
+  bokehEmissiveMats.push({ mat: tubeMat, cIdx: ps.cIdx, baseIntensity: 5.4 });
+  const lightTube = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.075, 0.075, ps.h, 48),
+    tubeMat
+  );
+  lightTube.position.set(ps.x, 0.55 + ps.h * 0.5, ps.z);
+  bokehGroup.add(lightTube);
+}
+
+// Smooth background accent spheres & practical floating HDR bokeh orbs
+const bgSphereSpecs = [
+  { x: -3.2, y: 0.62, z: -4.8, r: 0.58, mat: accentChromeMat },
+  { x:  3.3, y: 0.56, z: -4.9, r: 0.54, mat: accentBronzeMat },
+  { x:  0.0, y: 0.70, z: -6.2, r: 0.68, mat: accentChromeMat }
+];
+for (const sp of bgSphereSpecs) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(sp.r, 48, 48), sp.mat);
+  m.position.set(sp.x, sp.y, sp.z);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  bokehGroup.add(m);
+}
+
+const orbSpecs = [
+  { x: -3.6, y: 2.35, z: -5.8, r: 0.17, cIdx: 0 },
+  { x: -1.1, y: 2.85, z: -7.4, r: 0.19, cIdx: 1 },
+  { x:  0.9, y: 2.50, z: -7.1, r: 0.16, cIdx: 2 },
+  { x:  3.4, y: 2.75, z: -6.1, r: 0.18, cIdx: 3 },
+  { x: -2.4, y: 1.55, z: -6.4, r: 0.14, cIdx: 2 },
+  { x:  2.5, y: 1.65, z: -6.3, r: 0.14, cIdx: 1 }
+];
+for (const ob of orbSpecs) {
+  const orbMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    emissive: new THREE.Color(LIGHTING_RIGS.tungsten_cyan.bokehColors[ob.cIdx]),
+    emissiveIntensity: 6.4,
+    roughness: 0.12,
+    metalness: 0.0
+  });
+  bokehEmissiveMats.push({ mat: orbMat, cIdx: ob.cIdx, baseIntensity: 6.4 });
+  const orb = new THREE.Mesh(new THREE.SphereGeometry(ob.r, 40, 40), orbMat);
+  orb.position.set(ob.x, ob.y, ob.z);
+  bokehGroup.add(orb);
+}
+
+// =========================================================================
+// 7. State Synchronization, Lighting Rig Switching & Live UI Binding
+// =========================================================================
+const managedMaterialSpecs = [
+  { handle: titaniumHandle, gaborMult: 1.0, freqMult: 1.0, worleyMult: 0.65 },
+  { handle: goldHandle, gaborMult: 0.75, freqMult: 1.22, worleyMult: 0.35 },
+  { handle: carbonHandle, gaborMult: 0.92, freqMult: 0.85, worleyMult: 1.0 },
+  { handle: plinthHandle, gaborMult: 0.38, freqMult: 0.72, worleyMult: 0.62 }
+];
+
+function syncMaterialUniforms() {
+  for (const s of managedMaterialSpecs) {
+    s.handle.setParams({
+      leadrKappa: state.leadrKappa,
+      gaborStrength: state.gaborStrength * s.gaborMult,
+      gaborFreq: state.gaborFreq * s.freqMult,
+      worleyStrength: state.worleyStrength * s.worleyMult,
+      microEnabled: state.microEnabled
+    });
+  }
+}
+
+function syncComposerParams() {
+  renderer.toneMappingExposure = state.exposure;
+  composer.setParams({
+    viewMode: state.viewMode,
+    splitWipe: state.splitWipe,
+    apertureFstop: state.apertureFstop,
+    focusDist: state.focusDist,
+    dofEnabled: state.dofEnabled,
+    rcasSharpness: state.rcasSharpness,
+    edgeTighten: state.edgeTighten,
+    chromaLock: state.chromaLock,
+    halationStrength: state.halationStrength,
+    exposure: state.exposure,
+    grainStrength: state.grainStrength,
+    leadrKappa: state.leadrKappa
+  });
+}
+
+function applyLightingRig(rigId) {
+  const rig = LIGHTING_RIGS[rigId];
+  if (!rig) return;
+  state.lightingRig = rigId;
+
+  scene.background.setHex(rig.bg);
+  scene.fog.color.setHex(rig.fog);
+  cycloramaMat.color.setHex(rig.cycColor);
+  scene.environment = getStudioHDREnvironment(rigId);
+  scene.environmentIntensity = rig.envIntensity;
+
+  hemiLight.color.setHex(rig.hemi.sky);
+  hemiLight.groundColor.setHex(rig.hemi.ground);
+  hemiLight.intensity = rig.hemi.intensity;
+
+  keyLight.color.setHex(rig.key.color);
+  keyLight.intensity = rig.key.intensity;
+  keyLight.position.set(rig.key.pos[0], rig.key.pos[1], rig.key.pos[2]);
+
+  rimLight.color.setHex(rig.rim.color);
+  rimLight.intensity = rig.rim.intensity;
+  rimLight.position.set(rig.rim.pos[0], rig.rim.pos[1], rig.rim.pos[2]);
+
+  fillLight.color.setHex(rig.fill.color);
+  fillLight.intensity = rig.fill.intensity;
+  fillLight.position.set(rig.fill.pos[0], rig.fill.pos[1], rig.fill.pos[2]);
+
+  for (const b of bokehEmissiveMats) {
+    b.mat.emissive.setHex(rig.bokehColors[b.cIdx % rig.bokehColors.length]);
+    b.mat.emissiveIntensity = b.baseIntensity;
+  }
+
+  document.querySelectorAll('.rig-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.rig === rigId);
+  });
+  document.getElementById('hudRigLabel').textContent = rig.label;
+}
+
+function applyViewMode(modeInt) {
+  const m = Math.max(0, Math.min(5, Math.round(Number(modeInt))));
+  state.viewMode = m;
+  syncComposerParams();
+  document.querySelectorAll('.mode-btn').forEach((btn) => {
+    btn.classList.toggle('active', Number(btn.dataset.viewMode) === m);
+  });
+  const meta = VIEW_MODE_META[m];
+  document.getElementById('modeTitle').textContent = meta.title;
+  document.getElementById('modeDesc').textContent = meta.desc;
+  document.getElementById('splitBanner').classList.toggle('visible', m === 1);
+}
+
+function updateUIReadouts() {
+  document.getElementById('valSplitWipe').textContent = `${Math.round(state.splitWipe * 100)}%`;
+  document.getElementById('valLeadr').textContent = state.leadrKappa.toFixed(2);
+  document.getElementById('valGaborStr').textContent = state.gaborStrength.toFixed(2);
+  document.getElementById('valGaborFreq').textContent = `${Math.round(state.gaborFreq)}`;
+  document.getElementById('valWorleyStr').textContent = state.worleyStrength.toFixed(2);
+  document.getElementById('valAperture').textContent = `f/${state.apertureFstop.toFixed(1)}`;
+  document.getElementById('valFocus').textContent = `${state.focusDist.toFixed(2)} m`;
+  document.getElementById('valRcas').textContent = state.rcasSharpness.toFixed(2);
+  document.getElementById('valEdgeTighten').textContent = state.edgeTighten.toFixed(2);
+  document.getElementById('valChromaLock').textContent = state.chromaLock.toFixed(2);
+  document.getElementById('valHalation').textContent = state.halationStrength.toFixed(2);
+  document.getElementById('valExposure').textContent = state.exposure.toFixed(2);
+  document.getElementById('valGrain').textContent = state.grainStrength.toFixed(4);
+  document.getElementById('hudOptics').textContent = `f/${state.apertureFstop.toFixed(1)} · ${state.focusDist.toFixed(1)}m`;
+
+  document.getElementById('slSplitWipe').value = String(state.splitWipe);
+  document.getElementById('slLeadr').value = String(state.leadrKappa);
+  document.getElementById('slGaborStr').value = String(state.gaborStrength);
+  document.getElementById('slGaborFreq').value = String(state.gaborFreq);
+  document.getElementById('slWorleyStr').value = String(state.worleyStrength);
+  document.getElementById('chkMicro').checked = Boolean(state.microEnabled);
+  document.getElementById('chkDof').checked = Boolean(state.dofEnabled);
+  document.getElementById('slAperture').value = String(state.apertureFstop);
+  document.getElementById('slFocus').value = String(state.focusDist);
+  document.getElementById('slRcas').value = String(state.rcasSharpness);
+  document.getElementById('slEdgeTighten').value = String(state.edgeTighten);
+  document.getElementById('slChromaLock').value = String(state.chromaLock);
+  document.getElementById('slHalation').value = String(state.halationStrength);
+  document.getElementById('slExposure').value = String(state.exposure);
+  document.getElementById('slGrain').value = String(state.grainStrength);
+  document.getElementById('chkOrbit').checked = Boolean(state.autoOrbit);
+}
+
+function setParam(key, value) {
+  if (key === 'viewMode') {
+    applyViewMode(value);
+    return;
+  }
+  if (key === 'lightingRig') {
+    applyLightingRig(value);
+    return;
+  }
+  if (!(key in state)) return;
+  if (typeof state[key] === 'boolean') {
+    state[key] = Boolean(value);
+  } else {
+    state[key] = Number(value);
+  }
+  if (key === 'autoOrbit') {
+    controls.autoRotate = state.autoOrbit;
+  }
+  syncMaterialUniforms();
+  syncComposerParams();
+  updateUIReadouts();
+}
+
+// Wire UI Controls
+document.querySelectorAll('.mode-btn').forEach((btn) => {
+  btn.addEventListener('click', () => applyViewMode(Number(btn.dataset.viewMode)));
+});
+document.querySelectorAll('.rig-btn').forEach((btn) => {
+  btn.addEventListener('click', () => applyLightingRig(btn.dataset.rig));
+});
+
+const sliderMap = [
+  ['slSplitWipe', 'splitWipe'],
+  ['slLeadr', 'leadrKappa'],
+  ['slGaborStr', 'gaborStrength'],
+  ['slGaborFreq', 'gaborFreq'],
+  ['slWorleyStr', 'worleyStrength'],
+  ['slAperture', 'apertureFstop'],
+  ['slFocus', 'focusDist'],
+  ['slRcas', 'rcasSharpness'],
+  ['slEdgeTighten', 'edgeTighten'],
+  ['slChromaLock', 'chromaLock'],
+  ['slHalation', 'halationStrength'],
+  ['slExposure', 'exposure'],
+  ['slGrain', 'grainStrength']
+];
+for (const [id, key] of sliderMap) {
+  document.getElementById(id).addEventListener('input', (e) => {
+    setParam(key, Number(e.target.value));
+  });
+}
+
+document.getElementById('chkMicro').addEventListener('change', (e) => setParam('microEnabled', e.target.checked));
+document.getElementById('chkDof').addEventListener('change', (e) => setParam('dofEnabled', e.target.checked));
+document.getElementById('chkOrbit').addEventListener('change', (e) => setParam('autoOrbit', e.target.checked));
+
+document.getElementById('btnResetCam').addEventListener('click', () => {
+  camera.position.copy(DEFAULT_CAM_POS);
+  controls.target.copy(DEFAULT_CAM_TARGET);
+  controls.update();
+  setParam('focusDist', 6.40);
+});
+
+document.getElementById('btnFocusBg').addEventListener('click', () => {
+  setParam('focusDist', 11.80);
+  setParam('apertureFstop', 1.6);
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+  if (e.key >= '1' && e.key <= '6') {
+    applyViewMode(Number(e.key) - 1);
+  }
+});
+
+// =========================================================================
+// 8. Export Recipe JSON Modal
+// =========================================================================
+function buildRecipeObject() {
+  return {
+    schema: 'teleion.threejs_hyperrealism.recipe.v1',
+    renderer: {
+      webgl2: composer.isWebGL2,
+      half_float_hdr: composer.halfFloatSupported,
+      tone_mapping: 'ACESFilmicToneMapping',
+      output_color_space: 'srgb',
+      resolution: [composer.width, composer.height]
+    },
+    lighting_rig: {
+      id: state.lightingRig,
+      label: LIGHTING_RIGS[state.lightingRig].label
+    },
+    view_mode: {
+      index: state.viewMode,
+      label: VIEW_MODE_META[state.viewMode].title
+    },
+    material_enhancements: {
+      leadr_kappa: state.leadrKappa,
+      gabor_strength: state.gaborStrength,
+      gabor_freq: state.gaborFreq,
+      worley_strength: state.worleyStrength,
+      micro_enabled: state.microEnabled,
+      tracked_materials: composer.trackedMaterials.length
+    },
+    pipeline_params: composer.getRecipe()
+  };
+}
+
+const jsonModal = document.getElementById('jsonModal');
+const jsonArea = document.getElementById('jsonArea');
+document.getElementById('btnExportRecipe').addEventListener('click', () => {
+  jsonArea.value = JSON.stringify(buildRecipeObject(), null, 2);
+  jsonModal.classList.add('open');
+});
+document.getElementById('btnCloseModal').addEventListener('click', () => {
+  jsonModal.classList.remove('open');
+});
+document.getElementById('btnCopyJson').addEventListener('click', () => {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(jsonArea.value).catch(() => {});
+  }
+});
+document.getElementById('btnDownloadJson').addEventListener('click', () => {
+  const blob = new Blob([jsonArea.value], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `teleion_hyperreal_recipe_${state.lightingRig}_mode${state.viewMode}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+// =========================================================================
+// 9. Resize Handling, Render Loop & Automated Telemetry Hook
+// =========================================================================
+function handleResize() {
+  const rect = viewport.getBoundingClientRect();
+  const w = Math.max(2, Math.floor(rect.width));
+  const h = Math.max(2, Math.floor(rect.height));
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h, false);
+  composer.setSize(w, h);
+}
+
+const resizeObserver = new ResizeObserver(handleResize);
+resizeObserver.observe(viewport);
+
+applyLightingRig(state.lightingRig);
+syncMaterialUniforms();
+syncComposerParams();
+updateUIReadouts();
+handleResize();
+
+document.getElementById('hudPipeline').textContent =
+  `${composer.isWebGL2 ? 'WebGL2' : 'WebGL'} · ${composer.halfFloatSupported ? 'FP16 HDR' : '8b'}`;
+
+let lastFpsStamp = performance.now();
+let framesSinceStamp = 0;
+let loopPaused = false;
+
+function renderFrame(advanceMotion = true) {
+  if (advanceMotion && state.autoOrbit) {
+    gyroRing.rotation.z += 0.004;
+    torusKnot.rotation.y += 0.003;
+  }
+  controls.update();
+  composer.render(scene, camera);
+  state.frameCount += 1;
+
+  framesSinceStamp += 1;
+  const now = performance.now();
+  if (now - lastFpsStamp >= 400) {
+    state.fps = Math.round((framesSinceStamp * 1000) / Math.max(1, now - lastFpsStamp));
+    document.getElementById('hudFps').textContent = String(state.fps);
+    document.getElementById('hudPassMs').textContent = `${composer.lastPassMs.toFixed(1)} ms`;
+    framesSinceStamp = 0;
+    lastFpsStamp = now;
+  }
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  if (!loopPaused) {
+    renderFrame(true);
+  }
+}
+animate();
+
+window.__TELEION_3D_MASTER__ = {
+  setPaused(flag) {
+    loopPaused = Boolean(flag);
+  },
+  setViewMode(modeInt) {
+    applyViewMode(modeInt);
+    renderFrame(false);
+  },
+  setLightingRig(rigId) {
+    applyLightingRig(rigId);
+    renderFrame(false);
+  },
+  setParam(key, value) {
+    setParam(key, value);
+    renderFrame(false);
+  },
+  renderNow() {
+    renderFrame(false);
+  },
+  getTelemetry() {
+    return {
+      isWebGL2: composer.isWebGL2,
+      halfFloatSupported: composer.halfFloatSupported,
+      toneMappingIsACES: renderer.toneMapping === THREE.ACESFilmicToneMapping,
+      viewMode: state.viewMode,
+      lightingRig: state.lightingRig,
+      frameCount: state.frameCount,
+      width: composer.width,
+      height: composer.height,
+      fps: state.fps,
+      passMs: Number(composer.lastPassMs.toFixed(2)),
+      params: { ...state },
+      materialUniforms: {
+        titaniumLeadrKappa: titaniumHandle.uniforms.uLeadrKappa.value,
+        titaniumGaborStrength: titaniumHandle.uniforms.uGaborStrength.value,
+        titaniumGaborFreq: titaniumHandle.uniforms.uGaborFreq.value,
+        carbonWorleyStrength: carbonHandle.uniforms.uWorleyStrength.value,
+        microEnabled: titaniumHandle.uniforms.uMicroEnabled.value
+      }
+    };
+  },
+  exportRecipe() {
+    return buildRecipeObject();
+  }
+};
+</script>
+</body>
+</html>

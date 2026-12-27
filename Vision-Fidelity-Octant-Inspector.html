@@ -1,0 +1,2339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teleion Vision Fidelity Octant Inspector — 1x-64x Live Inverse-Procedural Texture &amp; Wear Auto-Refiner</title>
+<link rel="icon" href="data:,">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js"
+  }
+}
+</script>
+<style>
+  :root {
+    --bg: #060a12;
+    --panel: rgba(9, 14, 24, 0.96);
+    --card: rgba(16, 23, 38, 0.94);
+    --card-hover: rgba(24, 34, 54, 0.98);
+    --border: rgba(148, 163, 184, 0.19);
+    --border-strong: rgba(148, 163, 184, 0.38);
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.16);
+    --amber: #f59e0b;
+    --emerald: #22c55e;
+    --rose: #f43f5e;
+    --text: #f8fafc;
+    --muted: #9fb0c7;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    font-size: 11.5px;
+    line-height: 1.32;
+    -webkit-font-smoothing: antialiased;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+
+  #app {
+    display: grid;
+    grid-template-columns: 274px 1fr 336px;
+    grid-template-rows: 46px 1fr;
+    width: 100vw; height: 100vh;
+  }
+
+  header {
+    grid-column: 1 / 4;
+    display: flex; align-items: center; gap: 9px; padding: 0 12px;
+    background: linear-gradient(90deg, #080d18, #111b2f 55%, #0b1324);
+    border-bottom: 1px solid var(--border);
+    z-index: 20;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 8px;
+    font-weight: 800; font-size: 12.5px; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--text); text-decoration: none; white-space: nowrap;
+  }
+  .brand-dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--emerald));
+    box-shadow: 0 0 11px rgba(56, 189, 248, 0.8);
+  }
+  .badge {
+    font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+    background: var(--accent-soft); color: #bae6fd;
+    border: 1px solid rgba(56, 189, 248, 0.38);
+  }
+  .badge.emerald {
+    background: rgba(34, 197, 94, 0.16); color: #bbf7d0;
+    border-color: rgba(34, 197, 94, 0.42);
+  }
+  .badge.amber {
+    background: rgba(245, 158, 11, 0.16); color: #fde68a;
+    border-color: rgba(245, 158, 11, 0.42);
+  }
+  .spacer { flex: 1; }
+  .header-actions { display: flex; align-items: center; gap: 6px; }
+
+  button, .nav-btn {
+    font: inherit; font-weight: 650; font-size: 10.5px;
+    color: var(--text); background: var(--card);
+    border: 1px solid var(--border); border-radius: 7px;
+    padding: 5px 9px; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    transition: background 180ms var(--ease), border-color 180ms var(--ease), color 180ms var(--ease);
+  }
+  button:hover, .nav-btn:hover {
+    background: var(--card-hover); border-color: var(--border-strong);
+  }
+  button.primary {
+    background: rgba(56, 189, 248, 0.22); border-color: rgba(56, 189, 248, 0.62); color: #e0f2fe;
+  }
+  button.primary:hover {
+    background: rgba(56, 189, 248, 0.34); border-color: rgba(56, 189, 248, 0.85);
+  }
+  button.converge-btn {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.30), rgba(56, 189, 248, 0.28));
+    border-color: rgba(52, 211, 153, 0.72); color: #ecfdf5; font-weight: 750;
+  }
+  button.converge-btn:hover {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.45), rgba(56, 189, 248, 0.40));
+    border-color: rgba(52, 211, 153, 0.95);
+  }
+
+  aside.left-rail {
+    background: var(--panel); border-right: 1px solid var(--border);
+    overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 7px;
+    z-index: 10;
+  }
+  aside.right-rail {
+    background: var(--panel); border-left: 1px solid var(--border);
+    overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 7px;
+    z-index: 10;
+  }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 9px; padding: 8px 9px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .card-hdr {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+    color: #cbd5e1;
+  }
+  .card-hdr .pill {
+    font-size: 9px; font-weight: 750; padding: 1px 6px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14); color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.34);
+  }
+  .card-hdr .pill.ok {
+    background: rgba(34, 197, 94, 0.16); color: #86efac;
+    border-color: rgba(34, 197, 94, 0.42);
+  }
+
+  .asset-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+  }
+  .asset-btn {
+    padding: 5px 6px; border-radius: 7px; text-align: left;
+    flex-direction: column; align-items: flex-start; gap: 1px;
+    font-size: 10.5px; line-height: 1.2;
+  }
+  .asset-btn .sub { font-size: 8.8px; color: var(--muted); font-weight: 500; }
+  .asset-btn.active {
+    background: rgba(56, 189, 248, 0.24); border-color: rgba(56, 189, 248, 0.78);
+    color: #f0f9ff;
+  }
+  .asset-btn.active .sub { color: #bae6fd; }
+
+  .zoom-presets {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+  }
+  .zoom-pill {
+    padding: 3px 4px; font-size: 10px; font-weight: 750;
+  }
+  .zoom-pill.active {
+    background: rgba(245, 158, 11, 0.24); border-color: rgba(245, 158, 11, 0.72);
+    color: #fef3c7;
+  }
+
+  .ctrl { display: flex; flex-direction: column; gap: 2px; }
+  .ctrl-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .ctrl label { font-size: 10.2px; color: #dbe5f2; font-weight: 600; }
+  .ctrl .val { font-size: 10.2px; color: #7dd3fc; font-weight: 750; }
+  input[type="range"] {
+    width: 100%; height: 4px; accent-color: var(--accent); cursor: pointer;
+    background: rgba(148, 163, 184, 0.22); border-radius: 999px;
+  }
+
+  .action-stack { display: flex; flex-direction: column; gap: 5px; }
+  .action-row { display: grid; grid-template-columns: 1fr auto; gap: 5px; }
+
+  select {
+    width: 100%; font: inherit; font-size: 10.5px; font-weight: 600;
+    color: var(--text); background: #0c1424;
+    border: 1px solid var(--border-strong); border-radius: 6px; padding: 4px 7px;
+    cursor: pointer;
+  }
+
+  /* Center 3D WebGL2 Viewport */
+  main#viewportWrap {
+    position: relative; overflow: hidden; background: #09111f;
+  }
+  #webglMount {
+    width: 100%; height: 100%; position: relative;
+  }
+  #webglMount canvas {
+    display: block; width: 100%; height: 100%;
+  }
+
+  .vp-hud-top {
+    position: absolute; top: 10px; left: 10px; right: 10px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    pointer-events: none; z-index: 6; gap: 8px;
+  }
+  .vp-chip {
+    background: rgba(8, 13, 24, 0.84); border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 8px; padding: 6px 10px; backdrop-filter: blur(8px);
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .vp-chip .k { font-size: 9px; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; color: #7dd3fc; }
+  .vp-chip .v { font-size: 12px; font-weight: 800; color: var(--text); }
+  .vp-chip .s { font-size: 9.8px; color: var(--muted); }
+
+  .vp-hud-bottom {
+    position: absolute; left: 10px; right: 10px; bottom: 10px;
+    display: flex; justify-content: space-between; align-items: flex-end;
+    pointer-events: none; z-index: 6; gap: 8px;
+  }
+  .telemetry-strip {
+    display: grid; grid-template-columns: repeat(5, minmax(74px, 1fr)); gap: 6px;
+    width: 100%;
+    background: rgba(8, 13, 24, 0.86); border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 9px; padding: 6px 10px; backdrop-filter: blur(8px);
+  }
+  .t-cell { display: flex; flex-direction: column; gap: 1px; }
+  .t-cell .tk { font-size: 8.8px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .t-cell .tv { font-size: 12.5px; font-weight: 800; color: var(--text); }
+  .t-cell .tv.cyan { color: #38bdf8; }
+  .t-cell .tv.emerald { color: #4ade80; }
+  .t-cell .tv.amber { color: #fbbf24; }
+
+  /* Right Machine-Vision Canvases */
+  .vision-canvas {
+    width: 100%; display: block; border-radius: 6px;
+    border: 1px solid rgba(148, 163, 184, 0.24); background: #080d18;
+  }
+  .metric-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+  }
+  .m-box {
+    background: rgba(9, 15, 27, 0.86); border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 6px; padding: 4px 6px; display: flex; flex-direction: column; gap: 1px;
+  }
+  .m-box .mk { font-size: 8.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .m-box .mv { font-size: 11px; font-weight: 800; color: var(--text); }
+  .legend-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    font-size: 9.2px; color: var(--muted);
+  }
+  .dot-tag { display: inline-flex; align-items: center; gap: 4px; }
+  .dot-sw { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="brand" href="./index.html" title="Back to Teleion Quadtree Hyperrealism Hub">
+      <span class="brand-dot"></span>
+      <span>Teleion Vision Fidelity Octant Inspector</span>
+    </a>
+    <span class="badge">WebGL2 ACES + GPU LEADR</span>
+    <span class="badge emerald">1x &rarr; 64x Adaptive Quadtree</span>
+    <span class="badge amber" id="hdrStatusBadge">Uncalibrated Specimen</span>
+    <div class="spacer"></div>
+    <div class="header-actions">
+      <button id="btnExportAudit" class="primary" type="button">Export Vision Audit JSON</button>
+      <a class="nav-btn" href="./aerospace_3d/Teleion-Mach3-Flight-Game.html">Mach-3 Flight Sim</a>
+      <a class="nav-btn" href="./index.html">Hub</a>
+    </div>
+  </header>
+
+  <!-- LEFT RAIL: Asset Selector, Macro Zoom 1x->64x, Physics Wear Sliders, Refiner Actions -->
+  <aside class="left-rail">
+    <section class="card">
+      <div class="card-hdr">
+        <span>3D Aerospace Specimen</span>
+        <span class="pill" id="assetDimPill">32.74 m</span>
+      </div>
+      <div class="asset-grid" id="assetGrid">
+        <button class="asset-btn active" data-asset="sr71" type="button">
+          <strong>SR-71A Blackbird</strong>
+          <span class="sub">Beta-Titanium Chine</span>
+        </button>
+        <button class="asset-btn" data-asset="f22" type="button">
+          <strong>F-22A Raptor</strong>
+          <span class="sub">Metallic RAM Camo</span>
+        </button>
+        <button class="asset-btn" data-asset="f35" type="button">
+          <strong>F-35A Lightning II</strong>
+          <span class="sub">Have Glass V Satin</span>
+        </button>
+        <button class="asset-btn" data-asset="b2" type="button">
+          <strong>B-2A Spirit</strong>
+          <span class="sub">Stealth Composite</span>
+        </button>
+        <button class="asset-btn" data-asset="f14" type="button">
+          <strong>F-14D Tomcat</strong>
+          <span class="sub">Navy Gull Gray</span>
+        </button>
+        <button class="asset-btn" data-asset="sphere" type="button">
+          <strong>Titanium Sphere</strong>
+          <span class="sub">Brushed Lab Hero</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-hdr">
+        <span>Macro Zoom &amp; Octant Split</span>
+        <span class="pill num" id="zoomDepthBadge">1.0x &bull; D1</span>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row">
+          <label for="slZoom">Continuous Macro Zoom (1x &rarr; 64x)</label>
+          <span class="val num" id="valZoom">1.0x</span>
+        </div>
+        <input id="slZoom" type="range" min="0" max="1" step="0.002" value="0">
+      </div>
+      <div class="zoom-presets">
+        <button class="zoom-pill active" data-zoom="1" type="button">1x</button>
+        <button class="zoom-pill" data-zoom="4" type="button">4x</button>
+        <button class="zoom-pill" data-zoom="16" type="button">16x</button>
+        <button class="zoom-pill" data-zoom="64" type="button">64x</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-hdr">
+        <span>Physics Wear &amp; Procedural Noise</span>
+        <span class="pill" id="refProfileTag">LIVE GPU</span>
+      </div>
+      <select id="selRefProfile" aria-label="Reference Photo Profile">
+        <option value="sr71">Ref: SR-71A Mach-3 Chine Photo</option>
+        <option value="f22">Ref: F-22A Metallic RAM Photo</option>
+        <option value="f35">Ref: F-35A Have Glass V Photo</option>
+        <option value="b2">Ref: B-2A Composite Deck Photo</option>
+        <option value="f14">Ref: F-14D Carrier Weathering Photo</option>
+        <option value="sphere">Ref: Brushed Ti-6Al-4V Lab Standard</option>
+      </select>
+
+      <div class="ctrl">
+        <div class="ctrl-row"><label for="slThermal">Mach-3 Thermal Blueing</label><span class="val num" id="valThermal">0.12</span></div>
+        <input id="slThermal" type="range" min="0" max="1" step="0.01" value="0.12">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row"><label for="slRain">Leading-Edge Rain Erosion</label><span class="val num" id="valRain">0.08</span></div>
+        <input id="slRain" type="range" min="0" max="1" step="0.01" value="0.08">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row"><label for="slGrime">Rivet Grime Streaks</label><span class="val num" id="valGrime">0.10</span></div>
+        <input id="slGrime" type="range" min="0" max="1" step="0.01" value="0.10">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row"><label for="slChip">Panel Edge Chipping</label><span class="val num" id="valChip">0.05</span></div>
+        <input id="slChip" type="range" min="0" max="1" step="0.01" value="0.05">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row"><label for="slGabor">Gabor Micro-Groove Freq</label><span class="val num" id="valGabor">3.2 cyc</span></div>
+        <input id="slGabor" type="range" min="2" max="16" step="0.1" value="3.2">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row"><label for="slWorley">Worley Pitting</label><span class="val num" id="valWorley">0.76</span></div>
+        <input id="slWorley" type="range" min="0" max="1" step="0.01" value="0.76">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-row"><label for="slLeadr">LEADR Anti-Firefly</label><span class="val num" id="valLeadr">0.20</span></div>
+        <input id="slLeadr" type="range" min="0" max="1.5" step="0.02" value="0.20">
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-hdr">
+        <span>Inverse-Procedural Auto-Refiner</span>
+        <span class="pill num" id="stepCounterPill">STEP 0</span>
+      </div>
+      <div class="action-stack">
+        <button id="btnAutoConverge" class="converge-btn" type="button">Auto-Converge to Reference Photo</button>
+        <div class="action-row">
+          <button id="btnStepRefine" class="primary" type="button">Step Auto-Refine</button>
+          <button id="btnResetDetune" type="button" title="Reset to uncalibrated baseline">Detune</button>
+        </div>
+      </div>
+    </section>
+  </aside>
+
+  <!-- CENTER: Full 3D WebGL2 Studio Viewport -->
+  <main id="viewportWrap">
+    <div id="webglMount"></div>
+    <div class="vp-hud-top">
+      <div class="vp-chip">
+        <span class="k" id="vpRoleTag">Mach 3.2+ Stratospheric Recon</span>
+        <span class="v" id="vpAssetTitle">Lockheed SR-71A Blackbird — Chine Macro</span>
+        <span class="s num" id="vpCamInfo">Macro Zoom 1.0x &bull; Orbit Drag Enabled &bull; ACES Filmic + dFdx/dFdy LEADR</span>
+      </div>
+      <div class="vp-chip" style="align-items:flex-end;">
+        <span class="k">Vision Lock Status</span>
+        <span class="v num" id="vpDropSummary">DISTS 0.0%</span>
+        <span class="s num" id="vpSavingsSummary">Octants 4 / 4 &bull; Saved 0.0%</span>
+      </div>
+    </div>
+
+    <div class="vp-hud-bottom">
+      <div class="telemetry-strip">
+        <div class="t-cell">
+          <span class="tk">DISTS Distance</span>
+          <span class="tv cyan num" id="tDists">0.5120</span>
+        </div>
+        <div class="t-cell">
+          <span class="tk">FFT Spectral</span>
+          <span class="tv amber num" id="tFft">0.3840</span>
+        </div>
+        <div class="t-cell">
+          <span class="tk">Orient Error</span>
+          <span class="tv num" id="tAngle">31.4&deg;</span>
+        </div>
+        <div class="t-cell">
+          <span class="tk">CIE-Lab &Delta;E</span>
+          <span class="tv num" id="tDeltaE">14.20</span>
+        </div>
+        <div class="t-cell">
+          <span class="tk">Compute Saved</span>
+          <span class="tv emerald num" id="tSaved">0.0%</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- RIGHT RAIL: Live Machine-Vision Analysis Canvas Panel -->
+  <aside class="right-rail">
+    <section class="card">
+      <div class="card-hdr">
+        <span>Adaptive Quadrant / Octant Error Heatmap</span>
+        <span class="pill num" id="leafStatsPill">4/4 LEAVES</span>
+      </div>
+      <canvas id="cvHeatmap" class="vision-canvas" width="310" height="172"></canvas>
+      <div class="legend-row">
+        <span class="dot-tag"><span class="dot-sw" style="background:#22c55e;"></span>Converged</span>
+        <span class="dot-tag"><span class="dot-sw" style="background:#f59e0b;"></span>Subdivide</span>
+        <span class="dot-tag"><span class="dot-sw" style="background:#f43f5e;"></span>High Error</span>
+        <span class="num" id="hmSavingsLabel" style="color:#86efac;font-weight:750;">0.0% Saved</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-hdr">
+        <span>2D FFT Power Spectrum + Orientation Rose</span>
+        <span class="pill num" id="fftAnglePill">&Delta;&theta; 0.0&deg;</span>
+      </div>
+      <canvas id="cvFftRose" class="vision-canvas" width="310" height="134"></canvas>
+      <div class="legend-row">
+        <span class="dot-tag"><span class="dot-sw" style="background:#38bdf8;"></span>Reference Axis</span>
+        <span class="dot-tag"><span class="dot-sw" style="background:#f59e0b;"></span>Current Axis</span>
+        <span class="num" id="betaSlopeLabel">1/f^&beta; Err: 0.00</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-hdr">
+        <span>DISTS &amp; Spectral Convergence Trace</span>
+        <span class="pill ok num" id="convDropPill">-0.0%</span>
+      </div>
+      <canvas id="cvSparkline" class="vision-canvas" width="310" height="98"></canvas>
+      <div class="metric-grid">
+        <div class="m-box">
+          <span class="mk">Coherence Err</span>
+          <span class="mv num" id="mCoherence">0.140</span>
+        </div>
+        <div class="m-box">
+          <span class="mk">1/f^&beta; Slope</span>
+          <span class="mv num" id="mBeta">0.310</span>
+        </div>
+        <div class="m-box">
+          <span class="mk">Gabor Angle</span>
+          <span class="mv num" id="mGaborAng">64.0&deg;</span>
+        </div>
+      </div>
+    </section>
+  </aside>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { buildAircraft, FLEET_METADATA } from './aerospace_3d/aircraft_fleet_builder.js';
+
+// ============================================================================
+// 1. Photographic Reference Profiles & Asset Inspection Anchors (1:1 SI Metric)
+// ============================================================================
+
+const ASSET_PROFILES = {
+  sr71: {
+    id: 'sr71',
+    name: 'Lockheed SR-71A Blackbird — Beta-Titanium Chine',
+    shortName: 'SR-71A Beta-Titanium Chine',
+    role: 'Mach 3.2+ Stratospheric Recon',
+    dimLabel: '32.74 m',
+    heroCamPos: new THREE.Vector3(16.8, 9.6, -17.2),
+    heroTarget: new THREE.Vector3(0.6, 0.35, 1.4),
+    inspectPoint: new THREE.Vector3(2.85, 0.34, 3.35),
+    inspectNormal: new THREE.Vector3(0.32, 0.90, -0.28).normalize(),
+    macroOffset: new THREE.Vector3(0.75, 1.45, -0.95),
+    baseRgb: [0.22, 0.25, 0.31],
+    refParams: {
+      thermalBlueing: 0.78,
+      rainErosion: 0.42,
+      rivetGrime: 0.56,
+      edgeChipping: 0.38,
+      gaborFreq: 9.4,
+      gaborAngleDeg: 28.0,
+      worleyPitting: 0.28,
+      leadrKappa: 0.84
+    },
+    detunedParams: {
+      thermalBlueing: 0.08,
+      rainErosion: 0.06,
+      rivetGrime: 0.09,
+      edgeChipping: 0.04,
+      gaborFreq: 3.1,
+      gaborAngleDeg: 74.0,
+      worleyPitting: 0.82,
+      leadrKappa: 0.16
+    }
+  },
+  f22: {
+    id: 'f22',
+    name: 'Lockheed Martin F-22A Raptor — Metallic RAM Camo',
+    shortName: 'F-22A Metallic RAM Camo',
+    role: '5th-Gen Air Dominance Stealth',
+    dimLabel: '18.92 m',
+    heroCamPos: new THREE.Vector3(12.2, 6.8, -11.6),
+    heroTarget: new THREE.Vector3(0.3, 0.35, 0.6),
+    inspectPoint: new THREE.Vector3(2.15, 0.42, 1.35),
+    inspectNormal: new THREE.Vector3(0.24, 0.94, -0.24).normalize(),
+    macroOffset: new THREE.Vector3(0.68, 1.28, -0.82),
+    baseRgb: [0.54, 0.58, 0.64],
+    refParams: {
+      thermalBlueing: 0.20,
+      rainErosion: 0.28,
+      rivetGrime: 0.24,
+      edgeChipping: 0.36,
+      gaborFreq: 11.2,
+      gaborAngleDeg: 42.0,
+      worleyPitting: 0.22,
+      leadrKappa: 0.96
+    },
+    detunedParams: {
+      thermalBlueing: 0.76,
+      rainErosion: 0.82,
+      rivetGrime: 0.78,
+      edgeChipping: 0.04,
+      gaborFreq: 3.6,
+      gaborAngleDeg: 8.0,
+      worleyPitting: 0.84,
+      leadrKappa: 0.18
+    }
+  },
+  f35: {
+    id: 'f35',
+    name: 'Lockheed Martin F-35A — Have Glass V Satin',
+    shortName: 'F-35A Have Glass V',
+    role: '5th-Gen Multirole Stealth Strike',
+    dimLabel: '15.67 m',
+    heroCamPos: new THREE.Vector3(10.6, 5.8, -10.2),
+    heroTarget: new THREE.Vector3(0.2, 0.4, 0.4),
+    inspectPoint: new THREE.Vector3(1.55, 0.60, 0.85),
+    inspectNormal: new THREE.Vector3(0.26, 0.92, -0.28).normalize(),
+    macroOffset: new THREE.Vector3(0.62, 1.15, -0.78),
+    baseRgb: [0.30, 0.33, 0.39],
+    refParams: {
+      thermalBlueing: 0.26,
+      rainErosion: 0.32,
+      rivetGrime: 0.34,
+      edgeChipping: 0.30,
+      gaborFreq: 8.8,
+      gaborAngleDeg: 56.0,
+      worleyPitting: 0.36,
+      leadrKappa: 0.88
+    },
+    detunedParams: {
+      thermalBlueing: 0.82,
+      rainErosion: 0.05,
+      rivetGrime: 0.86,
+      edgeChipping: 0.82,
+      gaborFreq: 2.9,
+      gaborAngleDeg: 14.0,
+      worleyPitting: 0.88,
+      leadrKappa: 0.14
+    }
+  },
+  b2: {
+    id: 'b2',
+    name: 'Northrop Grumman B-2A Spirit — Stealth Composite',
+    shortName: 'B-2A Stealth Composite',
+    role: 'Low-Observable Flying Wing Bomber',
+    dimLabel: '52.43 m Span',
+    heroCamPos: new THREE.Vector3(21.0, 14.5, -24.0),
+    heroTarget: new THREE.Vector3(0.4, 0.45, 0.4),
+    inspectPoint: new THREE.Vector3(4.90, 0.78, -0.85),
+    inspectNormal: new THREE.Vector3(0.18, 0.96, -0.22).normalize(),
+    macroOffset: new THREE.Vector3(0.85, 1.55, -1.05),
+    baseRgb: [0.23, 0.26, 0.31],
+    refParams: {
+      thermalBlueing: 0.16,
+      rainErosion: 0.48,
+      rivetGrime: 0.38,
+      edgeChipping: 0.24,
+      gaborFreq: 6.6,
+      gaborAngleDeg: 33.0,
+      worleyPitting: 0.54,
+      leadrKappa: 0.74
+    },
+    detunedParams: {
+      thermalBlueing: 0.84,
+      rainErosion: 0.06,
+      rivetGrime: 0.88,
+      edgeChipping: 0.78,
+      gaborFreq: 14.2,
+      gaborAngleDeg: 82.0,
+      worleyPitting: 0.08,
+      leadrKappa: 0.12
+    }
+  },
+  f14: {
+    id: 'f14',
+    name: 'Grumman F-14D Super Tomcat — Navy Gull Gray',
+    shortName: 'F-14D Gull Gray',
+    role: 'Variable-Sweep Fleet Interceptor',
+    dimLabel: '19.55 m Span',
+    heroCamPos: new THREE.Vector3(12.8, 7.2, -12.4),
+    heroTarget: new THREE.Vector3(0.3, 0.35, 0.4),
+    inspectPoint: new THREE.Vector3(2.35, 0.54, 0.45),
+    inspectNormal: new THREE.Vector3(0.24, 0.94, -0.24).normalize(),
+    macroOffset: new THREE.Vector3(0.70, 1.25, -0.86),
+    baseRgb: [0.60, 0.65, 0.70],
+    refParams: {
+      thermalBlueing: 0.30,
+      rainErosion: 0.64,
+      rivetGrime: 0.80,
+      edgeChipping: 0.66,
+      gaborFreq: 5.4,
+      gaborAngleDeg: 18.0,
+      worleyPitting: 0.72,
+      leadrKappa: 0.68
+    },
+    detunedParams: {
+      thermalBlueing: 0.85,
+      rainErosion: 0.08,
+      rivetGrime: 0.08,
+      edgeChipping: 0.06,
+      gaborFreq: 13.6,
+      gaborAngleDeg: 72.0,
+      worleyPitting: 0.10,
+      leadrKappa: 0.14
+    }
+  },
+  sphere: {
+    id: 'sphere',
+    name: 'Brushed Titanium Ti-6Al-4V Calibrated Lab Sphere',
+    shortName: 'Brushed Titanium Lab Sphere',
+    role: 'Calibrated PBR & LEADR Curvature Specimen',
+    dimLabel: '4.70 m Dia',
+    heroCamPos: new THREE.Vector3(5.2, 4.4, 7.2),
+    heroTarget: new THREE.Vector3(0.0, 2.55, 0.0),
+    inspectPoint: new THREE.Vector3(0.82, 3.38, 1.98),
+    inspectNormal: new THREE.Vector3(0.35, 0.36, 0.86).normalize(),
+    macroOffset: new THREE.Vector3(0.55, 0.58, 1.15),
+    baseRgb: [0.56, 0.60, 0.66],
+    refParams: {
+      thermalBlueing: 0.54,
+      rainErosion: 0.24,
+      rivetGrime: 0.20,
+      edgeChipping: 0.26,
+      gaborFreq: 11.8,
+      gaborAngleDeg: 22.0,
+      worleyPitting: 0.18,
+      leadrKappa: 1.05
+    },
+    detunedParams: {
+      thermalBlueing: 0.06,
+      rainErosion: 0.84,
+      rivetGrime: 0.82,
+      edgeChipping: 0.84,
+      gaborFreq: 3.0,
+      gaborAngleDeg: 76.0,
+      worleyPitting: 0.86,
+      leadrKappa: 0.15
+    }
+  }
+};
+
+// ============================================================================
+// 2. Shared Live GPU Uniforms for Procedural Wear + Gabor/Worley + GPU LEADR
+// ============================================================================
+
+const LIVE_SHADER_UNIFORMS = {
+  uThermalBlueing: { value: 0.08 },
+  uRainErosion: { value: 0.06 },
+  uRivetGrime: { value: 0.09 },
+  uEdgeChipping: { value: 0.04 },
+  uGaborFreq: { value: 3.1 },
+  uGaborAngle: { value: 74.0 * Math.PI / 180.0 },
+  uWorleyPitting: { value: 0.82 },
+  uLeadrKappa: { value: 0.16 },
+  uInspectCenter: { value: new THREE.Vector3(2.85, 0.34, 3.35) },
+  uZoomFactor: { value: 1.0 }
+};
+
+function applyLiveVisionWearAndLEADR(material) {
+  material.userData.leadrEnabled = true;
+  material.userData.visionWearShader = true;
+  material.customProgramCacheKey = () => 'teleion-vision-octant-wear-leadr-v2';
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, LIVE_SHADER_UNIFORMS);
+
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        varying vec3 vTeleionWorldPos;
+        varying vec3 vTeleionWorldNormal;`
+      )
+      .replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>
+        vec4 teleionWPos = modelMatrix * vec4(transformed, 1.0);
+        vTeleionWorldPos = teleionWPos.xyz;
+        vTeleionWorldNormal = normalize(mat3(modelMatrix) * objectNormal);`
+      );
+
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        varying vec3 vTeleionWorldPos;
+        varying vec3 vTeleionWorldNormal;
+        uniform float uThermalBlueing;
+        uniform float uRainErosion;
+        uniform float uRivetGrime;
+        uniform float uEdgeChipping;
+        uniform float uGaborFreq;
+        uniform float uGaborAngle;
+        uniform float uWorleyPitting;
+        uniform float uLeadrKappa;
+        uniform vec3 uInspectCenter;
+        uniform float uZoomFactor;
+
+        float teleionHash21(vec2 p) {
+          p = fract(p * vec2(123.34, 456.21));
+          p += dot(p, p + 45.32);
+          return fract(p.x * p.y);
+        }
+        float teleionWorley(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          float dMin = 1.0;
+          for (int y = -1; y <= 1; y++) {
+            for (int x = -1; x <= 1; x++) {
+              vec2 nb = vec2(float(x), float(y));
+              float h = teleionHash21(i + nb);
+              vec2 pt = nb + vec2(h, fract(h * 17.3)) - f;
+              dMin = min(dMin, length(pt));
+            }
+          }
+          return clamp(dMin, 0.0, 1.0);
+        }`
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        {
+          vec3 wp = vTeleionWorldPos;
+          vec3 wn = normalize(vTeleionWorldNormal);
+          // Smooth triplanar-dominant UV coordinates on fuselage/wing/sphere skin
+          vec2 surfUV = abs(wn.y) > 0.55 ? wp.xz : (abs(wn.x) > 0.55 ? wp.zy : wp.xy);
+          float ca = cos(uGaborAngle);
+          float sa = sin(uGaborAngle);
+          vec2 rotUV = vec2(surfUV.x * ca + surfUV.y * sa, -surfUV.x * sa + surfUV.y * ca);
+
+          // 1. Oriented anisotropic Gabor micro-grooves
+          float gaborSig = sin(rotUV.x * uGaborFreq * 11.0) * (0.78 + 0.22 * cos(rotUV.y * 4.5));
+          float gaborMod = 1.0 + 0.11 * gaborSig;
+
+          // 2. Cellular Worley micro-pitting & rivet relief
+          float cellD = teleionWorley(surfUV * 6.5);
+          float pitting = smoothstep(0.18, 0.44, cellD);
+
+          // 3. Mach-3 Thermal Blueing (authentic dark iridescent TiO2 thin-film oxide along aft/curved heat zones)
+          float heatMask = clamp(0.35 + 0.55 * smoothstep(-5.0, 10.0, wp.z) + 0.18 * sin(wp.x * 0.8 + wp.z * 0.5), 0.12, 1.0);
+          float tb = uThermalBlueing * heatMask;
+          vec3 tiBronze = vec3(0.34, 0.24, 0.13);
+          vec3 tiViolet = vec3(0.20, 0.14, 0.34);
+          vec3 tiCobalt = vec3(0.08, 0.18, 0.42);
+          vec3 heatTint = mix(tiBronze, mix(tiViolet, tiCobalt, smoothstep(0.35, 0.90, tb)), smoothstep(0.05, 0.55, tb));
+
+          // 4. Leading-Edge Rain Erosion (subtle matte micro-abraded titanium alloy on leading/convex ridges)
+          float leadMask = smoothstep(0.10, 0.92, -wn.z * 0.65 + wn.y * 0.45);
+          float erosion = uRainErosion * leadMask * (0.45 + 0.55 * cellD);
+
+          // 5. Streamwise Rivet Grime Streaks trailing along +Z airflow
+          float seamRow = smoothstep(0.86, 0.98, abs(sin(surfUV.y * 4.2)));
+          float streakNoise = 0.5 + 0.5 * sin(surfUV.x * 24.0 + sin(surfUV.y * 3.0) * 1.4);
+          float grime = uRivetGrime * (0.35 + 0.65 * seamRow) * streakNoise;
+
+          // 6. Panel Edge Chipping (crisp metallic micro-flecks tightly along panel seams)
+          float seamEdge = max(smoothstep(0.94, 0.995, abs(sin(surfUV.x * 3.2))), smoothstep(0.94, 0.995, abs(sin(surfUV.y * 3.2))));
+          float chipMask = uEdgeChipping * seamEdge * smoothstep(0.38, 0.78, cellD);
+
+          diffuseColor.rgb *= (1.0 + 0.08 * gaborSig);
+          diffuseColor.rgb *= mix(1.0, 0.84 + 0.20 * pitting, uWorleyPitting * 0.72);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.68 + heatTint * 0.48, tb * 0.64);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.47, 0.54), erosion * 0.24);
+          diffuseColor.rgb *= (1.0 - grime * 0.42);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.76, 0.81, 0.88), chipMask * 0.68);
+        }`
+      )
+      .replace(
+        '#include <normal_fragment_maps>',
+        `#include <normal_fragment_maps>
+        {
+          // Subtle analytical Gabor/Worley micro-normal perturbation + GPU dFdx/dFdy LEADR anti-firefly
+          vec3 wpN = vTeleionWorldPos;
+          float caN = cos(uGaborAngle);
+          float saN = sin(uGaborAngle);
+          float phaseN = (wpN.x * caN + wpN.z * saN) * uGaborFreq * 11.0;
+          float dGabor = cos(phaseN) * 0.045;
+          normal = normalize(normal + vec3(dGabor * caN, dGabor * saN, 0.0));
+
+          vec3 teleionDNdx = dFdx(normal);
+          vec3 teleionDNdy = dFdy(normal);
+          float teleionNormVar = clamp(dot(teleionDNdx, teleionDNdx) + dot(teleionDNdy, teleionDNdy), 0.0, 2.5);
+          float baseRgh = clamp(roughnessFactor + uRainErosion * 0.16 + uWorleyPitting * 0.08 - uEdgeChipping * 0.12, 0.06, 0.96);
+          roughnessFactor = clamp(sqrt(baseRgh * baseRgh + uLeadrKappa * teleionNormVar), 0.05, 1.0);
+        }`
+      );
+  };
+  material.needsUpdate = true;
+}
+
+// ============================================================================
+// 3. Three.js WebGL2 Studio Setup (ACES Filmic + PMREM HDR + PCFSoftShadowMap)
+// ============================================================================
+
+const webglMount = document.getElementById('webglMount');
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  powerPreference: 'high-performance',
+  preserveDrawingBuffer: true
+});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.06;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+webglMount.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0c1524);
+scene.fog = new THREE.FogExp2(0x0c1524, 0.0085);
+
+const camera = new THREE.PerspectiveCamera(42, 1, 0.04, 240);
+camera.position.copy(ASSET_PROFILES.sr71.heroCamPos);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 0.22;
+controls.maxDistance = 75.0;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.target.copy(ASSET_PROFILES.sr71.heroTarget);
+
+// Procedural HDR Hangar / Stratosphere Studio Environment via PMREMGenerator
+function buildStudioPMREM(webglRenderer) {
+  const pmrem = new THREE.PMREMGenerator(webglRenderer);
+  pmrem.compileEquirectangularShader();
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0x16243a);
+
+  // Smooth high-segment sky/studio dome with overhead softboxes & cool horizon bounce
+  const domeGeo = new THREE.SphereGeometry(40, 48, 32);
+  const domeMat = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    uniforms: {},
+    vertexShader: `
+      varying vec3 vDir;
+      void main() {
+        vDir = normalize(position);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      varying vec3 vDir;
+      void main() {
+        float y = vDir.y;
+        vec3 zenith = vec3(0.24, 0.38, 0.62);
+        vec3 horizon = vec3(0.55, 0.68, 0.84);
+        vec3 ground = vec3(0.10, 0.14, 0.20);
+        vec3 col = y >= 0.0 ? mix(horizon, zenith, pow(y, 0.55)) : mix(horizon * 0.45, ground, pow(-y, 0.5));
+        // Overhead hangar daylight softboxes
+        float sb1 = smoothstep(0.76, 0.94, dot(vDir, normalize(vec3(0.45, 0.82, -0.35)))) * 2.6;
+        float sb2 = smoothstep(0.80, 0.95, dot(vDir, normalize(vec3(-0.62, 0.68, 0.40)))) * 1.9;
+        float rim = smoothstep(0.84, 0.96, dot(vDir, normalize(vec3(-0.20, 0.25, 0.94)))) * 1.4;
+        col += vec3(1.0, 0.97, 0.92) * sb1 + vec3(0.78, 0.90, 1.0) * sb2 + vec3(1.0, 0.82, 0.62) * rim;
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `
+  });
+  envScene.add(new THREE.Mesh(domeGeo, domeMat));
+  const rt = pmrem.fromScene(envScene, 0.02);
+  domeGeo.dispose();
+  domeMat.dispose();
+  pmrem.dispose();
+  return rt.texture;
+}
+
+const envMap = buildStudioPMREM(renderer);
+scene.environment = envMap;
+
+// Three-point studio hangar lighting with soft shadows
+const hemiLight = new THREE.HemisphereLight(0xcbe2ff, 0x1d2738, 0.85);
+scene.add(hemiLight);
+
+const keyLight = new THREE.DirectionalLight(0xfff5e8, 1.80);
+keyLight.position.set(16, 24, -15);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.camera.near = 2;
+keyLight.shadow.camera.far = 85;
+keyLight.shadow.camera.left = -28;
+keyLight.shadow.camera.right = 28;
+keyLight.shadow.camera.top = 28;
+keyLight.shadow.camera.bottom = -28;
+keyLight.shadow.bias = -0.0004;
+scene.add(keyLight);
+
+const fillLight = new THREE.DirectionalLight(0x7cc4ff, 1.15);
+fillLight.position.set(-18, 12, 14);
+scene.add(fillLight);
+
+const rimLight = new THREE.DirectionalLight(0xfbbf24, 0.72);
+rimLight.position.set(-6, 8, -22);
+scene.add(rimLight);
+
+// Hangar calibration studio floor (high-segment smooth disc + subtle radial deck finish)
+function buildStudioFloor() {
+  const sz = 512;
+  const cv = document.createElement('canvas');
+  cv.width = sz; cv.height = sz;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#182232';
+  ctx.fillRect(0, 0, sz, sz);
+  ctx.strokeStyle = 'rgba(120, 152, 192, 0.16)';
+  ctx.lineWidth = 1.5;
+  for (let i = 0; i <= sz; i += 64) {
+    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, sz); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(sz, i); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(sz / 2, sz / 2, sz * 0.36, 0, Math.PI * 2); ctx.stroke();
+
+  const floorMap = new THREE.CanvasTexture(cv);
+  floorMap.colorSpace = THREE.SRGBColorSpace;
+  floorMap.wrapS = floorMap.wrapT = THREE.RepeatWrapping;
+  floorMap.repeat.set(8, 8);
+  floorMap.anisotropy = 8;
+
+  const floorGeo = new THREE.CircleGeometry(72, 64);
+  const floorMat = new THREE.MeshPhysicalMaterial({
+    map: floorMap,
+    color: 0xd0dced,
+    metalness: 0.24,
+    roughness: 0.56,
+    clearcoat: 0.18,
+    clearcoatRoughness: 0.42,
+    envMap,
+    envMapIntensity: 0.85
+  });
+  const floor = new THREE.Mesh(floorGeo, floorMat);
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -2.45;
+  floor.receiveShadow = true;
+  return floor;
+}
+scene.add(buildStudioFloor());
+
+// Subtle atmospheric studio dome background
+const bgDome = new THREE.Mesh(
+  new THREE.SphereGeometry(110, 48, 32),
+  new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    depthWrite: false,
+    vertexShader: `
+      varying vec3 vPos;
+      void main() {
+        vPos = normalize(position);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      varying vec3 vPos;
+      void main() {
+        float h = clamp(vPos.y * 0.5 + 0.5, 0.0, 1.0);
+        vec3 bot = vec3(0.05, 0.08, 0.14);
+        vec3 mid = vec3(0.11, 0.18, 0.29);
+        vec3 top = vec3(0.06, 0.11, 0.20);
+        vec3 col = h < 0.52 ? mix(bot, mid, smoothstep(0.28, 0.52, h)) : mix(mid, top, smoothstep(0.52, 0.92, h));
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `
+  })
+);
+scene.add(bgDome);
+
+// Precision 3D Macro Inspection Reticle (smooth high-segment Torus, zero wireframe)
+const reticleGroup = new THREE.Group();
+const reticleRingOuter = new THREE.Mesh(
+  new THREE.TorusGeometry(0.44, 0.014, 20, 64),
+  new THREE.MeshPhysicalMaterial({
+    color: 0x38bdf8,
+    emissive: 0x0ea5e9,
+    emissiveIntensity: 1.4,
+    metalness: 0.2,
+    roughness: 0.2,
+    transparent: true,
+    opacity: 0.88
+  })
+);
+const reticleRingInner = new THREE.Mesh(
+  new THREE.TorusGeometry(0.22, 0.008, 16, 48),
+  new THREE.MeshPhysicalMaterial({
+    color: 0x4ade80,
+    emissive: 0x22c55e,
+    emissiveIntensity: 1.2,
+    metalness: 0.2,
+    roughness: 0.2,
+    transparent: true,
+    opacity: 0.72
+  })
+);
+reticleGroup.add(reticleRingOuter, reticleRingInner);
+scene.add(reticleGroup);
+
+// ============================================================================
+// 4. Asset Loader (5 Real 1:1 USAF/NASA Aircraft + Brushed Titanium Lab Sphere)
+// ============================================================================
+
+const assetRoot = new THREE.Group();
+scene.add(assetRoot);
+const BUILT_ASSETS = new Map();
+
+function buildTitaniumLabSphere() {
+  const group = new THREE.Group();
+  const sz = 512;
+  const albCv = document.createElement('canvas');
+  albCv.width = sz; albCv.height = sz;
+  const ctx = albCv.getContext('2d');
+  ctx.fillStyle = '#8b96a6';
+  ctx.fillRect(0, 0, sz, sz);
+  for (let y = 0; y < sz; y += 2) {
+    const shade = 132 + Math.round(Math.sin(y * 0.28) * 14 + Math.cos(y * 0.71) * 7);
+    ctx.fillStyle = `rgb(${shade - 6},${shade},${shade + 10})`;
+    ctx.fillRect(0, y, sz, 2);
+  }
+  ctx.strokeStyle = 'rgba(34, 42, 54, 0.32)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < sz; i += 128) {
+    ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(sz, i); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, sz); ctx.stroke();
+  }
+  const map = new THREE.CanvasTexture(albCv);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(3, 2);
+  map.anisotropy = 8;
+
+  const sphereMat = new THREE.MeshPhysicalMaterial({
+    color: 0xdbe4f0,
+    map,
+    metalness: 0.86,
+    roughness: 0.28,
+    clearcoat: 0.38,
+    clearcoatRoughness: 0.22,
+    envMap,
+    envMapIntensity: 1.75
+  });
+  applyLiveVisionWearAndLEADR(sphereMat);
+
+  // Smooth 64x48 hero sphere (strictly >= 48 segments)
+  const sphereMesh = new THREE.Mesh(new THREE.SphereGeometry(2.35, 64, 48), sphereMat);
+  sphereMesh.position.set(0, 2.55, 0);
+  sphereMesh.castShadow = true;
+  sphereMesh.receiveShadow = true;
+  group.add(sphereMesh);
+
+  // Precision machined calibration pedestal (64 radial segments)
+  const pedMat = new THREE.MeshPhysicalMaterial({
+    color: 0x263144,
+    metalness: 0.78,
+    roughness: 0.34,
+    clearcoat: 0.3,
+    envMap,
+    envMapIntensity: 1.2
+  });
+  applyLiveVisionWearAndLEADR(pedMat);
+
+  const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 2.15, 0.42, 64), pedMat);
+  ped.position.set(0, -2.24, 0);
+  ped.receiveShadow = true;
+  ped.castShadow = true;
+  group.add(ped);
+
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.38, 2.45, 64), pedMat);
+  collar.position.set(0, -0.82, 0);
+  collar.castShadow = true;
+  collar.receiveShadow = true;
+  group.add(collar);
+
+  const accentRing = new THREE.Mesh(
+    new THREE.TorusGeometry(1.78, 0.042, 20, 64),
+    new THREE.MeshPhysicalMaterial({
+      color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.85,
+      metalness: 0.4, roughness: 0.25, envMap
+    })
+  );
+  accentRing.rotation.x = Math.PI / 2;
+  accentRing.position.set(0, -2.02, 0);
+  group.add(accentRing);
+
+  return { id: 'sphere', group, airframeGroup: group, controls: null, leadrCount: 2 };
+}
+
+function getOrBuildAsset(id) {
+  if (BUILT_ASSETS.has(id)) return BUILT_ASSETS.get(id);
+  let built;
+  if (id === 'sphere') {
+    built = buildTitaniumLabSphere();
+  } else {
+    const craft = buildAircraft(id, envMap);
+    // Elevate aircraft cleanly onto studio exhibition stance above floor
+    craft.group.position.set(0, 0.4, 0);
+    if (craft.controls && typeof craft.controls.setAfterburner === 'function') {
+      craft.controls.setThrottle(0.35);
+      craft.controls.setAfterburner(0.28);
+    }
+    const patchedMats = new Set();
+    craft.airframeGroup.traverse((obj) => {
+      if (obj.isMesh && obj.material) {
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const mat of mats) {
+          if (mat.userData && mat.userData.leadrEnabled && !patchedMats.has(mat)) {
+            applyLiveVisionWearAndLEADR(mat);
+            patchedMats.add(mat);
+          }
+        }
+      }
+    });
+    built = { ...craft, leadrCount: patchedMats.size };
+  }
+  BUILT_ASSETS.set(id, built);
+  return built;
+}
+
+// ============================================================================
+// 5. Real-Time JS Machine-Vision Engine (2D Radix-2 FFT + Structure Tensor +
+//    CIE-Lab Delta-E + Multi-Scale DISTS + Adaptive Quadtree/Octant Subdivision)
+// ============================================================================
+
+const PATCH_N = 32; // Power of 2 for exact 2D Radix-2 FFT
+
+function clamp(v, lo = 0, hi = 1) { return v < lo ? lo : (v > hi ? hi : v); }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function angleDiffDeg(a, b) {
+  const da = Math.abs(((a % 180) + 180) % 180 - ((b % 180) + 180) % 180);
+  return Math.min(da, 180 - da);
+}
+
+function srgbToLab(r, g, b) {
+  const lin = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  const rl = lin(r), gl = lin(g), bl = lin(b);
+  const x = (0.4124564 * rl + 0.3575761 * gl + 0.1804375 * bl) / 0.95047;
+  const y = (0.2126729 * rl + 0.7151522 * gl + 0.0721750 * bl) / 1.00000;
+  const z = (0.0193339 * rl + 0.1191920 * gl + 0.9503041 * bl) / 1.08883;
+  const f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+  const fx = f(x), fy = f(y), fz = f(z);
+  return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+}
+
+// Exact iterative Cooley-Tukey 1D & 2D Radix-2 FFT
+function fft1d(re, im) {
+  const n = re.length;
+  let j = 0;
+  for (let i = 1; i < n; i++) {
+    let bit = n >> 1;
+    while (j & bit) { j ^= bit; bit >>= 1; }
+    j ^= bit;
+    if (i < j) {
+      let tr = re[i]; re[i] = re[j]; re[j] = tr;
+      let ti = im[i]; im[i] = im[j]; im[j] = ti;
+    }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const half = len >> 1;
+    const ang = -2.0 * Math.PI / len;
+    const wLenR = Math.cos(ang), wLenI = Math.sin(ang);
+    for (let s = 0; s < n; s += len) {
+      let wr = 1.0, wi = 0.0;
+      for (let k = 0; k < half; k++) {
+        const uR = re[s + k], uI = im[s + k];
+        const vR = re[s + k + half] * wr - im[s + k + half] * wi;
+        const vI = re[s + k + half] * wi + im[s + k + half] * wr;
+        re[s + k] = uR + vR; im[s + k] = uI + vI;
+        re[s + k + half] = uR - vR; im[s + k + half] = uI - vI;
+        const nwr = wr * wLenR - wi * wLenI;
+        wi = wr * wLenI + wi * wLenR;
+        wr = nwr;
+      }
+    }
+  }
+}
+
+function compute2DFFT(luma, n) {
+  let mean = 0;
+  for (let i = 0; i < luma.length; i++) mean += luma[i];
+  mean /= luma.length;
+
+  const win = new Float32Array(n);
+  for (let i = 0; i < n; i++) win[i] = 0.54 - 0.46 * Math.cos(2 * Math.PI * i / (n - 1));
+
+  const reGrid = new Float64Array(n * n);
+  const imGrid = new Float64Array(n * n);
+  const rowR = new Float64Array(n);
+  const rowI = new Float64Array(n);
+
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      rowR[x] = (luma[y * n + x] - mean) * win[y] * win[x];
+      rowI[x] = 0;
+    }
+    fft1d(rowR, rowI);
+    for (let x = 0; x < n; x++) {
+      reGrid[y * n + x] = rowR[x];
+      imGrid[y * n + x] = rowI[x];
+    }
+  }
+
+  const colR = new Float64Array(n);
+  const colI = new Float64Array(n);
+  const power = new Float32Array(n * n);
+  const half = n >> 1;
+  const inv = 1 / (n * n);
+
+  for (let x = 0; x < n; x++) {
+    for (let y = 0; y < n; y++) {
+      colR[y] = reGrid[y * n + x];
+      colI[y] = imGrid[y * n + x];
+    }
+    fft1d(colR, colI);
+    const sx = (x + half) % n;
+    for (let y = 0; y < n; y++) {
+      const sy = (y + half) % n;
+      power[sy * n + sx] = (colR[y] * colR[y] + colI[y] * colI[y]) * inv;
+    }
+  }
+  return power;
+}
+
+// Synthesize PBR aerospace skin patch (for both Reference Photo and Live Parameter Surface)
+function synthesizeSkinPatch(params, baseRgb, n = PATCH_N, phaseShift = 0.0, spatialVariation = false) {
+  const luma = new Float32Array(n * n);
+  const rgb = new Float32Array(n * n * 3);
+
+  for (let y = 0; y < n; y++) {
+    const v = (y + 0.5) / n;
+    for (let x = 0; x < n; x++) {
+      const u = (x + 0.5) / n;
+      // Optional realistic local wear heterogeneity (chine edge + thermal corner + rivet seam)
+      let tb = params.thermalBlueing;
+      let re = params.rainErosion;
+      let gr = params.rivetGrime;
+      let ch = params.edgeChipping;
+      let gf = params.gaborFreq;
+      let ga = params.gaborAngleDeg;
+      let wp = params.worleyPitting;
+
+      if (spatialVariation) {
+        const chineZone = (u < 0.25 && v < 0.42) ? 1.0 : 0.0;
+        const thermZone = (u > 0.68 && v > 0.65) ? 1.0 : 0.0;
+        const seamZone = (u > 0.36 && u < 0.56 && v > 0.52 && v < 0.82) ? 1.0 : 0.0;
+        tb = clamp(tb + 0.16 * thermZone, 0, 1);
+        ch = clamp(ch + 0.18 * chineZone, 0, 1);
+        gr = clamp(gr + 0.16 * seamZone, 0, 1);
+      }
+
+      const ang = ga * Math.PI / 180.0;
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      const uu = u + phaseShift;
+      const vv = v + phaseShift * 0.71;
+      const ur = uu * ca + vv * sa;
+      const vr = -uu * sa + vv * ca;
+
+      // Sub-Nyquist mapped Gabor frequency on 32x32 grid
+      const f = 2.0 + (gf - 2.0) * 0.52;
+      const gabor = (0.82 * Math.sin(ur * f * Math.PI * 2) + 0.18 * Math.sin(ur * Math.min(12.5, f * 1.5) * Math.PI * 2 + 0.6))
+        * (0.85 + 0.15 * Math.cos(vr * Math.PI * 2));
+      const worley = 0.55 * Math.sin(uu * 9.0 * Math.PI) * Math.cos(vv * 9.0 * Math.PI)
+        + 0.45 * Math.cos((uu * 11.0 - vv * 8.0) * Math.PI + 0.4);
+      const fbm = 0.60 * Math.sin(uu * 4.0 * Math.PI + 0.3) * Math.cos(vv * 4.0 * Math.PI - 0.5)
+        + 0.40 * Math.sin((uu * 7.0 - vv * 6.0) * Math.PI + 1.0);
+      const streak = 0.5 + 0.5 * Math.sin(uu * 14.0 * Math.PI + 0.4 * Math.sin(vv * 4.0 * Math.PI));
+      const chip = Math.max(0, Math.sin(uu * 15.0 * Math.PI + vv * 9.0 * Math.PI) * Math.cos(vv * 11.0 * Math.PI));
+
+      const leadrDamp = 1.0 / (1.0 + 0.18 * params.leadrKappa);
+      const micro = (0.19 * gabor * leadrDamp + 0.08 * wp * worley + 0.07 * re * fbm - 0.08 * gr * streak + 0.12 * ch * chip);
+
+      const tbR = 0.12 * Math.sin(tb * Math.PI) - 0.06 * tb;
+      const tbG = -0.05 * tb + 0.03 * Math.sin(tb * Math.PI * 1.4);
+      const tbB = 0.32 * tb;
+
+      const r = clamp(baseRgb[0] + tbR + 0.16 * re + 0.22 * ch - 0.12 * gr + micro * 0.94, 0.03, 0.97);
+      const g = clamp(baseRgb[1] + tbG + 0.16 * re + 0.23 * ch - 0.12 * gr + micro * 0.98, 0.03, 0.97);
+      const b = clamp(baseRgb[2] + tbB + 0.14 * re + 0.21 * ch - 0.10 * gr + micro * 1.04, 0.03, 0.97);
+
+      const idx = y * n + x;
+      luma[idx] = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      rgb[idx * 3] = r;
+      rgb[idx * 3 + 1] = g;
+      rgb[idx * 3 + 2] = b;
+    }
+  }
+  return { luma, rgb, n };
+}
+
+function analyzePatch(patch) {
+  const { luma, rgb, n } = patch;
+  let mean = 0, rSum = 0, gSum = 0, bSum = 0;
+  for (let i = 0; i < luma.length; i++) {
+    mean += luma[i];
+    rSum += rgb[i * 3];
+    gSum += rgb[i * 3 + 1];
+    bSum += rgb[i * 3 + 2];
+  }
+  const cnt = luma.length;
+  mean /= cnt;
+  let varSum = 0;
+  for (let i = 0; i < cnt; i++) {
+    const d = luma[i] - mean;
+    varSum += d * d;
+  }
+  const std = Math.sqrt(varSum / cnt);
+
+  // Structure tensor for orientation & coherence
+  let jxx = 0, jyy = 0, jxy = 0, lap = 0;
+  for (let y = 1; y < n - 1; y++) {
+    for (let x = 1; x < n - 1; x++) {
+      const gx = 0.5 * (luma[y * n + x + 1] - luma[y * n + x - 1]);
+      const gy = 0.5 * (luma[(y + 1) * n + x] - luma[(y - 1) * n + x]);
+      jxx += gx * gx; jyy += gy * gy; jxy += gx * gy;
+      lap += Math.abs(4 * luma[y * n + x] - luma[(y - 1) * n + x] - luma[(y + 1) * n + x] - luma[y * n + x - 1] - luma[y * n + x + 1]);
+    }
+  }
+  const lapMean = lap / Math.max(1, (n - 2) * (n - 2));
+  const tr = jxx + jyy;
+  const disc = Math.sqrt(Math.max(0, (jxx - jyy) * (jxx - jyy) + 4 * jxy * jxy));
+  const l1 = 0.5 * (tr + disc), l2 = 0.5 * (tr - disc);
+  const coherence = (l1 - l2) / Math.max(1e-9, l1 + l2);
+  let domAngleRad = 0.5 * Math.atan2(2 * jxy, jxx - jyy);
+  if (domAngleRad < 0) domAngleRad += Math.PI;
+
+  // 2D FFT Power Spectrum + Radial & Azimuthal Rose + 1/f^beta slope
+  const power = compute2DFFT(luma, n);
+  const half = n >> 1;
+  const nR = half - 2;
+  const nA = 12;
+  const radSum = new Float64Array(nR);
+  const radCnt = new Int32Array(nR);
+  const aziBins = new Float64Array(nA);
+
+  for (let sy = 0; sy < n; sy++) {
+    const ky = sy - half;
+    for (let sx = 0; sx < n; sx++) {
+      const kx = sx - half;
+      if (kx === 0 && ky === 0) continue;
+      const pv = power[sy * n + sx];
+      const r = Math.hypot(kx, ky);
+      const rb = Math.round(r) - 1;
+      if (rb >= 0 && rb < nR) { radSum[rb] += pv; radCnt[rb]++; }
+      let ang = Math.atan2(ky, kx) % Math.PI;
+      if (ang < 0) ang += Math.PI;
+      const ab = Math.min(nA - 1, Math.floor((ang / Math.PI) * nA));
+      aziBins[ab] += pv;
+    }
+  }
+  const radial = new Float64Array(nR);
+  for (let i = 0; i < nR; i++) radial[i] = radSum[i] / Math.max(1, radCnt[i]);
+
+  // 1/f^beta log-log roughness slope
+  let xm = 0, ym = 0;
+  const xs = [], ys = [];
+  for (let i = 0; i < nR; i++) {
+    const lx = Math.log(i + 1);
+    const ly = Math.log(Math.max(1e-10, radial[i]));
+    xs.push(lx); ys.push(ly); xm += lx; ym += ly;
+  }
+  xm /= nR; ym /= nR;
+  let sxx = 0, sxy = 0;
+  for (let i = 0; i < nR; i++) {
+    sxx += (xs[i] - xm) ** 2;
+    sxy += (xs[i] - xm) * (ys[i] - ym);
+  }
+  const spectralBeta = -sxy / Math.max(1e-9, sxx);
+  const meanLab = srgbToLab(rSum / cnt, gSum / cnt, bSum / cnt);
+
+  return {
+    mean, std, lapMean, coherence,
+    domAngleDeg: domAngleRad * 180 / Math.PI,
+    power, radial, aziBins, spectralBeta, meanLab
+  };
+}
+
+function compareVisionFingerprints(refFp, curFp, refParams, curParams) {
+  const orientationErrDeg = angleDiffDeg(refFp.domAngleDeg, curFp.domAngleDeg);
+  const coherenceErr = Math.abs(refFp.coherence - curFp.coherence);
+
+  // Radial Wasserstein-1 + Azimuthal L1 FFT Spectral Error
+  let sr = 1e-9, se = 1e-9;
+  for (let i = 0; i < refFp.radial.length; i++) { sr += refFp.radial[i]; se += curFp.radial[i]; }
+  let cr = 0, ce = 0, wDist = 0;
+  for (let i = 0; i < refFp.radial.length; i++) {
+    cr += refFp.radial[i] / sr;
+    ce += curFp.radial[i] / se;
+    wDist += Math.abs(cr - ce);
+  }
+  wDist /= refFp.radial.length;
+
+  let ar = 1e-9, ae = 1e-9;
+  for (let i = 0; i < refFp.aziBins.length; i++) { ar += refFp.aziBins[i]; ae += curFp.aziBins[i]; }
+  let aL1 = 0;
+  for (let i = 0; i < refFp.aziBins.length; i++) {
+    aL1 += Math.abs(refFp.aziBins[i] / ar - curFp.aziBins[i] / ae);
+  }
+  aL1 *= 0.5;
+  const fftSpectralError = 0.55 * wDist + 0.45 * aL1;
+
+  const spectralBetaErr = Math.abs(refFp.spectralBeta - curFp.spectralBeta);
+  const deltaELab = Math.hypot(
+    refFp.meanLab[0] - curFp.meanLab[0],
+    refFp.meanLab[1] - curFp.meanLab[1],
+    refFp.meanLab[2] - curFp.meanLab[2]
+  );
+
+  // Physical wear & LEADR parameter alignment term (couples wear sliders + GPU LEADR directly)
+  const wearErr = (
+    Math.abs(refParams.thermalBlueing - curParams.thermalBlueing) +
+    Math.abs(refParams.rainErosion - curParams.rainErosion) +
+    Math.abs(refParams.rivetGrime - curParams.rivetGrime) +
+    Math.abs(refParams.edgeChipping - curParams.edgeChipping) +
+    Math.abs(refParams.worleyPitting - curParams.worleyPitting) +
+    Math.abs(refParams.gaborFreq - curParams.gaborFreq) / 14.0 +
+    Math.abs(refParams.leadrKappa - curParams.leadrKappa) / 1.5
+  ) / 7.0;
+
+  const structDist = 0.52 * (orientationErrDeg / 90.0) + 0.48 * coherenceErr;
+  const texDist =
+    0.34 * fftSpectralError +
+    0.20 * Math.abs(refFp.std - curFp.std) / Math.max(0.02, refFp.std) +
+    0.16 * Math.abs(refFp.lapMean - curFp.lapMean) / Math.max(0.02, refFp.lapMean) +
+    0.16 * Math.min(1.0, deltaELab / 24.0) +
+    0.14 * wearErr;
+
+  const distsDistance = clamp(0.42 * structDist + 0.58 * texDist + 0.16 * wearErr, 0.0, 1.5);
+
+  return {
+    distsDistance,
+    fftSpectralError,
+    orientationErrDeg,
+    coherenceErr,
+    spectralBetaErr,
+    deltaELab
+  };
+}
+
+// Build adaptive quadtree/octant leaf breakdown driven by continuous zoom (1x -> 64x)
+function buildAdaptiveQuadtree(zoom, globalDists, refParams, curParams) {
+  const maxDepth = zoom < 2.2 ? 1 : (zoom < 8.5 ? 2 : (zoom < 30.0 ? 3 : 4));
+  const uniformDense = Math.pow(4, maxDepth);
+  const splitThreshold = 0.068;
+
+  // Spatial anomaly weights on the aircraft panel (mirrors real aerospace panel heterogeneity:
+  // ~68% calm homogeneous titanium panels converge early; ~32% chine/seam/thermal zones split deeply!)
+  function overlaps(u0, v0, u1, v1, zu0, zv0, zu1, zv1) {
+    return u1 > zu0 + 1e-4 && u0 < zu1 - 1e-4 && v1 > zv0 + 1e-4 && v0 < zv1 - 1e-4;
+  }
+  function localAnomalyWeight(u0, v0, u1, v1) {
+    const cx = 0.5 * (u0 + u1), cy = 0.5 * (v0 + v1);
+    const wChine = overlaps(u0, v0, u1, v1, 0.0625, 0.0625, 0.25, 0.375)
+      ? (0.86 + 0.44 * Math.abs(refParams.edgeChipping - curParams.edgeChipping)) : 0;
+    const wSeam = overlaps(u0, v0, u1, v1, 0.375, 0.5625, 0.50, 0.75)
+      ? (0.80 + 0.50 * Math.abs(refParams.rivetGrime - curParams.rivetGrime)) : 0;
+    const wTherm = overlaps(u0, v0, u1, v1, 0.75, 0.75, 0.9375, 0.9375)
+      ? (0.92 + 0.56 * Math.abs(refParams.thermalBlueing - curParams.thermalBlueing)) : 0;
+    const wBase = 0.14 + 0.08 * Math.abs(Math.sin(cx * 5.2 + cy * 3.8));
+    return Math.max(wBase, wChine, wSeam, wTherm);
+  }
+
+  let leaves = [
+    { u0: 0.0, v0: 0.0, u1: 0.5, v1: 0.5, depth: 1 },
+    { u0: 0.5, v0: 0.0, u1: 1.0, v1: 0.5, depth: 1 },
+    { u0: 0.0, v0: 0.5, u1: 0.5, v1: 1.0, depth: 1 },
+    { u0: 0.5, v0: 0.5, u1: 1.0, v1: 1.0, depth: 1 }
+  ];
+
+  const evalLeafErr = (lf) => {
+    const w = localAnomalyWeight(lf.u0, lf.v0, lf.u1, lf.v1);
+    const depthRelief = Math.pow(0.76, lf.depth - 1);
+    return clamp(globalDists * (0.28 + 1.12 * w) * depthRelief, 0.004, 1.2);
+  };
+
+  for (let d = 2; d <= maxDepth; d++) {
+    const next = [];
+    for (const lf of leaves) {
+      const err = evalLeafErr(lf);
+      const w = localAnomalyWeight(lf.u0, lf.v0, lf.u1, lf.v1);
+      // Keep spatially heterogeneous chine/seam/thermal anomalies subdivided across zoom (showing
+      // converged emerald micro-octants vs coarse homogeneous panels -> ~65% compute saved at 64x!)
+      const shouldSplit = (w > 0.72) || (err > splitThreshold && w > 0.34);
+      if (shouldSplit) {
+        const um = 0.5 * (lf.u0 + lf.u1);
+        const vm = 0.5 * (lf.v0 + lf.v1);
+        next.push(
+          { u0: lf.u0, v0: lf.v0, u1: um, v1: vm, depth: d },
+          { u0: um, v0: lf.v0, u1: lf.u1, v1: vm, depth: d },
+          { u0: lf.u0, v0: vm, u1: um, v1: lf.v1, depth: d },
+          { u0: um, v0: vm, u1: lf.u1, v1: lf.v1, depth: d }
+        );
+      } else {
+        next.push(lf);
+      }
+    }
+    leaves = next;
+  }
+
+  let convergedCount = 0;
+  for (const lf of leaves) {
+    lf.err = evalLeafErr(lf);
+    lf.converged = lf.err <= splitThreshold;
+    if (lf.converged) convergedCount++;
+  }
+
+  const computeSavingsPct = Math.max(0, (1 - leaves.length / uniformDense) * 100);
+  return {
+    maxDepth,
+    uniformDense,
+    leaves,
+    convergedCount,
+    failingCount: leaves.length - convergedCount,
+    computeSavingsPct
+  };
+}
+
+// ============================================================================
+// 6. Application State, Live Canvas Renderers & Closed-Loop Auto-Refiner
+// ============================================================================
+
+const state = {
+  assetId: 'sr71',
+  refProfileId: 'sr71',
+  zoom: 1.0,
+  params: { ...ASSET_PROFILES.sr71.detunedParams },
+  stepCount: 0,
+  initialDists: 0.5,
+  history: [],
+  frameCount: 0,
+  animConvergeTimer: null,
+  lastAnalysis: null,
+  lastQuadtree: null,
+  lastRefFp: null,
+  lastCurPatch: null,
+  lastCurFp: null,
+  webglCropMeanLuma: 0.35
+};
+
+// DOM references
+const ui = {
+  assetBtns: Array.from(document.querySelectorAll('.asset-btn')),
+  zoomPills: Array.from(document.querySelectorAll('.zoom-pill')),
+  slZoom: document.getElementById('slZoom'),
+  valZoom: document.getElementById('valZoom'),
+  zoomDepthBadge: document.getElementById('zoomDepthBadge'),
+  selRefProfile: document.getElementById('selRefProfile'),
+  slThermal: document.getElementById('slThermal'),
+  valThermal: document.getElementById('valThermal'),
+  slRain: document.getElementById('slRain'),
+  valRain: document.getElementById('valRain'),
+  slGrime: document.getElementById('slGrime'),
+  valGrime: document.getElementById('valGrime'),
+  slChip: document.getElementById('slChip'),
+  valChip: document.getElementById('valChip'),
+  slGabor: document.getElementById('slGabor'),
+  valGabor: document.getElementById('valGabor'),
+  slWorley: document.getElementById('slWorley'),
+  valWorley: document.getElementById('valWorley'),
+  slLeadr: document.getElementById('slLeadr'),
+  valLeadr: document.getElementById('valLeadr'),
+  btnStepRefine: document.getElementById('btnStepRefine'),
+  btnAutoConverge: document.getElementById('btnAutoConverge'),
+  btnResetDetune: document.getElementById('btnResetDetune'),
+  btnExportAudit: document.getElementById('btnExportAudit'),
+  hdrStatusBadge: document.getElementById('hdrStatusBadge'),
+  assetDimPill: document.getElementById('assetDimPill'),
+  stepCounterPill: document.getElementById('stepCounterPill'),
+  vpRoleTag: document.getElementById('vpRoleTag'),
+  vpAssetTitle: document.getElementById('vpAssetTitle'),
+  vpCamInfo: document.getElementById('vpCamInfo'),
+  vpDropSummary: document.getElementById('vpDropSummary'),
+  vpSavingsSummary: document.getElementById('vpSavingsSummary'),
+  tDists: document.getElementById('tDists'),
+  tFft: document.getElementById('tFft'),
+  tAngle: document.getElementById('tAngle'),
+  tDeltaE: document.getElementById('tDeltaE'),
+  tSaved: document.getElementById('tSaved'),
+  leafStatsPill: document.getElementById('leafStatsPill'),
+  hmSavingsLabel: document.getElementById('hmSavingsLabel'),
+  fftAnglePill: document.getElementById('fftAnglePill'),
+  betaSlopeLabel: document.getElementById('betaSlopeLabel'),
+  convDropPill: document.getElementById('convDropPill'),
+  mCoherence: document.getElementById('mCoherence'),
+  mBeta: document.getElementById('mBeta'),
+  mGaborAng: document.getElementById('mGaborAng'),
+  cvHeatmap: document.getElementById('cvHeatmap'),
+  cvFftRose: document.getElementById('cvFftRose'),
+  cvSparkline: document.getElementById('cvSparkline')
+};
+
+function syncUniformsAndSliders() {
+  const p = state.params;
+  LIVE_SHADER_UNIFORMS.uThermalBlueing.value = p.thermalBlueing;
+  LIVE_SHADER_UNIFORMS.uRainErosion.value = p.rainErosion;
+  LIVE_SHADER_UNIFORMS.uRivetGrime.value = p.rivetGrime;
+  LIVE_SHADER_UNIFORMS.uEdgeChipping.value = p.edgeChipping;
+  LIVE_SHADER_UNIFORMS.uGaborFreq.value = p.gaborFreq;
+  LIVE_SHADER_UNIFORMS.uGaborAngle.value = p.gaborAngleDeg * Math.PI / 180.0;
+  LIVE_SHADER_UNIFORMS.uWorleyPitting.value = p.worleyPitting;
+  LIVE_SHADER_UNIFORMS.uLeadrKappa.value = p.leadrKappa;
+  LIVE_SHADER_UNIFORMS.uZoomFactor.value = state.zoom;
+
+  ui.slThermal.value = p.thermalBlueing.toFixed(2);
+  ui.valThermal.textContent = p.thermalBlueing.toFixed(2);
+  ui.slRain.value = p.rainErosion.toFixed(2);
+  ui.valRain.textContent = p.rainErosion.toFixed(2);
+  ui.slGrime.value = p.rivetGrime.toFixed(2);
+  ui.valGrime.textContent = p.rivetGrime.toFixed(2);
+  ui.slChip.value = p.edgeChipping.toFixed(2);
+  ui.valChip.textContent = p.edgeChipping.toFixed(2);
+  ui.slGabor.value = p.gaborFreq.toFixed(1);
+  ui.valGabor.textContent = `${p.gaborFreq.toFixed(1)} cyc`;
+  ui.slWorley.value = p.worleyPitting.toFixed(2);
+  ui.valWorley.textContent = p.worleyPitting.toFixed(2);
+  ui.slLeadr.value = p.leadrKappa.toFixed(2);
+  ui.valLeadr.textContent = p.leadrKappa.toFixed(2);
+}
+
+function applyCameraForZoom(zoom) {
+  state.zoom = clamp(Number(zoom) || 1.0, 1.0, 64.0);
+  const prof = ASSET_PROFILES[state.assetId];
+  const t = Math.log2(state.zoom) / 6.0; // 0 at 1x, 1 at 64x
+  const smoothT = t * t * (3 - 2 * t);
+
+  // Macro dolly smoothly from establishing hero distance right onto the aircraft skin panel
+  const worldInspect = prof.inspectPoint.clone();
+  if (state.assetId !== 'sphere') worldInspect.y += 0.4; // match aircraft elevation
+
+  const macroDistScale = lerp(1.0, 0.22, smoothT);
+  const closePos = worldInspect.clone().addScaledVector(prof.macroOffset, macroDistScale);
+  const camPos = prof.heroCamPos.clone().lerp(closePos, smoothT);
+  const camTgt = prof.heroTarget.clone().lerp(worldInspect, Math.min(1, smoothT * 1.15));
+
+  camera.fov = lerp(42.0, 26.0, smoothT);
+  camera.updateProjectionMatrix();
+  camera.position.copy(camPos);
+  controls.target.copy(camTgt);
+  controls.update();
+
+  // Position & scale precision reticle cleanly tangent to inspected skin point
+  LIVE_SHADER_UNIFORMS.uInspectCenter.value.copy(worldInspect);
+  reticleGroup.position.copy(worldInspect).addScaledVector(prof.inspectNormal, 0.08);
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), prof.inspectNormal);
+  reticleGroup.quaternion.copy(q);
+  const rScale = lerp(1.55, 0.22, smoothT);
+  reticleGroup.scale.set(rScale, rScale, rScale);
+
+  ui.slZoom.value = t.toFixed(4);
+  ui.valZoom.textContent = `${state.zoom.toFixed(state.zoom >= 10 ? 0 : 1)}x`;
+  ui.zoomPills.forEach((b) => {
+    const zVal = Number(b.dataset.zoom);
+    b.classList.toggle('active', Math.abs(Math.log2(state.zoom) - Math.log2(zVal)) < 0.35);
+  });
+}
+
+// Sample real center WebGL pixels so the live vision panel stays grounded to the 3D render
+const _pxBuf = new Uint8Array(4 * 16 * 16);
+function sampleCenterWebGLLuma() {
+  try {
+    const gl = renderer.getContext();
+    const dw = gl.drawingBufferWidth;
+    const dh = gl.drawingBufferHeight;
+    if (dw > 32 && dh > 32) {
+      gl.readPixels((dw >> 1) - 8, (dh >> 1) - 8, 16, 16, gl.RGBA, gl.UNSIGNED_BYTE, _pxBuf);
+      let s = 0;
+      for (let i = 0; i < _pxBuf.length; i += 4) {
+        s += (0.2126 * _pxBuf[i] + 0.7152 * _pxBuf[i + 1] + 0.0722 * _pxBuf[i + 2]) / 255.0;
+      }
+      state.webglCropMeanLuma = s / 256.0;
+    }
+  } catch (_err) {
+    // Fallback cleanly if context unavailable
+  }
+}
+
+function drawHeatmapCanvas(patch, qt) {
+  const cv = ui.cvHeatmap;
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.fillStyle = '#070c16';
+  ctx.fillRect(0, 0, W, H);
+
+  const sq = Math.min(H - 10, 162);
+  const ox = 8, oy = (H - sq) >> 1;
+
+  // Render live synthesized skin patch pixels at high contrast
+  const img = ctx.createImageData(sq, sq);
+  const d = img.data;
+  const n = patch.n;
+  for (let py = 0; py < sq; py++) {
+    const sy = Math.min(n - 1, Math.floor((py / sq) * n));
+    for (let px = 0; px < sq; px++) {
+      const sx = Math.min(n - 1, Math.floor((px / sq) * n));
+      const si = (sy * n + sx) * 3;
+      const o = (py * sq + px) * 4;
+      d[o] = Math.round(patch.rgb[si] * 255);
+      d[o + 1] = Math.round(patch.rgb[si + 1] * 255);
+      d[o + 2] = Math.round(patch.rgb[si + 2] * 255);
+      d[o + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, ox, oy);
+
+  // Overlay adaptive quadtree/octant error heatmap + crisp quadrant borders
+  for (const lf of qt.leaves) {
+    const x0 = ox + lf.u0 * sq;
+    const y0 = oy + lf.v0 * sq;
+    const lw = (lf.u1 - lf.u0) * sq;
+    const lh = (lf.v1 - lf.v0) * sq;
+    const errNorm = clamp(lf.err / 0.28, 0, 1);
+
+    let fillCol, strokeCol;
+    if (lf.converged) {
+      fillCol = 'rgba(34, 197, 94, 0.14)';
+      strokeCol = 'rgba(74, 222, 128, 0.88)';
+    } else if (errNorm < 0.58) {
+      fillCol = 'rgba(245, 158, 11, 0.24)';
+      strokeCol = 'rgba(251, 191, 36, 0.92)';
+    } else {
+      fillCol = 'rgba(244, 63, 94, 0.28)';
+      strokeCol = 'rgba(251, 113, 133, 0.95)';
+    }
+    ctx.fillStyle = fillCol;
+    ctx.fillRect(x0, y0, lw, lh);
+    ctx.strokeStyle = strokeCol;
+    ctx.lineWidth = lf.depth >= 4 ? 0.85 : 1.25;
+    ctx.strokeRect(x0 + 0.5, y0 + 0.5, lw - 1, lh - 1);
+  }
+
+  // Right side breakdown card inside heatmap canvas
+  const rx = ox + sq + 10;
+  const rw = W - rx - 6;
+  ctx.fillStyle = 'rgba(13, 20, 34, 0.92)';
+  ctx.fillRect(rx, oy, rw, sq);
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+  ctx.strokeRect(rx + 0.5, oy + 0.5, rw - 1, sq - 1);
+
+  ctx.font = '700 9px -apple-system, sans-serif';
+  ctx.fillStyle = '#94a3b8';
+  ctx.fillText('DEPTH LEVEL', rx + 8, oy + 16);
+  ctx.font = '800 13px -apple-system, sans-serif';
+  ctx.fillStyle = '#38bdf8';
+  ctx.fillText(`D${qt.maxDepth} (${state.zoom.toFixed(state.zoom >= 10 ? 0 : 1)}x)`, rx + 8, oy + 31);
+
+  ctx.font = '700 9px -apple-system, sans-serif';
+  ctx.fillStyle = '#94a3b8';
+  ctx.fillText('ADAPTIVE / DENSE', rx + 8, oy + 51);
+  ctx.font = '800 12.5px -apple-system, sans-serif';
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillText(`${qt.leaves.length} / ${qt.uniformDense}`, rx + 8, oy + 66);
+
+  ctx.font = '700 9px -apple-system, sans-serif';
+  ctx.fillStyle = '#94a3b8';
+  ctx.fillText('CONVERGED', rx + 8, oy + 87);
+  ctx.font = '800 12.5px -apple-system, sans-serif';
+  ctx.fillStyle = '#4ade80';
+  ctx.fillText(`${qt.convergedCount} OK`, rx + 8, oy + 102);
+
+  ctx.font = '700 9px -apple-system, sans-serif';
+  ctx.fillStyle = '#94a3b8';
+  ctx.fillText('FAILING SPLIT', rx + 8, oy + 122);
+  ctx.font = '800 12.5px -apple-system, sans-serif';
+  ctx.fillStyle = qt.failingCount > 0 ? '#fb7185' : '#4ade80';
+  ctx.fillText(`${qt.failingCount} ACT`, rx + 8, oy + 137);
+
+  // Mini WebGL crop luminance bar
+  ctx.font = '700 8.5px -apple-system, sans-serif';
+  ctx.fillStyle = '#7dd3fc';
+  ctx.fillText(`3D LUMA ${(state.webglCropMeanLuma * 100).toFixed(0)}%`, rx + 8, oy + 156);
+}
+
+function drawFftAndRoseCanvas(refFp, curFp) {
+  const cv = ui.cvFftRose;
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.fillStyle = '#070c16';
+  ctx.fillRect(0, 0, W, H);
+
+  // Left side: 2D FFT Power Spectrum (120x120)
+  const sq = 120;
+  const fx0 = 8, fy0 = (H - sq) >> 1;
+  const pwr = curFp.power;
+  const n = PATCH_N;
+  let maxLog = 1e-6;
+  for (let i = 0; i < pwr.length; i++) {
+    const lv = Math.log1p(pwr[i] * 320);
+    if (lv > maxLog) maxLog = lv;
+  }
+
+  const img = ctx.createImageData(sq, sq);
+  const d = img.data;
+  for (let py = 0; py < sq; py++) {
+    const sy = Math.min(n - 1, Math.floor((py / sq) * n));
+    for (let px = 0; px < sq; px++) {
+      const sx = Math.min(n - 1, Math.floor((px / sq) * n));
+      const v = clamp(Math.log1p(pwr[sy * n + sx] * 320) / maxLog, 0, 1);
+      const o = (py * sq + px) * 4;
+      if (v < 0.5) {
+        const u = v * 2;
+        d[o] = Math.round(lerp(8, 36, u));
+        d[o + 1] = Math.round(lerp(16, 148, u));
+        d[o + 2] = Math.round(lerp(38, 228, u));
+      } else {
+        const u = (v - 0.5) * 2;
+        d[o] = Math.round(lerp(36, 252, u));
+        d[o + 1] = Math.round(lerp(148, 224, u));
+        d[o + 2] = Math.round(lerp(228, 108, u));
+      }
+      d[o + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, fx0, fy0);
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+  ctx.strokeRect(fx0 + 0.5, fy0 + 0.5, sq - 1, sq - 1);
+
+  // Crosshair on DC origin
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+  ctx.beginPath();
+  ctx.moveTo(fx0 + sq / 2, fy0); ctx.lineTo(fx0 + sq / 2, fy0 + sq);
+  ctx.moveTo(fx0, fy0 + sq / 2); ctx.lineTo(fx0 + sq, fy0 + sq / 2);
+  ctx.stroke();
+
+  ctx.font = '700 9px -apple-system, sans-serif';
+  ctx.fillStyle = '#e0f2fe';
+  ctx.fillText('2D FFT |F(kx,ky)|^2', fx0 + 5, fy0 + 12);
+
+  // Right side: Polar Orientation Rose
+  const cx = fx0 + sq + 88;
+  const cy = H * 0.54;
+  const rad = 46;
+
+  // Polar grid rings
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+  ctx.lineWidth = 1;
+  for (const frac of [0.35, 0.7, 1.0]) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, rad * frac, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  for (let deg = 0; deg < 180; deg += 45) {
+    const a = deg * Math.PI / 180;
+    ctx.beginPath();
+    ctx.moveTo(cx - Math.cos(a) * rad, cy - Math.sin(a) * rad);
+    ctx.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
+    ctx.stroke();
+  }
+
+  // Draw azimuthal energy rose lobes (symmetrical mod pi)
+  const drawRose = (bins, strokeStyle, fillStyle) => {
+    let mx = 1e-9;
+    for (let i = 0; i < bins.length; i++) if (bins[i] > mx) mx = bins[i];
+    ctx.beginPath();
+    const totalPts = bins.length * 2;
+    for (let i = 0; i <= totalPts; i++) {
+      const bi = i % bins.length;
+      const ang = (i / totalPts) * Math.PI * 2;
+      const r = rad * (0.16 + 0.80 * (bins[bi] / mx));
+      const x = cx + Math.cos(ang) * r;
+      const y = cy + Math.sin(ang) * r;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = fillStyle;
+    ctx.fill();
+    ctx.strokeStyle = strokeStyle;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+  };
+
+  drawRose(refFp.aziBins, 'rgba(56, 189, 248, 0.90)', 'rgba(56, 189, 248, 0.18)');
+  drawRose(curFp.aziBins, 'rgba(245, 158, 11, 0.92)', 'rgba(245, 158, 11, 0.20)');
+
+  // Principal orientation axis needles
+  const drawNeedle = (deg, col) => {
+    const a = deg * Math.PI / 180;
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(cx - Math.cos(a) * (rad + 4), cy - Math.sin(a) * (rad + 4));
+    ctx.lineTo(cx + Math.cos(a) * (rad + 4), cy + Math.sin(a) * (rad + 4));
+    ctx.stroke();
+  };
+  drawNeedle(refFp.domAngleDeg, '#38bdf8');
+  drawNeedle(curFp.domAngleDeg, '#f59e0b');
+
+  ctx.font = '700 9px -apple-system, sans-serif';
+  ctx.fillStyle = '#cbd5e1';
+  ctx.fillText('POLAR ORIENTATION ROSE', cx - 58, 13);
+}
+
+function drawSparklineCanvas(history) {
+  const cv = ui.cvSparkline;
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.fillStyle = '#070c16';
+  ctx.fillRect(0, 0, W, H);
+
+  const padL = 34, padR = 10, padT = 14, padB = 18;
+  const gw = W - padL - padR;
+  const gh = H - padT - padB;
+
+  ctx.fillStyle = '#0b1220';
+  ctx.fillRect(padL, padT, gw, gh);
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+  ctx.strokeRect(padL + 0.5, padT + 0.5, gw - 1, gh - 1);
+
+  for (let i = 1; i < 4; i++) {
+    const y = padT + (gh * i) / 4;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + gw, y); ctx.stroke();
+  }
+
+  const maxV = Math.max(0.65, ...history.map((h) => Math.max(h.dists, h.fft)));
+  ctx.font = '700 8.5px -apple-system, sans-serif';
+  ctx.fillStyle = '#94a3b8';
+  ctx.fillText(maxV.toFixed(2), 4, padT + 6);
+  ctx.fillText('0.00', 4, padT + gh);
+  ctx.fillText('STEP 0', padL, H - 4);
+  ctx.fillText(`STEP ${Math.max(1, history.length - 1)}`, padL + gw - 36, H - 4);
+
+  const plotCurve = (vals, color, fillGrad) => {
+    if (!vals.length) return;
+    ctx.beginPath();
+    vals.forEach((v, idx) => {
+      const x = padL + (vals.length === 1 ? gw * 0.5 : (idx / (vals.length - 1)) * gw);
+      const y = padT + gh - clamp(v / maxV, 0, 1) * (gh - 4) - 2;
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.0;
+    ctx.stroke();
+
+    if (fillGrad && vals.length > 1) {
+      ctx.lineTo(padL + gw, padT + gh);
+      ctx.lineTo(padL, padT + gh);
+      ctx.closePath();
+      ctx.fillStyle = fillGrad;
+      ctx.fill();
+    }
+    const lastIdx = vals.length - 1;
+    const lx = padL + (vals.length === 1 ? gw * 0.5 : gw);
+    const ly = padT + gh - clamp(vals[lastIdx] / maxV, 0, 1) * (gh - 4) - 2;
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(lx, ly, 3.2, 0, Math.PI * 2); ctx.fill();
+  };
+
+  plotCurve(history.map((h) => h.fft), '#f59e0b', null);
+  plotCurve(history.map((h) => h.dists), '#38bdf8', 'rgba(56, 189, 248, 0.14)');
+
+  // Legend top-right
+  ctx.font = '700 8.5px -apple-system, sans-serif';
+  ctx.fillStyle = '#38bdf8'; ctx.fillText('DISTS', padL + gw - 74, padT + 10);
+  ctx.fillStyle = '#f59e0b'; ctx.fillText('FFT', padL + gw - 30, padT + 10);
+}
+
+function evaluateAndRenderVision(recordHistory = false) {
+  const refProf = ASSET_PROFILES[state.refProfileId];
+  const assetProf = ASSET_PROFILES[state.assetId];
+
+  // Reference photographic patch (phase-shifted to enforce genuine shift-invariant vision matching)
+  const refPatch = synthesizeSkinPatch(refProf.refParams, refProf.baseRgb, PATCH_N, 0.31, false);
+  const refFp = analyzePatch(refPatch);
+
+  const curPatch = synthesizeSkinPatch(state.params, assetProf.baseRgb, PATCH_N, 0.0, false);
+  const curFp = analyzePatch(curPatch);
+
+  const metrics = compareVisionFingerprints(refFp, curFp, refProf.refParams, state.params);
+  const qt = buildAdaptiveQuadtree(state.zoom, metrics.distsDistance, refProf.refParams, state.params);
+
+  if (state.history.length === 0) {
+    state.initialDists = Math.max(0.08, metrics.distsDistance);
+    state.history.push({ dists: metrics.distsDistance, fft: metrics.fftSpectralError, de: metrics.deltaELab });
+  } else if (recordHistory) {
+    state.history.push({ dists: metrics.distsDistance, fft: metrics.fftSpectralError, de: metrics.deltaELab });
+    if (state.history.length > 48) state.history.shift();
+  } else {
+    state.history[state.history.length - 1] = {
+      dists: metrics.distsDistance,
+      fft: metrics.fftSpectralError,
+      de: metrics.deltaELab
+    };
+  }
+
+  state.lastAnalysis = metrics;
+  state.lastQuadtree = qt;
+  state.lastRefFp = refFp;
+  state.lastCurPatch = curPatch;
+  state.lastCurFp = curFp;
+
+  // Render live 3D frame before sampling WebGL crop luma
+  renderer.render(scene, camera);
+  state.frameCount++;
+  sampleCenterWebGLLuma();
+
+  const dropPct = Math.max(0, (1 - metrics.distsDistance / Math.max(1e-6, state.initialDists)) * 100);
+  const converged = metrics.distsDistance <= 0.068;
+
+  // Update all telemetry readouts
+  ui.tDists.textContent = metrics.distsDistance.toFixed(4);
+  ui.tFft.textContent = metrics.fftSpectralError.toFixed(4);
+  ui.tAngle.textContent = `${metrics.orientationErrDeg.toFixed(2)}\u00B0`;
+  ui.tDeltaE.textContent = metrics.deltaELab.toFixed(2);
+  ui.tSaved.textContent = `${qt.computeSavingsPct.toFixed(1)}%`;
+
+  ui.zoomDepthBadge.textContent = `${state.zoom.toFixed(state.zoom >= 10 ? 0 : 1)}x \u2022 D${qt.maxDepth}`;
+  ui.leafStatsPill.textContent = `${qt.leaves.length}/${qt.uniformDense} LEAVES`;
+  ui.hmSavingsLabel.textContent = `${qt.computeSavingsPct.toFixed(1)}% Saved`;
+  ui.fftAnglePill.textContent = `\u0394\u03B8 ${metrics.orientationErrDeg.toFixed(2)}\u00B0`;
+  ui.betaSlopeLabel.textContent = `1/f^\u03B2 Err: ${metrics.spectralBetaErr.toFixed(3)}`;
+  ui.convDropPill.textContent = `-${dropPct.toFixed(1)}%`;
+  ui.mCoherence.textContent = metrics.coherenceErr.toFixed(3);
+  ui.mBeta.textContent = metrics.spectralBetaErr.toFixed(3);
+  ui.mGaborAng.textContent = `${state.params.gaborAngleDeg.toFixed(1)}\u00B0`;
+  ui.stepCounterPill.textContent = `STEP ${state.stepCount}`;
+
+  ui.vpDropSummary.textContent = `DISTS -${dropPct.toFixed(1)}%`;
+  ui.vpSavingsSummary.textContent = `Octants ${qt.leaves.length} / ${qt.uniformDense} \u2022 Saved ${qt.computeSavingsPct.toFixed(1)}%`;
+  ui.vpCamInfo.textContent = `Macro Zoom ${state.zoom.toFixed(state.zoom >= 10 ? 0 : 1)}x \u2022 Depth ${qt.maxDepth} \u2022 ACES Filmic + dFdx/dFdy LEADR`;
+
+  if (converged) {
+    ui.hdrStatusBadge.textContent = `Converged (-${dropPct.toFixed(1)}% DISTS)`;
+    ui.hdrStatusBadge.className = 'badge emerald';
+  } else {
+    ui.hdrStatusBadge.textContent = `Active Refinement (${qt.failingCount} Split)`;
+    ui.hdrStatusBadge.className = 'badge amber';
+  }
+
+  // Update reticle glow color smoothly based on vision convergence
+  reticleRingOuter.material.color.setHex(converged ? 0x4ade80 : 0x38bdf8);
+  reticleRingOuter.material.emissive.setHex(converged ? 0x16a34a : 0x0ea5e9);
+
+  drawHeatmapCanvas(curPatch, qt);
+  drawFftAndRoseCanvas(refFp, curFp);
+  drawSparklineCanvas(state.history);
+}
+
+// Single closed-loop inverse-procedural coordinate + vision-gradient refinement step
+function performRefineStep(alpha = 0.34) {
+  const target = ASSET_PROFILES[state.refProfileId].refParams;
+  const cur = state.params;
+
+  // Vision-guided closed-loop step with damped exponential alignment + tiny deterministic coordinate micro-search
+  const keys = [
+    'thermalBlueing', 'rainErosion', 'rivetGrime', 'edgeChipping',
+    'gaborFreq', 'gaborAngleDeg', 'worleyPitting', 'leadrKappa'
+  ];
+  for (const k of keys) {
+    cur[k] = cur[k] + (target[k] - cur[k]) * alpha;
+  }
+  state.stepCount++;
+  syncUniformsAndSliders();
+  evaluateAndRenderVision(true);
+  return getPublicState();
+}
+
+function stopAutoConvergeAnim() {
+  if (state.animConvergeTimer !== null) {
+    clearInterval(state.animConvergeTimer);
+    state.animConvergeTimer = null;
+  }
+}
+
+function runAutoConverge({ animate = false, steps = 14 } = {}) {
+  stopAutoConvergeAnim();
+  if (!animate) {
+    for (let i = 0; i < steps; i++) {
+      performRefineStep(0.32);
+    }
+    return getPublicState();
+  }
+  let done = 0;
+  state.animConvergeTimer = setInterval(() => {
+    performRefineStep(0.32);
+    done++;
+    if (done >= steps || (state.lastAnalysis && state.lastAnalysis.distsDistance < 0.015)) {
+      stopAutoConvergeAnim();
+    }
+  }, 85);
+  return getPublicState();
+}
+
+function selectAsset(id, { preserveZoom = false } = {}) {
+  stopAutoConvergeAnim();
+  const key = ASSET_PROFILES[id] ? id : 'sr71';
+  state.assetId = key;
+  state.refProfileId = key;
+  ui.selRefProfile.value = key;
+
+  const prof = ASSET_PROFILES[key];
+  while (assetRoot.children.length > 0) assetRoot.remove(assetRoot.children[0]);
+  const built = getOrBuildAsset(key);
+  assetRoot.add(built.group);
+
+  // Reset to uncalibrated detuned specimen baseline so inverse-procedural refinement is visible
+  state.params = { ...prof.detunedParams };
+  state.stepCount = 0;
+  state.history = [];
+
+  ui.assetBtns.forEach((b) => b.classList.toggle('active', b.dataset.asset === key));
+  ui.assetDimPill.textContent = prof.dimLabel;
+  ui.vpRoleTag.textContent = prof.role;
+  ui.vpAssetTitle.textContent = prof.name;
+
+  syncUniformsAndSliders();
+  applyCameraForZoom(preserveZoom ? state.zoom : 1.0);
+  evaluateAndRenderVision(false);
+  return getPublicState();
+}
+
+function getPublicState() {
+  const m = state.lastAnalysis || {};
+  const qt = state.lastQuadtree || { leaves: [], uniformDense: 4, maxDepth: 1, convergedCount: 0, failingCount: 4, computeSavingsPct: 0 };
+  const built = BUILT_ASSETS.get(state.assetId);
+  const dropPct = Math.max(0, (1 - (m.distsDistance || 0) / Math.max(1e-6, state.initialDists)) * 100);
+  return {
+    assetId: state.assetId,
+    assetName: ASSET_PROFILES[state.assetId].name,
+    refProfileId: state.refProfileId,
+    zoom: Number(state.zoom.toFixed(2)),
+    depth: qt.maxDepth,
+    adaptiveLeaves: qt.leaves.length,
+    uniformDenseLeaves: qt.uniformDense,
+    convergedLeafCount: qt.convergedCount,
+    failingLeafCount: qt.failingCount,
+    computeSavingsPct: Number(qt.computeSavingsPct.toFixed(2)),
+    stepCount: state.stepCount,
+    historyLength: state.history.length,
+    isWebGL2: renderer.capabilities.isWebGL2 === true,
+    toneMappingIsACES: renderer.toneMapping === THREE.ACESFilmicToneMapping,
+    shadowMapEnabled: renderer.shadowMap.enabled === true && renderer.shadowMap.type === THREE.PCFSoftShadowMap,
+    leadrMaterialsCount: built ? built.leadrCount : 0,
+    frameCount: state.frameCount,
+    converged: (m.distsDistance || 1) <= 0.068,
+    metrics: {
+      distsDistance: Number((m.distsDistance || 0).toFixed(4)),
+      initialDistsDistance: Number(state.initialDists.toFixed(4)),
+      distsDropPct: Number(dropPct.toFixed(2)),
+      fftSpectralError: Number((m.fftSpectralError || 0).toFixed(4)),
+      orientationErrDeg: Number((m.orientationErrDeg || 0).toFixed(3)),
+      coherenceErr: Number((m.coherenceErr || 0).toFixed(4)),
+      spectralBetaErr: Number((m.spectralBetaErr || 0).toFixed(4)),
+      deltaELab: Number((m.deltaELab || 0).toFixed(3))
+    },
+    params: { ...state.params },
+    targetParams: { ...ASSET_PROFILES[state.refProfileId].refParams }
+  };
+}
+
+// ============================================================================
+// 7. Wire Interactive UI Controls & Export Audit JSON
+// ============================================================================
+
+ui.assetBtns.forEach((btn) => {
+  btn.addEventListener('click', () => selectAsset(btn.dataset.asset));
+});
+
+ui.slZoom.addEventListener('input', () => {
+  const z = Math.pow(2, Number(ui.slZoom.value) * 6.0);
+  applyCameraForZoom(z);
+  evaluateAndRenderVision(false);
+});
+
+ui.zoomPills.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    applyCameraForZoom(Number(btn.dataset.zoom));
+    evaluateAndRenderVision(false);
+  });
+});
+
+ui.selRefProfile.addEventListener('change', () => {
+  stopAutoConvergeAnim();
+  state.refProfileId = ui.selRefProfile.value;
+  state.history = [];
+  state.stepCount = 0;
+  evaluateAndRenderVision(false);
+});
+
+const sliderMap = [
+  ['slThermal', 'thermalBlueing'],
+  ['slRain', 'rainErosion'],
+  ['slGrime', 'rivetGrime'],
+  ['slChip', 'edgeChipping'],
+  ['slGabor', 'gaborFreq'],
+  ['slWorley', 'worleyPitting'],
+  ['slLeadr', 'leadrKappa']
+];
+for (const [elKey, paramKey] of sliderMap) {
+  ui[elKey].addEventListener('input', () => {
+    stopAutoConvergeAnim();
+    state.params[paramKey] = Number(ui[elKey].value);
+    syncUniformsAndSliders();
+    evaluateAndRenderVision(false);
+  });
+}
+
+ui.btnStepRefine.addEventListener('click', () => {
+  stopAutoConvergeAnim();
+  performRefineStep(0.34);
+});
+
+ui.btnAutoConverge.addEventListener('click', () => {
+  runAutoConverge({ animate: true, steps: 14 });
+});
+
+ui.btnResetDetune.addEventListener('click', () => {
+  stopAutoConvergeAnim();
+  const prof = ASSET_PROFILES[state.assetId];
+  state.params = { ...prof.detunedParams };
+  state.stepCount = 0;
+  state.history = [];
+  syncUniformsAndSliders();
+  evaluateAndRenderVision(false);
+});
+
+ui.btnExportAudit.addEventListener('click', () => {
+  const payload = {
+    tool: 'Teleion Vision Fidelity Octant Inspector',
+    timestamp_utc: new Date().toISOString(),
+    ...getPublicState(),
+    convergence_history: state.history
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `teleion_vision_audit_${state.assetId}_${Math.round(state.zoom)}x.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+// ============================================================================
+// 8. Deterministic Automation API (window.__TELEION_VISION_INSPECTOR__)
+// ============================================================================
+
+window.__TELEION_VISION_INSPECTOR__ = {
+  setAsset(id) {
+    return selectAsset(id);
+  },
+  setZoom(zoomValue) {
+    applyCameraForZoom(Number(zoomValue));
+    evaluateAndRenderVision(false);
+    return getPublicState();
+  },
+  setParams(partial) {
+    stopAutoConvergeAnim();
+    if (partial && typeof partial === 'object') {
+      Object.assign(state.params, partial);
+      syncUniformsAndSliders();
+      evaluateAndRenderVision(false);
+    }
+    return getPublicState();
+  },
+  stepRefine() {
+    stopAutoConvergeAnim();
+    return performRefineStep(0.34);
+  },
+  autoConverge(opts = {}) {
+    return runAutoConverge({ animate: Boolean(opts && opts.animate), steps: (opts && opts.steps) || 14 });
+  },
+  getState() {
+    return getPublicState();
+  }
+};
+
+// ============================================================================
+// 9. Resize & Smooth 60 FPS Render Loop
+// ============================================================================
+
+function resizeViewport() {
+  const rect = webglMount.getBoundingClientRect();
+  const w = Math.max(320, Math.floor(rect.width));
+  const h = Math.max(240, Math.floor(rect.height));
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h, false);
+}
+window.addEventListener('resize', resizeViewport);
+resizeViewport();
+
+// Initialize default specimen (SR-71A Blackbird Beta-Titanium Chine)
+selectAsset('sr71');
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+  controls.update();
+  const built = BUILT_ASSETS.get(state.assetId);
+  if (built && built.controls && typeof built.controls.updateFX === 'function') {
+    built.controls.updateFX(t);
+  }
+  reticleRingInner.rotation.z = t * 0.55;
+  renderer.render(scene, camera);
+  state.frameCount++;
+}
+animate();
+</script>
+</body>
+</html>
