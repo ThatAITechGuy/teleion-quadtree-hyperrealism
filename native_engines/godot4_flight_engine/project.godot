@@ -1,0 +1,25 @@
+; Engine configuration file.
+; Teleion Native Godot 4.8 Forward+ Apple Metal 3D Aerospace Flight Engine
+
+config_version=5
+
+[application]
+
+config/name="Teleion Godot 4.8 Metal Aerospace Flight Lab"
+config/description="Native C++/Metal Forward+ 3D Aerospace Flight & Inspection Engine using real FlightGear CAD GLB airframes, Dual-Ortho 2.5D flush PBR shaders, SDFGI, SSAO, Volumetric Fog, and AgX filmic tonemapping."
+run/main_scene="res://scenes/MainAerospaceWorld.tscn"
+config/features=PackedStringArray("4.8", "Forward Plus")
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/stretch/mode="canvas_items"
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+anti_aliasing/quality/msaa_3d=2
+anti_aliasing/quality/use_taa=true
+environment/defaults/default_clear_color=Color(0.05, 0.08, 0.14, 1)
+lights_and_shadows/directional_shadow/size=4096

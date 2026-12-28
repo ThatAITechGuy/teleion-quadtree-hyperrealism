@@ -1,12 +1,41 @@
 # Teleion Beyond-Forza, Real-CAD 3D + 2.5D Photometric Relief, Adaptive Quadtree/Octree & Research Brain Lab
 
-> **Zero-Dependency Research & Graphics Suite · 14 Live Offline WebGL2 Studios & Playable 3D Flight Game · 10X Forza Hyperdetail Real-CAD Engine (`495K–668K` hero tris/jet, `15.5×–24.2×` vs base CAD, `6K–8.2K` 3D fasteners, 10-Ch PBR, Compiled Rust `forza-ratchet` `100.0/100`) · Real Human-Sculpted FlightGear CAD `.glb` Fleet Matched to 2.5D Photometric Relief Atlases (`80.39/100` vs Real NASA/USAF Photos, `+12.40 pts`) · 8-Layer Beyond-Forza PBR Engine · Real CC0 Poly Haven `.hdr` Skies · 13 Verified HD MP4 Videos · 260 Real Gov Photos + 65.7 Min Video Motion Corpus · 3,057-Asset Open Lake · 42-Paper arXiv/SIGGRAPH Research Brain · 6 One-Command Capstones.**
+> **Zero-Dependency Research & Graphics Suite · 15 Live Offline Studios + 6 Native Compiled/GPU Engines (C++23 SAH-BVH `32.58 Mrays/s`, Rust 2021 Spectral Airy Thin-Film `17.84 Mrays/s`, Apple M2 Metal GPU Compute `120.2M` rays, Blender 5.3.1 C++ Cycles Metal GPU + OIDN + AgX, Godot 4.8 Metal 4.0 Forward+, Go 1.27 CSP Goroutine BVH) + C#/Zig/Blood Paradigms + 1-Click Google Colab OptiX GPU Notebook + AI Macro Material Reference Plates · 100% Flush Aerospace Skins (`0` crazy protruding rivets) · 15 Verified HD MP4 Videos · 260 Real Gov Photos + 65.7 Min Video Motion Corpus · 3,057-Asset Open Lake · 42-Paper arXiv/SIGGRAPH Research Brain · 6 One-Command Capstones.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-38bdf8.svg)](LICENSE)
-[![Live Interactive Studios](https://img.shields.io/badge/Live_Demo-14_Studios_%26_Flight_Game-34d399.svg)](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/)
+[![Live Interactive Studios](https://img.shields.io/badge/Live_Demo-15_Studios_%2B_7_Engines-34d399.svg)](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/)
+[![Native 7-Engine Showdown](https://img.shields.io/badge/Native_Engines-C%2B%2B23_%7C_Rust_%7C_Metal_%7C_Cycles_%7C_Godot4_%7C_Go-a78bfa.svg)](#7-engine-native-3d-rendering-showdown-c23--rust--apple-metal--blender-cycles--godot-48--go)
 [![10X Forza Rust Ratchet](https://img.shields.io/badge/10X_Forza_Rust_Ratchet-100.0%2F100_(21%2F21)-fb7185.svg)](#10x-forza-hyperdetail-cinema-engine--compiled-rust-ratchet)
-[![NASA Real-Photo Score](https://img.shields.io/badge/Real--CAD_vs_NASA_Photos-80.39%2F100_(B--2_90.8)-f59e0b.svg)](#real-human-sculpted-cad-3d-fleet--25d-photometric-relief-matching)
 [![Cinema QA](https://img.shields.io/badge/Cinema_QA-0_Blocks_%7C_0_Warns-22c55e.svg)](#verification--pre-delivery-gates)
+
+---
+
+## 7-Engine Native 3D Rendering Showdown (C++23 · Rust · Apple Metal · Blender Cycles · Godot 4.8 · Go)
+
+Explore the interactive split-wipe comparator at [**Native-MultiEngine-Showdown.html**](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/Native-MultiEngine-Showdown.html) and the deep monograph [`docs/POLYGLOT_LANGUAGES_COLAB_AND_AI_REFERENCE_ARCHITECTURE.md`](docs/POLYGLOT_LANGUAGES_COLAB_AND_AI_REFERENCE_ARCHITECTURE.md). All 7 engines ingest the exact same real FlightGear CAD `.glb` airframes and 32-bit CC0 Poly Haven `.hdr` skies with **100% flush aerodynamic skins (zero crazy protruding rivets)**, plus **C# / Zig / Blood polyglot modules**, a **1-click Google Colab OptiX + FLUX/SDXL GPU notebook** ([`Teleion_Blender_Cycles_OptiX_and_AI_Material_Ref_Colab.ipynb`](native_engines/colab_cloud_gpu/Teleion_Blender_Cycles_OptiX_and_AI_Material_Ref_Colab.ipynb)), and **AI 85mm macro reference plates**:
+
+<table>
+  <tr>
+    <td><img src="media/images/35_native_blender_cycles_metal_sr71.png" alt="Blender 5.3 Cycles Apple Metal GPU SR-71A" /><br><sub><b>1. Blender 5.3.1 C++ Cycles (Apple Metal GPU):</b> 8-bounce path tracing, OIDN, rain-wet runway reflections &amp; AgX</sub></td>
+    <td><img src="media/images/36_native_blender_cycles_metal_f22.png" alt="Blender 5.3 Cycles Apple Metal GPU F-22A" /><br><sub><b>1b. Blender 5.3.1 Cycles Metal GPU (F-22A):</b> Gold-ITO canopy glass, flush Have Glass V metallic coat &amp; soft overcast HDRI</sub></td>
+  </tr>
+  <tr>
+    <td><img src="media/images/31_native_cpp23_pathtraced_sr71.png" alt="Native C++23 SAH-BVH Path Tracer SR-71A" /><br><sub><b>2. Native C++23 SAH-BVH Path Tracer:</b> Zero-dep <code>clang++ 21 -O3</code>, Heitz GGX VNDF, Snell glass &amp; À-Trous (<code>32.58 Mrays/s</code>)</sub></td>
+    <td><img src="media/images/33_native_rust_spectral_sr71.png" alt="Native Rust 2021 Spectral Ray Tracer SR-71A" /><br><sub><b>3. Native Rust 2021 Spectral Engine:</b> Zero-crate <code>rustc -O lto=fat</code>, SAH-BVH + 6-band Airy thin-film (<code>17.84 Mrays/s</code>)</sub></td>
+  </tr>
+  <tr>
+    <td><img src="media/images/34_native_apple_metal_gpu_sr71.png" alt="Native Apple M2 Metal GPU Compute SR-71A" /><br><sub><b>4. Apple M2 Metal GPU Compute:</b> Swift + runtime MSL BVH kernel directly on Apple M2 GPU (<code>120.2M</code> rays)</sub></td>
+    <td><img src="media/images/37_native_godot4_metal_sr71.png" alt="Godot 4.8 Metal 4.0 Forward+ SR-71A" /><br><sub><b>5. Godot 4.8 Forward+ (Metal 4.0):</b> Native 60 FPS game engine with custom <code>flush_aerospace_25d.gdshader</code>, SDFGI &amp; HDRI</sub></td>
+  </tr>
+  <tr>
+    <td><img src="media/images/38_native_go_goroutine_sr71.png" alt="Native Go 1.27 CSP Goroutine BVH SR-71A" /><br><sub><b>6. Native Go 1.27 CSP Goroutine BVH:</b> Lock-free <code>chan int</code> 8-goroutine tile pool (<code>89.3M</code> rays, <code>13.26 ms</code> BVH)</sub></td>
+    <td><img src="media/images/24_10x_forza_sr71_stratosphere_hero.png" alt="WebGL2 Three.js 10X Flush SR-71A" /><br><sub><b>7. WebGL2 Three.js 10X Flush:</b> <code>481K</code> smooth PN-subdivided CAD tris, 10-Ch PBR + 2048px RNM + LEADR (<code>0</code> raised rivets)</sub></td>
+  </tr>
+  <tr>
+    <td><img src="media/reference_plates/ai_macro_sr71_titanium_ref.jpg" alt="AI Macro SR-71A Beta-Titanium Flush Seam Reference" /><br><sub><b>AI Macro Ref Plate (SR-71A):</b> Corrugated beta-titanium flush countersunk seam &amp; Mach-3 heat-blued oxide sheen</sub></td>
+    <td><img src="media/reference_plates/ai_macro_f22_haveglass_ref.jpg" alt="AI Macro F-22A Have Glass V Sawtooth Seam Reference" /><br><sub><b>AI Macro Ref Plate (F-22A):</b> Zero-rivet Have Glass V sawtooth RAM seam &amp; gold-ITO canopy iridescence</sub></td>
+  </tr>
+</table>
 
 <p align="center">
   <img src="media/videos/3d_flight_05_10x_forza_preview.gif" alt="10X Forza Hyperdetail Multi-Shot 6-DOF Aerospace Cinema (610K+ hero tris)" width="49%" />
@@ -23,21 +52,21 @@
 
 Built in [`aerospace_3d/forza_10x_hyperdetail_engine.js`](aerospace_3d/forza_10x_hyperdetail_engine.js) + [`aerospace_3d/Teleion-10X-Forza-Cinema-Studio.html`](aerospace_3d/Teleion-10X-Forza-Cinema-Studio.html) and enforced natively by compiled Rust `forza-ratchet` via [`contracts/forza_10x_hyperdetail.humanlang`](contracts/forza_10x_hyperdetail.humanlang) (`AP-R01`–`AP-R12`), pushing **both Aerospace Real-CAD and all 4 Cinema 3D Studio animations `15×–24×` beyond base 20MB Forza LOD**:
 
-- **Real-CAD `15.5×–24.2×` Geometry & Fastener Escalation:** Curvature-preserving PN-triangle subdivision + **`6,000–8,200` surface-anchored 3D beveled countersunk titanium rivets** (`495K–668K` hero tris/jet, `1.15M–1.38M` live scene vertices), exact GLB-bound **3D cockpit interiors** (ACES II seats, pressure-suited pilots, gold visors, glowing HUD & MFDs), **24-petal articulated titanium iris nozzles + spinning 28-blade turbine fans + multi-shell GLSL Mach-shock-diamond afterburners**, Prandtl-Glauert transonic vapor cones, and wingtip condensation vortices.
+- **Real-CAD `15×–24×` Flush Geometry Escalation (`0` Protruding Rivets):** Curvature-preserving PN-triangle subdivision (`481K–492K` smooth hero tris/jet, `1.467M` live scene vertices) with **100% aerodynamically flush hairline panel seams & sub-millimeter circular metallic micro-flakes (`420×`)**, exact GLB-bound **3D cockpit interiors** (ACES II seats, pressure-suited pilots, gold visors, glowing HUD & MFDs), **24-petal articulated titanium iris nozzles + spinning 28-blade turbine fans + multi-shell GLSL Mach-shock-diamond afterburners**, Prandtl-Glauert transonic vapor cones, and wingtip condensation vortices.
 - **10-Channel Beyond-Forza + 2.5D Photometric Fusion (`2048px` RNM + POM + LEADR):** Fuses Top+Side photographic 2.5D atlases with 3-scale Quaternion RNM (`Macro + 12× Meso + 48× Micro`), Steep POM, Kulla-Conty `E_ms`, 6-band Airy thin-film thermal bluing, stochastic metallic micro-flakes, Lagarde SpecAO, GPU `dFdx/dFdy` LEADR, and dynamic fluid raindrop wetness.
 - **ALL 4 Cinema 3D Animations Upgraded `10×`:** [`ThreeJS-Full-3D-Animated-Cinema-Studio.html`](cinema_3d/ThreeJS-Full-3D-Animated-Cinema-Studio.html) escalated to **`1.64M` tris** (Gyroscope), **`937K` tris** (Humanoid), **`1.33M` tris** (Hypercar Wind Tunnel), and **`657K` tris** (Orbital Habitat).
 
 <table>
   <tr>
-    <td><img src="media/images/24_10x_forza_sr71_stratosphere_hero.png" alt="10X Forza SR-71A Hero" /><br><sub><b>SR-71A 10X Hero:</b> `610K` hero tris (`22.0×`), `7,200` 3D rivets, pilot in cockpit &amp; dual Mach-3 shock plumes</sub></td>
-    <td><img src="media/images/25_10x_forza_f14_nimitz_carrier_wide.png" alt="10X Forza F-14 Nimitz Carrier Wide" /><br><sub><b>F-14D Carrier Sunset Wide:</b> `586K` hero / `756K` scene tris (`20.7×`) over 333 m CVN-78 &amp; Gerstner sea</sub></td>
+    <td><img src="media/images/24_10x_forza_sr71_stratosphere_hero.png" alt="10X Forza SR-71A Hero" /><br><sub><b>SR-71A 10X Flush Hero:</b> `481K` PN-subdivided CAD tris (`0` raised rivets), pilot in cockpit &amp; dual Mach-3 shock plumes</sub></td>
+    <td><img src="media/images/25_10x_forza_f14_nimitz_carrier_wide.png" alt="10X Forza F-14 Nimitz Carrier Wide" /><br><sub><b>F-14D Carrier Sunset Wide:</b> `484K` flush hero / `650K+` scene tris over 333 m CVN-78 &amp; Gerstner sea</sub></td>
   </tr>
   <tr>
     <td><img src="media/images/26_10x_forza_macro_cockpit_hud.png" alt="Macro 1: Cockpit and HUD" /><br><sub><b>Macro 1 (Cockpit &amp; HUD):</b> Transparent Fresnel canopy, twin pilots + gold visors + glowing green HUD</sub></td>
     <td><img src="media/images/27_10x_forza_macro_nozzle_mach_diamonds.png" alt="Macro 2: 24-Petal Nozzle and Mach Diamonds" /><br><sub><b>Macro 2 (24-Petal Iris Nozzle):</b> Titanium petals, glowing flameholders, 28-blade turbine &amp; Mach shock plume</sub></td>
   </tr>
   <tr>
-    <td><img src="media/images/28_10x_forza_macro_rivets_titanium_skin.png" alt="Macro 3: Grazing-Light 3D Rivets and Titanium Skin" /><br><sub><b>Macro 3 (Grazing-Light Rivets &amp; Skin):</b> `6,200` 3D countersunk rivets, 2048px RNM + POM + LEADR</sub></td>
+    <td><img src="media/images/28_10x_forza_macro_rivets_titanium_skin.png" alt="Macro 3: Grazing-Light Flush Titanium Skin" /><br><sub><b>Macro 3 (Grazing-Light Flush Skin):</b> `0` raised polka-dot rivets, hairline seams, 2048px RNM + circular micro-flakes + LEADR</sub></td>
     <td><img src="media/images/30_10x_forza_cinema3d_hypercar.png" alt="10X Cinema 3D Hypercar Wind Tunnel" /><br><sub><b>10X Cinema 3D Hypercar:</b> `1,334,814` tris, brushed clearcoat micro-PBR &amp; laminar wind-tunnel streamlines</sub></td>
   </tr>
 </table>
@@ -69,11 +98,12 @@ Instead of relying solely on hand-coded procedural tubes (which scored `67.99/10
 
 ---
 
-## Launch All 14 Live Offline Interactive Browser Studios & Playable 3D Games (Zero CDN)
+## Launch All 15 Live Offline Interactive Browser Studios, Native Showdown & Playable 3D Games (Zero CDN)
 
 | # | Studio / Game | Live GitHub Pages Demo | Key Capabilities |
 |---:|---|---|---|
-| **0** | **10X Forza Hyperdetail Cinema Studio (NEW)** | [**Teleion-10X-Forza-Cinema-Studio.html**](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/aerospace_3d/Teleion-10X-Forza-Cinema-Studio.html) | `495K–668K` hero tris/jet (`15.5×–24.2×` base CAD), `6K–8.2K` 3D rivets, 3D cockpits + 24-petal nozzles + Mach-shock afterburners, 10-Ch Beyond-Forza PBR + CC0 HDRI, Nimitz Carrier / Alpine Canyon / 85k ft Stratosphere, Rust `forza-ratchet` **`100.0/100`** |
+| **-1** | **7-Engine Native 3D Showdown (NEW)** | [**Native-MultiEngine-Showdown.html**](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/Native-MultiEngine-Showdown.html) | Interactive split-wipe across Blender 5.3 Cycles Metal GPU, C++23 SAH-BVH (`32.58 Mrays/s`), Rust 2021 Spectral Airy, Apple M2 Metal GPU, Godot 4.8 Metal 4.0, Go 1.27 CSP &amp; WebGL2 10X Flush + AI macro plates &amp; Colab OptiX GPU notebook |
+| **0** | **10X Flush Hyperdetail Cinema Studio (NEW)** | [**Teleion-10X-Forza-Cinema-Studio.html**](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/aerospace_3d/Teleion-10X-Forza-Cinema-Studio.html) | `481K–492K` smooth flush PN-subdivided CAD tris (`0` raised rivets), 3D cockpits + 24-petal nozzles + Mach-shock afterburners, 10-Ch Beyond-Forza PBR + CC0 HDRI, Nimitz Carrier / Alpine Canyon / 85k ft Stratosphere, Rust `forza-ratchet` **`100.0/100`** |
 | **1** | **Real-CAD 3D + 2.5D Relief Showroom** | [**Teleion-RealCAD-25D-Matched-Showroom.html**](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/aerospace_3d/Teleion-RealCAD-25D-Matched-Showroom.html) | All 5 real FlightGear CAD `.glb` jets, dual-view Top+Side 2.5D photometric projection, `sr71_25d_relief_guide.glb`, real CC0 Poly Haven `.hdr` skies & Nimitz Carrier / Canyon worlds |
 | **2** | **Beyond-Forza 8-Layer PBR Macro Lab** | [**Beyond-Forza-PBR-Macro-Lab.html**](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/Beyond-Forza-PBR-Macro-Lab.html) | Live Split-Compare vs stock Three.js across 6 calibrated specimens (`242K` tris): 16-step Steep POM + Self-Shadows, Kulla-Conty, Airy Iridescence, Micro-Flakes, Anisotropy, 3-scale RNM+LEADR, Lagarde SpecAO &amp; Wetness |
 | **3** | **Pass-5 Ultra-Poly Aerospace Showroom** | [**Teleion-UltraPoly-Aerospace-Showroom.html**](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/aerospace_3d/Teleion-UltraPoly-Aerospace-Showroom.html) | Interactive `Pass 1 → Pass 5` polygon &amp; 2K 6-ch PBR escalator (`193K–352K` tris/jet, `3.7K–5.3K` 3D instanced rivets, glazed cockpit + HUD/pilot, 20–24 iris petals) + 333 m Nimitz Carrier &amp; Skunk Works Hangar |
@@ -90,13 +120,15 @@ Instead of relying solely on hand-coded procedural tubes (which scored `67.99/10
 
 ---
 
-## Watch All 13 Full-3D & Studio HD MP4 Videos (Zero Robotic TTS · `0 Blocks / 0 Warns`)
+## Watch All 15 Native Path-Traced, Full-3D & Studio HD MP4 Videos (Zero Robotic TTS · `0 Blocks / 0 Warns`)
 
-| # | Video Title | HD MP4 | Preview GIF |
+| # | Video Title | HD MP4 | Preview / Poster |
 |---:|---|---|---|
-| **1** | **10X Forza Multi-Shot 6-DOF Aerospace Cinema (NEW · `610K+` hero tris)** | [`3d_flight_05_10x_forza_hyperdetail_cinema.mp4`](media/videos/3d_flight_05_10x_forza_hyperdetail_cinema.mp4) | [`preview.gif`](media/videos/3d_flight_05_10x_forza_preview.gif) |
-| **2** | **10X Forza Cinema 3D Upgraded 4-Scene Reel (NEW · up to `1.64M` tris)** | [`3d_scene_05_10x_forza_cinema_reel.mp4`](media/videos/3d_scene_05_10x_forza_cinema_reel.mp4) | [`preview.gif`](media/videos/3d_scene_05_10x_forza_cinema_preview.gif) |
-| **3** | **Real-CAD 3D + 2.5D Photometric Fleet Showcase** | [`3d_flight_04_realcad_25d_beyond_forza.mp4`](media/videos/3d_flight_04_realcad_25d_beyond_forza.mp4) | [`preview.gif`](media/videos/3d_flight_04_realcad_25d_preview.gif) |
+| **1** | **Native C++23 SAH-BVH Path-Traced SR-71A Film (NEW · `3.51B` Rays)** | [`native_01_cpp23_bvh_pathtraced_sr71.mp4`](media/videos/native_01_cpp23_bvh_pathtraced_sr71.mp4) | [`still.png`](media/images/31_native_cpp23_pathtraced_sr71.png) |
+| **2** | **Blender 5.3.1 C++ Cycles Apple Metal GPU Path-Traced Film (NEW)** | [`native_02_blender_cycles_metal_pathtraced.mp4`](media/videos/native_02_blender_cycles_metal_pathtraced.mp4) | [`still.png`](media/images/35_native_blender_cycles_metal_sr71.png) |
+| **3** | **10X Flush Multi-Shot 6-DOF Aerospace Cinema (NEW · `0` Crazy Rivets)** | [`3d_flight_05_10x_forza_hyperdetail_cinema.mp4`](media/videos/3d_flight_05_10x_forza_hyperdetail_cinema.mp4) | [`preview.gif`](media/videos/3d_flight_05_10x_forza_preview.gif) |
+| **4** | **10X Forza Cinema 3D Upgraded 4-Scene Reel (NEW · up to `1.64M` tris)** | [`3d_scene_05_10x_forza_cinema_reel.mp4`](media/videos/3d_scene_05_10x_forza_cinema_reel.mp4) | [`preview.gif`](media/videos/3d_scene_05_10x_forza_cinema_preview.gif) |
+| **5** | **Real-CAD 3D + 2.5D Photometric Fleet Showcase** | [`3d_flight_04_realcad_25d_beyond_forza.mp4`](media/videos/3d_flight_04_realcad_25d_beyond_forza.mp4) | [`preview.gif`](media/videos/3d_flight_04_realcad_25d_preview.gif) |
 | **2** | **SR-71A Macro `1× → 64×` Octant &amp; Wear Vision Dive (NEW)** | [`3d_vision_04_macro_octant_wear_reveal.mp4`](media/videos/3d_vision_04_macro_octant_wear_reveal.mp4) | [`preview.gif`](media/videos/3d_vision_04_macro_octant_preview.gif) |
 | **3** | **B-2A Spirit Flying-Wing Alpine Canyon Run (NEW)** | [`3d_flight_03_b2_spirit_stealth_run.mp4`](media/videos/3d_flight_03_b2_spirit_stealth_run.mp4) | [`preview.gif`](media/videos/3d_flight_03_b2_spirit_preview.gif) |
 | **4** | **SR-71A Blackbird Mach-3.2 Stratosphere** | [`3d_flight_01_sr71_mach3_stratosphere.mp4`](media/videos/3d_flight_01_sr71_mach3_stratosphere.mp4) | [`preview.gif`](media/videos/3d_flight_01_sr71_preview.gif) |
@@ -147,6 +179,7 @@ python3 -m http.server 8765
 ```
 
 ### Deep Engineering Monographs (`docs/`) & Portable Rules/Skills
+- [`POLYGLOT_LANGUAGES_COLAB_AND_AI_REFERENCE_ARCHITECTURE.md`](docs/POLYGLOT_LANGUAGES_COLAB_AND_AI_REFERENCE_ARCHITECTURE.md) *(NEW — 7-Engine Benchmarks, C#/Zig/Blood Paradigms, Colab OptiX GPU & AI Macro Material Plates)*
 - [`BEYOND_FORZA_20MB_KVCACHE_MOE_FLUIDS_AND_ARXIV_SYNTHESIS.md`](docs/BEYOND_FORZA_20MB_KVCACHE_MOE_FLUIDS_AND_ARXIV_SYNTHESIS.md)
 - [`FORZA_10MB_THREEJS_AND_OPEN_ASSET_LAKE_ARCHITECTURE.md`](docs/FORZA_10MB_THREEJS_AND_OPEN_ASSET_LAKE_ARCHITECTURE.md)
 - [`REAL_PHOTO_REFERENCE_SETPOINT_HARNESS_GUIDE.md`](docs/REAL_PHOTO_REFERENCE_SETPOINT_HARNESS_GUIDE.md)

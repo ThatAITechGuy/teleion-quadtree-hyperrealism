@@ -1,0 +1,17 @@
+{
+  "engine": "Blender 5.3.1 C++ Cycles Path Tracer (Apple Silicon Metal GPU + OIDN + AgX)",
+  "device": "METAL (Apple M2 (GPU - 8 cores))",
+  "sr71_subd_triangles": 27742,
+  "f22_subd_triangles": 37484,
+  "sr71_1080p_96spp_sec": 33.841,
+  "f22_1080p_96spp_sec": 27.417,
+  "anim_60frames_720p_24spp_sec": 386.852,
+  "anim_sec_per_frame": 8.059,
+  "color_management": "AgX - Medium High Contrast",
+  "denoiser": "OpenImageDenoise",
+  "outputs": {
+    "sr71_still": "media/images/35_native_blender_cycles_metal_sr71.png",
+    "f22_still": "media/images/36_native_blender_cycles_metal_f22.png",
+    "cycles_mp4": "media/videos/native_02_blender_cycles_metal_pathtraced.mp4"
+  }
+}

@@ -1,0 +1,496 @@
+{
+  "aerospace_3d_fleet_audit": {
+    "aircraft": {
+      "b2": {
+        "designation": "B-2A",
+        "errors_pct": {
+          "height_pct": 0.0,
+          "length_pct": 0.0,
+          "max_pct": 0.0,
+          "mean_pct": 0.0,
+          "wingspan_pct": 0.0
+        },
+        "id": "b2",
+        "measured_webgl2_box3": {
+          "height_m": 5.18,
+          "height_to_length_ratio": 0.2463,
+          "length_m": 21.03,
+          "mesh_count": 19,
+          "min_radial_segments": 48,
+          "span_to_length_ratio": 2.4931,
+          "triangle_count": 4600,
+          "wingspan_m": 52.43
+        },
+        "name": "Northrop Grumman B-2A Spirit",
+        "pass_gate_3_5_pct": true,
+        "pass_target_2_5_pct": true,
+        "role": "Low-Observable Strategic Heavy Stealth Bomber",
+        "signature_features": [
+          "Iconic tailless 33-degree swept pure flying wing with radar-aligned W-sawtooth trailing edge",
+          "Sculpted hawk-like dorsal cockpit hump with 4 dark recessed stealth windshield panes",
+          "Flush serrated dorsal S-duct intake nacelles flanking the cockpit deck",
+          "Buried thermal-shielded dorsal exhaust troughs with muted IR over-wing heat glow",
+          "Outboard clamshell split drag rudders & sawtooth trailing-edge elevons"
+        ],
+        "source_citation": "USAF Official Fact Sheet: B-2 Spirit (Air Force Global Strike Command Public Domain)",
+        "target_specs": {
+          "aspect_ratio": 5.751,
+          "height_m": 5.18,
+          "height_to_length_ratio": 0.2463,
+          "length_m": 21.03,
+          "max_mach": 0.95,
+          "span_to_length_ratio": 2.4931,
+          "wing_area_m2": 478.0,
+          "wing_sweep_deg": 33.0,
+          "wingspan_m": 52.43
+        }
+      },
+      "f14": {
+        "designation": "F-14D",
+        "errors_pct": {
+          "height_pct": 0.02,
+          "length_pct": 0.0,
+          "max_pct": 0.02,
+          "mean_pct": 0.01,
+          "wingspan_pct": 0.02
+        },
+        "id": "f14",
+        "measured_webgl2_box3": {
+          "height_m": 4.879,
+          "height_to_length_ratio": 0.2554,
+          "length_m": 19.1,
+          "mesh_count": 25,
+          "min_radial_segments": 48,
+          "span_to_length_ratio": 1.0238,
+          "triangle_count": 12352,
+          "wingspan_m": 19.554
+        },
+        "name": "Grumman F-14D Super Tomcat",
+        "pass_gate_3_5_pct": true,
+        "pass_target_2_5_pct": true,
+        "role": "Carrier-Based Supersonic Variable-Sweep Fleet Defense Interceptor",
+        "signature_features": [
+          "Wide flat lifting twin-engine pancake fuselage with widely spaced nacelle tunnel",
+          "Real kinematic variable-sweep wings pivoting smoothly from 20 deg (19.55 m) to 68 deg (11.65 m)",
+          "Twin boxy angled variable-geometry side intakes under fixed forward wing gloves",
+          "Twin 5-degree outward-canted vertical tails, twin ventral strakes & all-moving stabilators",
+          "Tandem bubble canopy & twin F110 afterburner nozzles with orange-blue Mach diamonds"
+        ],
+        "source_citation": "US Navy NAVAIR F-14D NATOPS Flight Manual & Naval History and Heritage Command",
+        "target_specs": {
+          "aspect_ratio": 7.28,
+          "height_m": 4.88,
+          "height_to_length_ratio": 0.2555,
+          "length_m": 19.1,
+          "max_mach": 2.34,
+          "span_to_length_ratio": 1.0236,
+          "wing_area_m2": 52.5,
+          "wing_sweep_deg": 20.0,
+          "wing_sweep_max_deg": 68.0,
+          "wingspan_m": 19.55,
+          "wingspan_swept_m": 11.65
+        },
+        "variable_sweep_68deg": {
+          "error_pct": 0.0,
+          "measured_m": 11.65,
+          "sweep_delta_m": 7.904,
+          "sweep_shrink_ratio": 0.5958,
+          "target_m": 11.65
+        }
+      },
+      "f22": {
+        "designation": "F-22A",
+        "errors_pct": {
+          "height_pct": 0.118,
+          "length_pct": 0.021,
+          "max_pct": 0.118,
+          "mean_pct": 0.046,
+          "wingspan_pct": 0.0
+        },
+        "id": "f22",
+        "measured_webgl2_box3": {
+          "height_m": 5.086,
+          "height_to_length_ratio": 0.2689,
+          "length_m": 18.916,
+          "mesh_count": 28,
+          "min_radial_segments": 48,
+          "span_to_length_ratio": 0.7169,
+          "triangle_count": 10180,
+          "wingspan_m": 13.56
+        },
+        "name": "Lockheed Martin F-22A Raptor",
+        "pass_gate_3_5_pct": true,
+        "pass_target_2_5_pct": true,
+        "role": "Fifth-Generation Air Dominance Stealth Fighter",
+        "signature_features": [
+          "Chined stealth diamond radome & wide lifting twin-engine fuselage",
+          "42-degree clipped trapezoidal diamond delta wings + all-moving horizontal stabilators",
+          "Twin 28-degree outward-canted vertical tails with articulated rudders",
+          "Forward-swept angled caret side intakes & gold-tinted iridescent ITO frameless bubble canopy",
+          "Twin 2D rectangular thrust-vectoring exhaust nozzles pitching dynamically with elevator"
+        ],
+        "source_citation": "USAF Official Fact Sheet: F-22 Raptor (Air Combat Command Public Domain)",
+        "target_specs": {
+          "aspect_ratio": 2.356,
+          "height_m": 5.08,
+          "height_to_length_ratio": 0.2685,
+          "length_m": 18.92,
+          "max_mach": 2.25,
+          "span_to_length_ratio": 0.7167,
+          "wing_area_m2": 78.04,
+          "wing_sweep_deg": 42.0,
+          "wingspan_m": 13.56
+        }
+      },
+      "f35": {
+        "designation": "F-35A",
+        "errors_pct": {
+          "height_pct": 0.091,
+          "length_pct": 0.683,
+          "max_pct": 0.683,
+          "mean_pct": 0.258,
+          "wingspan_pct": 0.0
+        },
+        "id": "f35",
+        "measured_webgl2_box3": {
+          "height_m": 4.384,
+          "height_to_length_ratio": 0.2817,
+          "length_m": 15.563,
+          "mesh_count": 38,
+          "min_radial_segments": 48,
+          "span_to_length_ratio": 0.6856,
+          "triangle_count": 16024,
+          "wingspan_m": 10.67
+        },
+        "name": "Lockheed Martin F-35A Lightning II",
+        "pass_gate_3_5_pct": true,
+        "pass_target_2_5_pct": true,
+        "role": "Fifth-Generation Multirole Stealth Strike Fighter",
+        "signature_features": [
+          "Compact muscular chined single-engine fuselage with dorsal shoulders",
+          "33.5-degree trapezoidal wings & twin 25-degree outward-canted vertical fins",
+          "Sculpted Diverterless Supersonic Inlet (DSI) side compression bumps",
+          "Electro-Optical Targeting System (EOTS) sapphire chin prism pod",
+          "Single massive 15-petal serrated F135 stealth nozzle with blue-violet Mach-diamond plume"
+        ],
+        "source_citation": "USAF Official Fact Sheet: F-35A Lightning II (Public Domain)",
+        "target_specs": {
+          "aspect_ratio": 2.666,
+          "height_m": 4.38,
+          "height_to_length_ratio": 0.2795,
+          "length_m": 15.67,
+          "max_mach": 1.6,
+          "span_to_length_ratio": 0.6809,
+          "wing_area_m2": 42.7,
+          "wing_sweep_deg": 33.5,
+          "wingspan_m": 10.67
+        }
+      },
+      "sr71": {
+        "designation": "SR-71A",
+        "errors_pct": {
+          "height_pct": 0.035,
+          "length_pct": 0.0,
+          "max_pct": 0.035,
+          "mean_pct": 0.012,
+          "wingspan_pct": 0.0
+        },
+        "id": "sr71",
+        "measured_webgl2_box3": {
+          "height_m": 5.642,
+          "height_to_length_ratio": 0.1723,
+          "length_m": 32.74,
+          "mesh_count": 25,
+          "min_radial_segments": 48,
+          "span_to_length_ratio": 0.5174,
+          "triangle_count": 21376,
+          "wingspan_m": 16.94
+        },
+        "name": "Lockheed SR-71A Blackbird",
+        "pass_gate_3_5_pct": true,
+        "pass_target_2_5_pct": true,
+        "role": "Mach 3.2+ Strategic Reconnaissance",
+        "signature_features": [
+          "Full-length sculpted lateral fuselage chines tapering into needle pitot nose",
+          "60-degree compound delta wings with smooth airfoil blend & articulated elevons",
+          "Twin mid-wing J58 nacelles (~1.62 m diameter) with translating conical inlet shock spikes",
+          "Twin 15-degree inward-canted all-moving vertical stabilizers atop the nacelles",
+          "Tandem recessed dark quartz cockpit windows & orange-blue Mach-diamond afterburners"
+        ],
+        "source_citation": "NASA Armstrong Flight Research Center Fact Sheet FS-030-DFRC; USAF SR-71A Flight Manual",
+        "target_specs": {
+          "aspect_ratio": 1.688,
+          "height_m": 5.64,
+          "height_to_length_ratio": 0.1723,
+          "length_m": 32.74,
+          "max_mach": 3.32,
+          "span_to_length_ratio": 0.5174,
+          "wing_area_m2": 170.0,
+          "wing_sweep_deg": 60.0,
+          "wingspan_m": 16.94
+        }
+      }
+    },
+    "coordinate_convention": {
+      "forward_axis": "-Z (nose tip at z_min, tail/nozzle at z_max; Box3.size.z = length_m)",
+      "fx_exclusion": "measureDimensions() evaluates solid airframeGroup excluding dynamic additive exhaust plumes and vapor FX",
+      "right_wing_axis": "+X (starboard wingtip at x_max, port at x_min; Box3.size.x = wingspan_m)",
+      "scale": "1.0 Three.js unit = 1.0 meter (1:1 SI metric)",
+      "up_axis": "+Y (dorsal vertical tail tip at y_max, belly at y_min; Box3.size.y = height_m)"
+    },
+    "iteration_progression": [
+      {
+        "defects_identified": [
+          "Missing continuous lateral stealth chines on SR-71, F-22, and F-35 nose sections.",
+          "B-2 trailing edge lacked exact 33-degree parallel W-sawtooth notches.",
+          "F-14 wing pivot kinematics drifted at 68-degree sweep; missing DSI bump on F-35 and J58 shock spikes on SR-71.",
+          "Sub-pixel specular aliasing on dark metallic/RAM curved skins under high-altitude sun."
+        ],
+        "focus": "Establish 1:1 metric coordinate frame (-Z forward, +X right, +Y up), primary wing planforms, and fuselage envelopes.",
+        "geometric_refinements": [
+          "Initial cylindrical fuselages and extruded planar wings matching coarse bounding boxes.",
+          "Uniform single-tone materials without normal/roughness maps or LEADR filtering.",
+          "Static wings and un-articulated control surfaces; basic point exhaust glow."
+        ],
+        "material_realism_score": 0.48,
+        "max_dimensional_error_pct": 9.42,
+        "mean_dimensional_error_pct": 6.84,
+        "name": "Pass 1: Parametric Silhouette Blockout",
+        "pass_id": 1,
+        "silhouette_iou_score": 0.742,
+        "specular_firefly_variance": 0.148
+      },
+      {
+        "defects_identified": [
+          "Clean smooth meshes still needed corrugated titanium / RAM panel-seam normal & roughness variation.",
+          "Needed GPU dFdx/dFdy Toksvig/LEADR roughness broadening to stabilize curved grazing reflections during high-speed camera orbits.",
+          "Needed volumetric standing Mach-diamond exhaust shock cones, Prandtl-Glauert transonic vapor cone, and wingtip condensation ribbons."
+        ],
+        "focus": "Replace coarse primitives with sculpted 64x48 lofted airframe cross-sections, exact USAF/NASA proportions, and articulated surfaces.",
+        "geometric_refinements": [
+          "SR-71A: Full-length flat-bottomed chine loft (64x48 segs), 1.62 m J58 nacelles, translating shock spikes, 15 deg inward-canted tails, recessed quartz cockpit.",
+          "F-22A: Sculpted diamond stealth nose, caret side intakes, 42 deg clipped diamond wing, gold iridescent ITO bubble canopy, live pitching 2D thrust-vectoring nozzles.",
+          "F-35A: Muscular dorsal fuselage shoulders, smooth 3D DSI compression bumps, sapphire EOTS chin prism pod, 15-petal serrated F135 nozzle.",
+          "B-2A: Exact 33 deg pure flying wing with mathematically radar-aligned W-sawtooth trailing edge, 4 recessed cockpit panes, dorsal S-duct intakes & buried exhaust troughs.",
+          "F-14D: Exact outboard glove pivot kinematics (x_p=3.21 m, L_w=6.99 m) yielding 19.55 m unswept (20 deg) and 11.65 m swept (68 deg) spans + twin ventral strakes."
+        ],
+        "material_realism_score": 0.79,
+        "max_dimensional_error_pct": 2.15,
+        "mean_dimensional_error_pct": 1.18,
+        "name": "Pass 2: Aero, Chine, DSI, Shock-Cone, Nozzle & Canopy Refinement",
+        "pass_id": 2,
+        "silhouette_iou_score": 0.938,
+        "specular_firefly_variance": 0.064
+      },
+      {
+        "defects_identified": [],
+        "focus": "Cinema-grade ACES Filmic PBR skins, PMREM HDR sky/studio reflections, GPU dFdx/dFdy LEADR, dynamic shadows, and aerodynamic flight FX.",
+        "geometric_refinements": [
+          "1024x1024 procedural albedo, tangent-space normal, and roughness maps per aircraft (corrugated SR-71 beta-titanium, two-tone metallic F-22 camo, Have Glass V F-35 sawtooth tape, matte charcoal B-2 composite, US Navy F-14 gull-gray).",
+          "GPU dFdx/dFdy Toksvig/LEADR normal-variance roughness broadening injected into every aircraft skin via onBeforeCompile (kappa=0.68).",
+          "Physically based PMREMGenerator HDR sky/studio environment reflections + THREE.ACESFilmicToneMapping + PCFSoftShadowMap.",
+          "Multi-layer GLSL volumetric Mach-diamond afterburner shock cones + live exhaust throat illumination + Prandtl-Glauert transonic vapor cone + wingtip contrail ribbons.",
+          "Strict NO_LOWPOLY_OR_OLD_FRACTAL compliance: 48-64 radial segments on every curved body, zero flatShading, zero wireframe, zero external CDNs."
+        ],
+        "material_realism_score": 0.96,
+        "max_dimensional_error_pct": 0.683,
+        "mean_dimensional_error_pct": 0.062,
+        "name": "Pass 3: Procedural Panel/Titanium PBR + GPU LEADR Anti-Firefly + Volumetric Mach-Diamond Cinema",
+        "pass_id": 3,
+        "silhouette_iou_score": 0.976,
+        "specular_firefly_variance": 0.011
+      }
+    ],
+    "measurement_source": "playwright_chromium_webgl2_three_box3",
+    "schema_version": "1.0.0",
+    "summary": {
+      "aces_filmic_and_leadr_enabled": true,
+      "aircraft_count": 5,
+      "all_pass_gate_3_5_pct": true,
+      "all_pass_target_2_5_pct": true,
+      "fleet_max_error_pct": 0.683,
+      "fleet_mean_error_pct": 0.062,
+      "gate_threshold_pct": 3.5,
+      "no_lowpoly_or_old_fractal_compliant": true,
+      "offline_zero_cdn": true,
+      "status": "PASS",
+      "target_threshold_pct": 2.5
+    }
+  },
+  "capstone": "06_vision_fidelity_threejs_hdr_and_aerospace_3d",
+  "proof_chart_png": {
+    "filename": "capstone_06_proof_chart.png",
+    "height": 360,
+    "sha256": "e1debcc1f3ae4a50b5ee732cc428b81baada0f8f447c62bd50c74dea8a9de2a6",
+    "width": 640
+  },
+  "status": "PASS",
+  "threejs_hdr_leadr_and_offline_studios": {
+    "all_passed": true,
+    "all_zero_cdn_offline": true,
+    "pipeline_checks": {
+      "bytes": 37959,
+      "exists": true,
+      "exports_composer": true,
+      "exports_leadr_gabor": true,
+      "external_url_count": 0,
+      "flat_shading_violations": 0,
+      "has_dfdx_dfdy_leadr": true,
+      "passed": true,
+      "sha256_prefix": "4b472aa247a637e3",
+      "wireframe_violations": 0
+    },
+    "pipeline_module": "threejs_hyperrealism/TeleionHyperrealPipeline.js",
+    "studios": {
+      "Bidirectional-Ensemble-Lab.html": {
+        "aces_filmic_ok": true,
+        "bytes": 66458,
+        "exists": true,
+        "external_url_count": 0,
+        "local_three_vendor_ok": true,
+        "no_lowpoly_violations": 0,
+        "passed": true,
+        "uses_webgl_renderer": false
+      },
+      "Cinema-Finishing-And-Frontier-Lab.html": {
+        "aces_filmic_ok": true,
+        "bytes": 32490,
+        "exists": true,
+        "external_url_count": 0,
+        "local_three_vendor_ok": true,
+        "no_lowpoly_violations": 0,
+        "passed": true,
+        "uses_webgl_renderer": false
+      },
+      "Embedding-Region-Transform-Studio.html": {
+        "aces_filmic_ok": true,
+        "bytes": 94905,
+        "exists": true,
+        "external_url_count": 0,
+        "local_three_vendor_ok": true,
+        "no_lowpoly_violations": 0,
+        "passed": true,
+        "uses_webgl_renderer": false
+      },
+      "Octree-Contour-Agentic-Studio.html": {
+        "aces_filmic_ok": true,
+        "bytes": 70510,
+        "exists": true,
+        "external_url_count": 0,
+        "local_three_vendor_ok": true,
+        "no_lowpoly_violations": 0,
+        "passed": true,
+        "uses_webgl_renderer": true
+      },
+      "Quadtree-3D-WebGL2-Lab.html": {
+        "aces_filmic_ok": true,
+        "bytes": 59463,
+        "exists": true,
+        "external_url_count": 0,
+        "local_three_vendor_ok": true,
+        "no_lowpoly_violations": 0,
+        "passed": true,
+        "uses_webgl_renderer": true
+      },
+      "Quadtree-Hyperrealism-Studio.html": {
+        "aces_filmic_ok": true,
+        "bytes": 95640,
+        "exists": true,
+        "external_url_count": 0,
+        "local_three_vendor_ok": true,
+        "no_lowpoly_violations": 0,
+        "passed": true,
+        "uses_webgl_renderer": false
+      },
+      "ThreeJS-Hyperrealism-Master-Renderer.html": {
+        "aces_filmic_ok": true,
+        "bytes": 63327,
+        "exists": true,
+        "external_url_count": 0,
+        "local_three_vendor_ok": true,
+        "no_lowpoly_violations": 0,
+        "passed": true,
+        "uses_webgl_renderer": true
+      },
+      "aerospace_3d/Teleion-Mach3-Flight-Game.html": {
+        "aces_filmic_ok": true,
+        "bytes": 77272,
+        "exists": true,
+        "external_url_count": 0,
+        "local_three_vendor_ok": true,
+        "no_lowpoly_violations": 0,
+        "passed": true,
+        "uses_webgl_renderer": true
+      },
+      "cinema_3d/ThreeJS-Full-3D-Animated-Cinema-Studio.html": {
+        "aces_filmic_ok": true,
+        "bytes": 107490,
+        "exists": true,
+        "external_url_count": 0,
+        "local_three_vendor_ok": true,
+        "no_lowpoly_violations": 0,
+        "passed": true,
+        "uses_webgl_renderer": true
+      }
+    },
+    "studios_passed": 9,
+    "studios_total": 9
+  },
+  "vision_fidelity_critic": {
+    "inverse_procedural_texture_fit": {
+      "convergence_trace": [
+        0.5867,
+        0.0827,
+        0.0584,
+        0.0384,
+        0.035,
+        0.0216,
+        0.0212,
+        0.0085,
+        0.0085,
+        0.0084,
+        0.0084
+      ],
+      "dists_error_reduction_pct": 98.56,
+      "final_dists_distance": 0.0084,
+      "final_structure_dist": 0.0061,
+      "final_texture_dist": 0.0104,
+      "fitted_params": {
+        "base_roughness": 0.5438,
+        "gabor_amp": 0.5564,
+        "gabor_angle_rad": 0.5518,
+        "gabor_freq": 6.0,
+        "worley_amp": 0.1808
+      },
+      "initial_dists_distance": 0.5867,
+      "recovered_angle_error_deg": 0.38,
+      "recovered_freq_error_cycles": 0.0,
+      "true_params": {
+        "base_roughness": 0.28,
+        "gabor_amp": 0.44,
+        "gabor_angle_rad": 0.5585,
+        "gabor_freq": 6.0,
+        "worley_amp": 0.14
+      }
+    },
+    "physics_wear_regression": {
+      "fitted_weights_ao_curv_flow_heat": [
+        0.4192,
+        0.339,
+        0.29,
+        0.4592
+      ],
+      "octants_analyzed": 256,
+      "r2_explained_variance": 0.9928,
+      "rmse_physics_wear_model": 0.01793,
+      "rmse_uniform_baseline": 0.21088,
+      "true_weights_ao_curv_flow_heat": [
+        0.42,
+        0.34,
+        0.28,
+        0.52
+      ],
+      "wear_error_reduction_vs_uniform_pct": 91.5
+    }
+  }
+}

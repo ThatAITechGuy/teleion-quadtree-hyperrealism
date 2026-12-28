@@ -1,0 +1,54 @@
+// Teleion Polyglot Paradigm Module: Blood (Algebraic Effects & Handlers)
+// ======================================================================
+// Why Blood (https://blood-lang.org) changes how an LLM designs a 3D renderer:
+// Algebraic effects cleanly decouple *transport math* (path tracing, BSDF,
+// anti-cartoon guarding) from *execution backend* (Apple Metal GPU, Blender
+// Cycles, C++23 CPU BVH, or Neural Radiance Surrogate) with compile-time
+// effect-row safety and zero hidden mutable global state!
+
+effect TraceRay {
+    op intersect_scene(orig: Vec3, dir: Vec3) -> Option<SurfaceHit>;
+    op sample_environment(dir: Vec3) -> LinearRGB;
+}
+
+effect ReferenceCritic {
+    op score_against_nasa_photo(frame: ImageBuffer, aircraft: AircraftId) -> FidelityScore;
+    op reject_if_cartoon_or_protruding_rivets(frame: ImageBuffer) -> bool;
+}
+
+// Pure transport integrator: completely agnostic to whether a C++ BVH,
+// Apple Metal GPU kernel, or Blender Cycles handler fulfills `TraceRay`!
+fn trace_aerospace_pixel(
+    cam_ray: Ray,
+    max_bounces: i32
+) -> LinearRGB / {TraceRay} {
+    let mut throughput = LinearRGB::white();
+    let mut radiance = LinearRGB::black();
+    let mut ray = cam_ray;
+
+    for bounce in 0..max_bounces {
+        match perform TraceRay.intersect_scene(ray.origin, ray.dir) {
+            None => {
+                let sky = perform TraceRay.sample_environment(ray.dir);
+                radiance = radiance + throughput * sky;
+                break;
+            }
+            Some(hit) => {
+                // Flush aerodynamic GGX + Kulla-Conty + Snell glass transport
+                let (next_ray, brdf_weight, direct_sun) = evaluate_flush_bsdf(hit, ray);
+                radiance = radiance + throughput * direct_sun;
+                throughput = throughput * brdf_weight;
+                ray = next_ray;
+            }
+        }
+    }
+    radiance
+}
+
+// Composable Verification Pipeline: enforces AP-R12..AP-R16 as typed effects!
+fn render_and_ratchet(scene: Scene, aircraft: AircraftId) -> ImageBuffer / {TraceRay, ReferenceCritic} {
+    let frame = render_tile_grid(scene, |ray| trace_aerospace_pixel(ray, 4));
+    let clean = perform ReferenceCritic.reject_if_cartoon_or_protruding_rivets(frame);
+    let score = perform ReferenceCritic.score_against_nasa_photo(frame, aircraft);
+    if clean && score.overall >= 80.0 { frame } else { mutate_and_retry(scene, score) }
+}

@@ -1,0 +1,37 @@
+{
+  "capstone": "04_embedding_region_recolor_vton_and_face_studio",
+  "status": "PASS",
+  "runtime_sec": 2.34,
+  "transformations_verified": 6,
+  "quality_gates_passed": 9,
+  "comfyui_workflows_verified": 4,
+  "comfyui_deterministic_double_run": true,
+  "artifact_sha256_prefix": {
+    "00_portrait_original_aces.png": "88f0d47e24095075",
+    "01_oklab_luma_locked_recolor.png": "613adc67f4a49856",
+    "02_emerald_silk_material_swap.png": "e3f55460ef033c78",
+    "03_fold_preserving_clothing_swap.png": "587cb8789a379e79"
+  },
+  "workflows": {
+    "adaptive_quadtree_upscale_workflow.json": {
+      "nodes": 9,
+      "links": 14,
+      "sha256_prefix": "bb9565ee21bbc4f7"
+    },
+    "workflow_semantic_color_and_material_swap.json": {
+      "nodes": 12,
+      "links": 20,
+      "sha256_prefix": "fd5fb6b60cc23364"
+    },
+    "workflow_face_identity_and_osd_restoration.json": {
+      "nodes": 14,
+      "links": 23,
+      "sha256_prefix": "e3fbdd768f9e54e2"
+    },
+    "workflow_clothing_swap_vton_quadtree.json": {
+      "nodes": 14,
+      "links": 26,
+      "sha256_prefix": "f51d50f49f3ae224"
+    }
+  }
+}

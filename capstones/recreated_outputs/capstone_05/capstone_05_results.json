@@ -1,0 +1,180 @@
+{
+  "capstone": "05_siggraph_frontier_aniso_optics_cvt_pareto_restir",
+  "status": "PASS",
+  "runtime_sec": 2.91,
+  "frontier_1_anisotropic_kd": {
+    "name": "Structure-Tensor Anisotropic Hybrid KD-Quadtree",
+    "isotropic_leaves_d5": 574,
+    "anisotropic_leaves_d5": 239,
+    "leaf_reduction_pct_equal_depth": 58.36,
+    "split_kind_counts": {
+      "quad": 64,
+      "split_x": 20,
+      "split_y": 26
+    },
+    "isotropic_psnr_db": 35.76,
+    "anisotropic_psnr_db": 35.55,
+    "anisotropic_deep_d6_psnr_db": 41.78,
+    "anisotropic_deep_d6_leaves": 640,
+    "isotropic_ssim": 0.9748,
+    "anisotropic_ssim": 0.9688,
+    "isotropic_hf_retention": 0.8642,
+    "anisotropic_hf_retention": 0.8612,
+    "psnr_per_100_leaves_iso": 6.23,
+    "psnr_per_100_leaves_aniso": 14.87
+  },
+  "frontier_2_optics_mtf_bokeh_cap": {
+    "name": "Physical Camera Optics MTF-Capped Quadtree (f/1.8 DoF + 180deg Shutter)",
+    "uncapped_leaves": 580,
+    "optics_capped_leaves": 265,
+    "pruned_bokeh_nodes": 51,
+    "extra_leaf_savings_pct": 54.31,
+    "valid_2_to_1": true,
+    "optical_gt_psnr_uncapped_db": 25.74,
+    "optical_gt_psnr_optics_capped_db": 30.64,
+    "optical_gt_ssim_uncapped": 0.8213,
+    "optical_gt_ssim_optics_capped": 0.8881,
+    "bokeh_hallucination_uncapped": 0.15327,
+    "bokeh_hallucination_optics_capped": 0.10148,
+    "bokeh_hallucination_reduction_pct": 33.79
+  },
+  "frontier_3_pareto_autotuner": {
+    "name": "Closed-Loop Multi-Objective Evolutionary Pareto Auto-Tuner",
+    "total_evaluated": 28,
+    "pareto_frontier_count": 6,
+    "profiles": {
+      "cinema_4k_archival": {
+        "params": {
+          "w_semantic": 0.1784,
+          "w_laplacian": 0.3111,
+          "w_curvature": 0.2391,
+          "w_foveation": 0.2714,
+          "w_noise": 0.4028,
+          "threshold": 0.168,
+          "clamp_strength": 0.0725
+        },
+        "metrics": {
+          "psnr_db": 41.66,
+          "ssim": 0.9893,
+          "hf_retention": 0.9691,
+          "seam_ratio": 1.0328,
+          "compute_savings_pct": 41.6,
+          "leaf_count": 598,
+          "valid_2_to_1": true
+        }
+      },
+      "realtime_60fps_webgl": {
+        "params": {
+          "w_semantic": 0.0756,
+          "w_laplacian": 0.346,
+          "w_curvature": 0.2807,
+          "w_foveation": 0.2976,
+          "w_noise": 0.3489,
+          "threshold": 0.45,
+          "clamp_strength": 0.0956
+        },
+        "metrics": {
+          "psnr_db": 33.49,
+          "ssim": 0.9696,
+          "hf_retention": 0.8735,
+          "seam_ratio": 1.2504,
+          "compute_savings_pct": 63.57,
+          "leaf_count": 373,
+          "valid_2_to_1": true
+        }
+      },
+      "macro_pbr_detail": {
+        "params": {
+          "w_semantic": 0.1784,
+          "w_laplacian": 0.3111,
+          "w_curvature": 0.2391,
+          "w_foveation": 0.2714,
+          "w_noise": 0.4028,
+          "threshold": 0.168,
+          "clamp_strength": 0.0725
+        },
+        "metrics": {
+          "psnr_db": 41.66,
+          "ssim": 0.9893,
+          "hf_retention": 0.9691,
+          "seam_ratio": 1.0328,
+          "compute_savings_pct": 41.6,
+          "leaf_count": 598,
+          "valid_2_to_1": true
+        }
+      },
+      "balanced_knee": {
+        "params": {
+          "w_semantic": 0.2351,
+          "w_laplacian": 0.3001,
+          "w_curvature": 0.224,
+          "w_foveation": 0.2408,
+          "w_noise": 0.2205,
+          "threshold": 0.3463,
+          "clamp_strength": 0.0628
+        },
+        "metrics": {
+          "psnr_db": 39.91,
+          "ssim": 0.9864,
+          "hf_retention": 0.9697,
+          "seam_ratio": 1.0488,
+          "compute_savings_pct": 47.17,
+          "leaf_count": 541,
+          "valid_2_to_1": true
+        }
+      }
+    }
+  },
+  "frontier_4_audio_physics_budget": {
+    "name": "Audio-Transient & Physics-Impact Coupled Hard-Budget Quadtree",
+    "hard_leaf_budget": 340,
+    "max_leaves_observed": 340,
+    "budget_strictly_respected": true,
+    "mean_hotspot_vs_periphery_depth_gain": 0.69,
+    "mean_psnr_db": 30.57
+  },
+  "frontier_5_curvature_cvt": {
+    "name": "Curvature-Weighted Centroidal Voronoi Tessellation (CVT)",
+    "voronoi_sites": 240,
+    "quadtree_leaves": 184,
+    "lloyd_iterations": 5,
+    "hero_vs_bg_cell_density_ratio": 3.55,
+    "cvt_psnr_db": 35.23,
+    "quadtree_psnr_db": 33.89,
+    "cvt_ssim": 0.9784,
+    "quadtree_ssim": 0.9736,
+    "cvt_hf_retention": 0.8879,
+    "quadtree_hf_retention": 0.8599,
+    "cvt_directional_bias_ratio": 0.7216,
+    "quadtree_directional_bias_ratio": 0.7078,
+    "isotropy_distance_from_ideal_cvt": 0.2784,
+    "isotropy_distance_from_ideal_qt": 0.2922
+  },
+  "frontier_6_nullspace_ddnm_tta": {
+    "name": "Downsampling-Consistent Null-Space Leaf TTA (DDNM-Quadtree)",
+    "tta_steps": 5,
+    "leaf_count": 574,
+    "downsampling_rmse_unconstrained_ai": 0.02562,
+    "downsampling_rmse_nullspace_tta": 0.0,
+    "downsampling_error_reduction_pct": 100.0,
+    "psnr_unconstrained_ai_db": 31.22,
+    "psnr_nullspace_tta_db": 45.81,
+    "psnr_gain_db": 14.6,
+    "ssim_unconstrained_ai": 0.9859,
+    "ssim_nullspace_tta": 0.9921,
+    "hf_retention_unconstrained_ai": 0.8784,
+    "hf_retention_nullspace_tta": 0.9356
+  },
+  "frontier_7_restir_nrc": {
+    "name": "Quadtree ReSTIR Spatio-Temporal Reservoir Resampling + NRC",
+    "n_lights": 24,
+    "primary_spp_both": 2,
+    "spatial_neighbors_per_pass": 6,
+    "naive_mc_psnr_db": 18.13,
+    "restir_psnr_db": 30.18,
+    "psnr_gain_db": 12.04,
+    "naive_mc_ssim": 0.2782,
+    "restir_ssim": 0.8439,
+    "variance_reduction_pct": 93.87
+  }
+}

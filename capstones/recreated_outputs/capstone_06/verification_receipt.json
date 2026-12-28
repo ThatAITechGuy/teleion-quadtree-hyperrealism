@@ -1,0 +1,23 @@
+{
+  "capstone": "06_vision_fidelity_threejs_hdr_and_aerospace_3d",
+  "status": "PASS",
+  "runtime_sec": 0.382,
+  "vision_dists_initial": 0.5867,
+  "vision_dists_final": 0.0084,
+  "vision_dists_reduction_pct": 98.56,
+  "vision_gabor_angle_error_deg": 0.38,
+  "vision_wear_r2": 0.9928,
+  "vision_wear_rmse_reduction_pct": 91.5,
+  "aerospace_aircraft_verified": 5,
+  "aerospace_fleet_mean_error_pct": 0.062,
+  "aerospace_fleet_max_error_pct": 0.683,
+  "aerospace_f14_sweep_68deg_error_pct": 0.0,
+  "threejs_leadr_pipeline_verified": true,
+  "offline_studios_verified": 9,
+  "offline_zero_cdn_verified": true,
+  "deterministic_results_sha256": "f1ad9e63f7c2d07d3fb744f3e429ae007a374e5085c32ce86aa4a31e8575c432",
+  "artifact_sha256_prefix": {
+    "capstone_06_results.json": "f1ad9e63f7c2d07d",
+    "capstone_06_proof_chart.png": "e1debcc1f3ae4a50"
+  }
+}

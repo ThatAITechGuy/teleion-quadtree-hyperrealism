@@ -28,6 +28,8 @@ Thumbs.db
 *.mp4
 !media/videos/*.mp4
 media/cinema_masters/
+native_engines/godot4_flight_engine/.godot/
+native_engines/rust_ray_engine/target/
 *.mov
 *.wav
 *.tmp

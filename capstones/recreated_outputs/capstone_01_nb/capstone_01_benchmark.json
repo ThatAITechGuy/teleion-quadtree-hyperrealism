@@ -1,0 +1,539 @@
+{
+  "size": 64,
+  "paradigms": [
+    {
+      "paradigm_id": 1,
+      "name": "Variable-Patch Sparse-Token DiT Router (QDM)",
+      "short_name": "Sparse-Token DiT",
+      "category": "Diffusion Transformer / Adaptive Patchification",
+      "psnr_db": 47.904,
+      "ssim": 0.9925,
+      "hf_retention": 0.9374,
+      "seam_ratio": 0.9095,
+      "compute_savings_pct": 68.91,
+      "leaf_count": 571,
+      "valid_2_to_1": true,
+      "extra": {
+        "balance_violations": 0,
+        "patch_size_histogram": {
+          "8x8": 13,
+          "4x4": 86,
+          "2x2": 472
+        },
+        "depth_histogram": {
+          "3": 13,
+          "4": 86,
+          "5": 472
+        },
+        "token_grid": 4,
+        "n_sparse_tokens": 571,
+        "n_global_summary_tokens": 16,
+        "n_dense_4x4_tokens": 256,
+        "n_dense_2x2_tokens": 1024,
+        "token_savings_vs_4x4_pct": -123.05,
+        "token_savings_vs_2x2_pct": 44.24,
+        "mean_2_to_1_neighbor_degree": 4.07,
+        "attention_edges_sparse_quad": 326041,
+        "attention_edges_sparse_graph": 21423,
+        "attention_edges_dense_4x4": 65536,
+        "attention_edges_dense_2x2": 1048576,
+        "attention_mflops_sparse_graph": 21.937,
+        "attention_mflops_dense_4x4": 67.109,
+        "attention_mflops_dense_2x2": 1073.742,
+        "quad_attn_flops_savings_vs_4x4_pct": -397.5,
+        "quad_attn_flops_savings_vs_2x2_pct": 68.91,
+        "sparse_graph_flops_savings_vs_4x4_pct": 67.31,
+        "sparse_graph_flops_savings_vs_2x2_pct": 97.96,
+        "isolated_token_psnr_db": 40.729,
+        "isolated_token_seam_ratio": 2.1128,
+        "seam_improvement_vs_isolated_pct": 56.95,
+        "runtime_ms": 42.49
+      }
+    },
+    {
+      "paradigm_id": 2,
+      "name": "Laplacian / Haar Wavelet Residual Quadtree",
+      "short_name": "Wavelet/Laplacian",
+      "category": "Frequency-Separated Multiscale Residuals",
+      "psnr_db": 33.677,
+      "ssim": 0.9505,
+      "hf_retention": 0.933,
+      "seam_ratio": 1.1149,
+      "compute_savings_pct": 36.61,
+      "leaf_count": 571,
+      "valid_2_to_1": true,
+      "extra": {
+        "balance_violations": 0,
+        "depth_histogram": {
+          "3": 13,
+          "4": 86,
+          "5": 472
+        },
+        "band_active_pct": {
+          "delta_l1": 100.0,
+          "delta_l2": 79.69,
+          "delta_l3_haar": 46.09
+        },
+        "finest_band_skipped_pct": 53.91,
+        "haar_subband_energies": {
+          "haar_ll_energy": 0.007343,
+          "haar_lh_energy": 0.00338,
+          "haar_hl_energy": 0.004376,
+          "haar_hh_energy": 0.000747
+        },
+        "wavelet_dc_drift": 0.01172,
+        "naive_tile_dc_drift": 0.01852,
+        "dc_drift_reduction_pct": 36.7,
+        "naive_tile_seam_ratio": 4.2447,
+        "naive_tile_psnr_db": 32.463,
+        "runtime_ms": 41.53
+      }
+    },
+    {
+      "paradigm_id": 3,
+      "name": "MultiDiffusion Cosine-Feathered Overlapping-Latent Quadtree",
+      "short_name": "MultiDiffusion Tiles",
+      "category": "Overlapping-Latent Iterative Denoising",
+      "psnr_db": 35.36,
+      "ssim": 0.9571,
+      "hf_retention": 0.9792,
+      "seam_ratio": 0.4697,
+      "compute_savings_pct": 53.39,
+      "leaf_count": 571,
+      "valid_2_to_1": true,
+      "extra": {
+        "balance_violations": 0,
+        "depth_histogram": {
+          "3": 13,
+          "4": 86,
+          "5": 472
+        },
+        "denoising_steps": 6,
+        "overlap_ratio": 0.5,
+        "global_anchor_strength": 0.32,
+        "scheduled_window_count": 475,
+        "skipped_leaf_count": 96,
+        "window_pixels_per_step": 17184,
+        "dense_overlapping_pixels_per_step": 36864,
+        "multidiffusion_seam_ratio": 0.4697,
+        "naive_seam_ratio": 2.125,
+        "seam_ratio_reduction_pct": 77.9,
+        "excess_seam_reduction_pct": 100.0,
+        "naive_psnr_db": 30.971,
+        "naive_ssim": 0.9071,
+        "psnr_gain_vs_naive_db": 4.388,
+        "sample_windows": [
+          {
+            "x0": 18,
+            "y0": 10,
+            "x1": 24,
+            "y1": 16,
+            "pad": 2,
+            "leaf_depth": 5
+          },
+          {
+            "x0": 20,
+            "y0": 10,
+            "x1": 26,
+            "y1": 16,
+            "pad": 2,
+            "leaf_depth": 5
+          },
+          {
+            "x0": 18,
+            "y0": 12,
+            "x1": 24,
+            "y1": 18,
+            "pad": 2,
+            "leaf_depth": 5
+          },
+          {
+            "x0": 20,
+            "y0": 12,
+            "x1": 26,
+            "y1": 18,
+            "pad": 2,
+            "leaf_depth": 5
+          },
+          {
+            "x0": 22,
+            "y0": 10,
+            "x1": 28,
+            "y1": 16,
+            "pad": 2,
+            "leaf_depth": 5
+          },
+          {
+            "x0": 24,
+            "y0": 10,
+            "x1": 30,
+            "y1": 16,
+            "pad": 2,
+            "leaf_depth": 5
+          },
+          {
+            "x0": 22,
+            "y0": 12,
+            "x1": 28,
+            "y1": 18,
+            "pad": 2,
+            "leaf_depth": 5
+          },
+          {
+            "x0": 24,
+            "y0": 12,
+            "x1": 30,
+            "y1": 18,
+            "pad": 2,
+            "leaf_depth": 5
+          }
+        ],
+        "runtime_ms": 66.08
+      }
+    },
+    {
+      "paradigm_id": 4,
+      "name": "UV-Space / Ptex Sparse Virtual Texturing & Clipmap Synthesizer",
+      "short_name": "UV-SVT Clipmap",
+      "category": "Texture-Space Virtualization",
+      "psnr_db": 49.5819,
+      "ssim": 0.99396,
+      "hf_retention": 0.99771,
+      "seam_ratio": 0.288,
+      "compute_savings_pct": 81.219,
+      "leaf_count": 571,
+      "valid_2_to_1": true,
+      "extra": {
+        "virtual_atlas_resolution": "4096x4096",
+        "virtual_page_size": 64,
+        "mip_levels": 5,
+        "vram_savings_pct": 81.219,
+        "dense_virtual_vram_mb": 170.5,
+        "sparse_resident_vram_mb": 32.021,
+        "cache_hit_rate_pct": 56.24,
+        "view_shift_warm_hit_rate_pct": 56.309,
+        "active_page_count": 1024,
+        "total_virtual_pages": 5456,
+        "pages_synthesized": 3172,
+        "cache_evictions": 2148,
+        "mip_page_distribution": {
+          "Mip0": 674,
+          "Mip1": 293,
+          "Mip2": 41,
+          "Mip3": 0,
+          "Mip4": 16
+        },
+        "mean_uv_jacobian_footprint_texels": 190.739,
+        "max_uv_jacobian_footprint_texels": 2338.865,
+        "mean_jacobian_anisotropy": 2.897,
+        "balance_violations": 0
+      }
+    },
+    {
+      "paradigm_id": 5,
+      "name": "Adaptive Hierarchical Neural Field (Multi-Res Hash-Grid + Residual SIREN)",
+      "short_name": "Adaptive SIREN+Hash",
+      "category": "Implicit Neural Fields",
+      "psnr_db": 32.3894,
+      "ssim": 0.88135,
+      "hf_retention": 0.79807,
+      "seam_ratio": 1.30968,
+      "compute_savings_pct": 34.783,
+      "leaf_count": 643,
+      "valid_2_to_1": true,
+      "extra": {
+        "uniform_mlp_psnr_db": 22.3322,
+        "uniform_mlp_ssim": 0.66282,
+        "adaptive_psnr_db": 32.3894,
+        "psnr_gain_over_uniform_db": 10.0572,
+        "global_siren_final_mse": 0.004642,
+        "global_siren_params": 231,
+        "child_siren_count": 6,
+        "child_siren_params": 234,
+        "hash_grid_active_params": 22407,
+        "total_adaptive_params": 22872,
+        "dense_pixel_params": 12288,
+        "parameter_compression_ratio": 0.537,
+        "active_leaf_count": 556,
+        "active_area_pct": 60.47,
+        "glsl_line_count": 189,
+        "glsl_char_count": 10504,
+        "glsl_shader": "#version 300 es\nprecision highp float;\nprecision highp int;\n\n// Auto-generated by Paradigm 5: Adaptive Hierarchical Neural Field\n// (Global SIREN + Sparse Multi-Res Spatial Hash-Grid + Residual Child SIRENs)\nin vec2 vUv;\nout vec4 fragColor;\n\n// Packed sparse multi-resolution hash-grid LUT (RGB16F texture)\nuniform sampler2D uHashTableTex;\nuniform int uHashTexWidth;\n\nconst int H1 = 12;\nconst int H2 = 12;\nconst float W0 = 8.000000;\nconst float W1_OMEGA = 1.600000;\nconst float HASH_OMEGA = 1.050000;\n\nconst float G_W1[24] = float[](0.243470, -0.612615, -0.251429, -0.468293, 0.185631, 0.308410, 0.151422, -0.408296, -0.022514, -0.356933, -0.323027, 0.033820, -0.339791, -0.422603, 0.148705, 0.203310, -0.111353, 0.065622, 0.138726, -0.719612, 0.421051, 0.131751, -0.196832, -0.275556);\nconst float G_B1[12] = float[](0.426730, -0.147313, -0.277200, -0.203992, 0.284262, 0.156035, 0.196744, 0.053286, -0.042641, 0.568060, -0.169788, -0.006816);\nconst float G_W2[144] = float[](0.328273, 0.268661, 0.348524, -0.027047, 0.115084, -0.274677, -0.302055, -0.150799, -0.269372, -0.133629, -0.472440, -0.058100, -0.172708, -0.259291, -0.095624, 0.021894, -0.407992, 0.753633, 0.134164, 0.119358, -0.357895, 0.192299, -0.487762, -0.037835, 0.177400, 0.102520, 0.159092, -0.098853, 0.094742, 0.235755, -0.098873, -0.408561, -0.106840, -0.398319, -0.223890, 0.511523, 0.302249, 0.054088, 0.324686, 0.032823, 0.203491, -0.008733, -0.476581, -0.255508, 0.065192, -0.105621, 0.146107, 0.226558, -0.435313, -0.072672, 0.578537, 0.386144, -0.540450, -0.436473, -0.314848, -0.181864, 0.391457, -0.292841, -0.210817, -0.089462, 0.455743, 0.025962, 0.338806, 0.125310, -0.195499, 0.112619, 0.140259, -0.059209, -0.248850, 0.094820, -0.333950, -0.047515, -0.073552, 0.305178, 0.375657, -0.054642, 0.067511, -0.287146, 0.398853, 0.322593, -0.349926, 0.163234, 0.078552, -0.266699, 0.494258, 0.169438, 0.196869, 0.175892, -0.376014, -0.062348, -0.617505, 0.353651, 0.065784, 0.658853, -0.075820, -0.318410, 0.497116, 0.332923, -0.357937, 0.006388, -0.160047, 0.198289, 0.249951, -0.333035, -0.253204, 0.047907, -0.224097, 0.151521, -0.422536, -0.324385, -0.069953, 0.111629, 0.023238, -0.052133, 0.432399, 0.112334, -0.306355, 0.016760, -0.385239, -0.294913, -0.262465, -0.085654, -0.154902, -0.430791, -0.249756, 0.359086, 0.049092, 0.108105, 0.553506, -0.468372, -0.446891, 0.278895, -0.241562, -0.268397, 0.464647, -0.073774, -0.083928, 0.220974, 0.394371, -0.359824, -0.466360, -0.241205, -0.130185, 0.172305);\nconst float G_B2[12] = float[](0.064841, 0.069682, -0.110265, 0.003988, -0.150024, -0.070668, -0.018208, 0.133495, -0.014036, 0.031688, -0.248728, 0.030626);\nconst float G_W3[36] = float[](-0.032547, 0.133612, 0.046757, 0.003349, -0.102610, -0.015305, 0.046211, -0.100052, -0.021785, -0.089958, 0.072585, 0.078511, -0.039122, 0.141226, 0.026404, 0.093555, -0.101580, -0.024124, 0.056201, -0.096412, -0.013090, -0.021175, 0.081563, 0.080266, -0.029416, 0.124264, 0.049400, -0.012095, -0.096175, 0.017696, 0.034546, -0.091706, -0.057215, -0.090654, 0.074035, 0.073470);\nconst float G_B3[3] = float[](0.525630, 0.536204, 0.575236);\n\nconst int HASH_RES[3] = int[](18, 56, 128);\nconst uint HASH_TSIZE[3] = uint[](384u, 2048u, 8192u);\nconst float HASH_SCALE[3] = float[](0.680000, 0.620000, 0.600000);\n\nuint spatialHash2D(ivec2 p, uint lvl, uint tableSize) {\n    uint h = (uint(p.x) * 73856093u) ^ (uint(p.y) * 19349663u) ^ ((lvl + 1u) * 83492791u);\n    return h % tableSize;\n}\n\nvec3 fetchHashSlot(uint slot, int lvlOffset) {\n    int idx = lvlOffset + int(slot);\n    int tx = idx % max(1, uHashTexWidth);\n    int ty = idx / max(1, uHashTexWidth);\n    return texelFetch(uHashTableTex, ivec2(tx, ty), 0).rgb;\n}\n\nvec3 evalGlobalSIREN(vec2 uv) {\n    vec2 x = uv * 2.0 - 1.0;\n    float a1[H1];\n    for (int i = 0; i < H1; ++i) {\n        float z = W0 * (G_W1[i * 2] * x.x + G_W1[i * 2 + 1] * x.y + G_B1[i]);\n        a1[i] = sin(z);\n    }\n    float a2[H2];\n    for (int i = 0; i < H2; ++i) {\n        float s = G_B2[i];\n        for (int j = 0; j < H1; ++j) {\n            s += G_W2[i * H1 + j] * a1[j];\n        }\n        a2[i] = sin(W1_OMEGA * s);\n    }\n    vec3 rgb = vec3(G_B3[0], G_B3[1], G_B3[2]);\n    for (int j = 0; j < H2; ++j) {\n        rgb.r += G_W3[j] * a2[j];\n        rgb.g += G_W3[H2 + j] * a2[j];\n        rgb.b += G_W3[2 * H2 + j] * a2[j];\n    }\n    return rgb;\n}\n\nvec3 evalMultiResHashGrid(vec2 uv) {\n    vec3 acc = vec3(0.0);\n    int lvlOffset = 0;\n    for (int l = 0; l < 3; ++l) {\n        vec2 f = uv * float(HASH_RES[l]);\n        ivec2 p0 = ivec2(floor(f));\n        vec2 t = fract(f);\n        uint ts = HASH_TSIZE[l];\n        vec3 f00 = fetchHashSlot(spatialHash2D(p0, uint(l), ts), lvlOffset);\n        vec3 f10 = fetchHashSlot(spatialHash2D(p0 + ivec2(1, 0), uint(l), ts), lvlOffset);\n        vec3 f01 = fetchHashSlot(spatialHash2D(p0 + ivec2(0, 1), uint(l), ts), lvlOffset);\n        vec3 f11 = fetchHashSlot(spatialHash2D(p0 + ivec2(1, 1), uint(l), ts), lvlOffset);\n        vec3 feat = mix(mix(f00, f10, t.x), mix(f01, f11, t.x), t.y);\n        acc += HASH_SCALE[l] * sin(HASH_OMEGA * feat);\n        lvlOffset += int(ts);\n    }\n    return acc;\n}\n\nfloat smoothWindowBox(vec2 uv, vec4 box) {\n    vec2 d = box.zw - box.xy;\n    vec2 pad = d * 0.18;\n    vec2 w = smoothstep(box.xy - pad, box.xy + pad, uv) * (1.0 - smoothstep(box.zw - pad, box.zw + pad, uv));\n    return w.x * w.y;\n}\n\nvec3 evalChildResidual_0(vec2 uv, out float wt) {\n    vec4 box = vec4(0.750000, 0.750000, 1.000000, 1.000000);\n    wt = smoothWindowBox(uv, box);\n    if (wt <= 1e-4) return vec3(0.0);\n    vec2 loc = ((uv - box.xy) / max(vec2(1e-5), box.zw - box.xy)) * 2.0 - 1.0;\n    const float CW1[12] = float[](-0.449354, -0.280807, 0.507194, -0.284878, 0.651273, -0.395445, -0.467503, -0.055722, -0.287936, -0.487302, -0.096768, -0.138449);\n    const float CB1[6] = float[](-0.385051, 0.411875, -0.102121, -0.031788, -0.080785, -0.519852);\n    const float CW2[18] = float[](0.075663, 0.001122, -0.061826, 0.077646, 0.019776, -0.126553, 0.078869, 0.011964, -0.014141, 0.090529, 0.028630, -0.123679, 0.065001, 0.014847, -0.007852, 0.095038, 0.016420, -0.083245);\n    const float CB2[3] = float[](0.053892, 0.067172, 0.066612);\n    vec3 outRgb = vec3(CB2[0], CB2[1], CB2[2]);\n    for (int i = 0; i < 6; ++i) {\n        float a = sin(5.500000 * (CW1[i * 2] * loc.x + CW1[i * 2 + 1] * loc.y + CB1[i]));\n        outRgb.r += CW2[i] * a;\n        outRgb.g += CW2[6 + i] * a;\n        outRgb.b += CW2[12 + i] * a;\n    }\n    return outRgb * wt;\n}\n\nvec3 evalChildResidual_1(vec2 uv, out float wt) {\n    vec4 box = vec4(0.500000, 0.750000, 0.750000, 1.000000);\n    wt = smoothWindowBox(uv, box);\n    if (wt <= 1e-4) return vec3(0.0);\n    vec2 loc = ((uv - box.xy) / max(vec2(1e-5), box.zw - box.xy)) * 2.0 - 1.0;\n    const float CW1[12] = float[](-0.449087, -0.049477, -0.595796, -0.204467, 0.361357, 0.334613, -0.198772, 0.160910, 0.028378, 0.241451, -0.044033, -0.299967);\n    const float CB1[6] = float[](-0.149511, 0.056191, -0.113086, -0.068864, 0.247701, -0.272229);\n    const float CW2[18] = float[](-0.008681, 0.079586, -0.024351, -0.146517, 0.003605, 0.051093, -0.025426, 0.076317, -0.006622, -0.109521, -0.047987, 0.013841, -0.025803, 0.060537, -0.021412, -0.102839, -0.016245, 0.044077);\n    const float CB2[3] = float[](0.064008, 0.098356, 0.071895);\n    vec3 outRgb = vec3(CB2[0], CB2[1], CB2[2]);\n    for (int i = 0; i < 6; ++i) {\n        float a = sin(5.500000 * (CW1[i * 2] * loc.x + CW1[i * 2 + 1] * loc.y + CB1[i]));\n        outRgb.r += CW2[i] * a;\n        outRgb.g += CW2[6 + i] * a;\n        outRgb.b += CW2[12 + i] * a;\n    }\n    return outRgb * wt;\n}\n\nvec3 evalChildResidual_2(vec2 uv, out float wt) {\n    vec4 box = vec4(0.500000, 0.500000, 0.750000, 0.750000);\n    wt = smoothWindowBox(uv, box);\n    if (wt <= 1e-4) return vec3(0.0);\n    vec2 loc = ((uv - box.xy) / max(vec2(1e-5), box.zw - box.xy)) * 2.0 - 1.0;\n    const float CW1[12] = float[](0.475644, 0.412736, 0.014937, -0.290158, -0.054524, 0.725574, -0.279121, 0.401807, -0.480982, 0.216089, -0.262749, -0.181899);\n    const float CB1[6] = float[](0.193935, 0.247381, -0.033920, 0.244270, -0.281008, -0.290484);\n    const float CW2[18] = float[](0.029860, 0.134626, 0.042773, -0.089227, -0.001239, 0.067992, 0.013922, 0.059526, 0.032589, -0.052795, 0.023902, 0.025900, 0.010902, 0.053609, 0.015704, -0.060006, 0.009263, 0.016671);\n    const float CB2[3] = float[](-0.038430, -0.016865, -0.020391);\n    vec3 outRgb = vec3(CB2[0], CB2[1], CB2[2]);\n    for (int i = 0; i < 6; ++i) {\n        float a = sin(5.500000 * (CW1[i * 2] * loc.x + CW1[i * 2 + 1] * loc.y + CB1[i]));\n        outRgb.r += CW2[i] * a;\n        outRgb.g += CW2[6 + i] * a;\n        outRgb.b += CW2[12 + i] * a;\n    }\n    return outRgb * wt;\n}\n\nvec3 evalChildResidual_3(vec2 uv, out float wt) {\n    vec4 box = vec4(0.750000, 0.250000, 1.000000, 0.500000);\n    wt = smoothWindowBox(uv, box);\n    if (wt <= 1e-4) return vec3(0.0);\n    vec2 loc = ((uv - box.xy) / max(vec2(1e-5), box.zw - box.xy)) * 2.0 - 1.0;\n    const float CW1[12] = float[](-0.418841, 0.293369, 0.278733, -0.336781, 0.139593, 0.243656, 0.333791, 0.278637, 0.322317, 0.137039, -0.127323, -0.315566);\n    const float CB1[6] = float[](0.121640, -0.200458, 0.171598, 0.234476, -0.214758, -0.336884);\n    const float CW2[18] = float[](-0.028723, 0.025614, 0.078272, -0.069693, 0.016815, -0.001494, -0.018714, 0.039003, 0.057405, -0.048764, 0.030555, -0.002688, -0.024004, 0.019892, 0.068545, -0.069212, 0.000744, -0.013435);\n    const float CB2[3] = float[](0.004874, 0.016031, -0.012425);\n    vec3 outRgb = vec3(CB2[0], CB2[1], CB2[2]);\n    for (int i = 0; i < 6; ++i) {\n        float a = sin(5.500000 * (CW1[i * 2] * loc.x + CW1[i * 2 + 1] * loc.y + CB1[i]));\n        outRgb.r += CW2[i] * a;\n        outRgb.g += CW2[6 + i] * a;\n        outRgb.b += CW2[12 + i] * a;\n    }\n    return outRgb * wt;\n}\n\nvoid main() {\n    vec3 baseRgb = evalGlobalSIREN(vUv);\n    vec3 childAcc = vec3(0.0);\n    float childW = 0.0;\n    float w0 = 0.0;\n    childAcc += evalChildResidual_0(vUv, w0);\n    childW += w0;\n    float w1 = 0.0;\n    childAcc += evalChildResidual_1(vUv, w1);\n    childW += w1;\n    float w2 = 0.0;\n    childAcc += evalChildResidual_2(vUv, w2);\n    childW += w2;\n    float w3 = 0.0;\n    childAcc += evalChildResidual_3(vUv, w3);\n    childW += w3;\n    vec3 childRgb = childAcc / max(1.0, childW);\n    vec3 hashRgb = evalMultiResHashGrid(vUv);\n    vec3 finalRgb = clamp(baseRgb + childRgb + hashRgb, 0.0, 1.0);\n    fragColor = vec4(finalRgb, 1.0);\n}",
+        "balance_violations": 0
+      }
+    },
+    {
+      "paradigm_id": 6,
+      "name": "Hierarchical Quadtree 2D/3D Gaussian Splatting (QuADA-GS / 2DGS Surfels)",
+      "short_name": "QuADA-GS 2DGS",
+      "category": "Neural 3D Primitives",
+      "psnr_db": 31.4145,
+      "ssim": 0.96447,
+      "hf_retention": 0.68726,
+      "seam_ratio": 1.07312,
+      "compute_savings_pct": 42.773,
+      "leaf_count": 586,
+      "valid_2_to_1": true,
+      "extra": {
+        "surfel_count": 586,
+        "uniform_fine_surfel_count": 1024,
+        "primitive_reduction_pct": 42.773,
+        "specular_error_splits": 5,
+        "mean_anisotropy_ratio": 1.7,
+        "splat_pixel_evaluations": 10126,
+        "lod_distribution": {
+          "LOD3": 13,
+          "LOD4": 81,
+          "LOD5": 492
+        },
+        "balance_violations": 0
+      }
+    },
+    {
+      "paradigm_id": 7,
+      "name": "Adaptive Variance+Curvature Ray-Traced Quadtree + A-Trous SVGF Denoiser",
+      "short_name": "Adaptive PT+SVGF",
+      "category": "Physically Based Ray Tracing",
+      "psnr_db": 34.7679,
+      "ssim": 0.97213,
+      "hf_retention": 0.67876,
+      "seam_ratio": 1.9289,
+      "compute_savings_pct": 75.0,
+      "leaf_count": 631,
+      "valid_2_to_1": true,
+      "extra": {
+        "uniform_spp": 4,
+        "max_adaptive_spp": 16,
+        "uniform_total_rays": 16384,
+        "adaptive_total_rays": 16384,
+        "ray_budget_parity_ratio": 1.0,
+        "avg_adaptive_spp": 4.0,
+        "uniform_psnr_db": 32.1752,
+        "adaptive_raw_psnr_db": 33.1144,
+        "adaptive_svgf_psnr_db": 34.7679,
+        "psnr_gain_svgf_over_uniform_db": 2.5927,
+        "uniform_ssim": 0.95274,
+        "adaptive_raw_ssim": 0.9618,
+        "adaptive_svgf_ssim": 0.97213,
+        "edge_sharpness_uniform": 0.64028,
+        "edge_sharpness_adaptive_raw": 0.67551,
+        "edge_sharpness_adaptive_svgf": 0.67544,
+        "spp_leaf_distribution": {
+          "10spp": 114,
+          "16spp": 76,
+          "1spp": 161,
+          "3spp": 116,
+          "5spp": 164
+        },
+        "balance_violations": 0
+      }
+    },
+    {
+      "paradigm_id": 8,
+      "name": "Spatio-Temporal Optical-Flow-Warped Quadtree (Hyperreal Video)",
+      "short_name": "Temporal Video Flow",
+      "category": "Spatio-Temporal Video Coherence",
+      "psnr_db": 38.216,
+      "ssim": 0.9732,
+      "hf_retention": 0.8483,
+      "seam_ratio": 1.3351,
+      "compute_savings_pct": 0.0,
+      "leaf_count": 572,
+      "valid_2_to_1": true,
+      "extra": {
+        "num_frames": 6,
+        "balance_violations_total": 0,
+        "naive_flicker": 0.01612,
+        "warped_flicker": 0.00991,
+        "temporal_flicker_reduction_pct": 38.54,
+        "split_mask_iou_mean": 0.8946,
+        "naive_split_mask_iou_mean": 0.8831,
+        "mean_disoccluded_pct": 13.74,
+        "temporal_reuse_ratio_pct": 75.3,
+        "spatial_leaf_savings_pct": 0.0,
+        "naive_mean_psnr_db": 37.843,
+        "naive_mean_ssim": 0.9707,
+        "psnr_gain_vs_naive_db": 0.373,
+        "frame_metrics": [
+          {
+            "frame": 0,
+            "leaves": 571,
+            "psnr_db": 37.886,
+            "ssim": 0.9697,
+            "disoccluded_pct": 0.0,
+            "reused_leaf_pct": 0.0,
+            "warped_flicker": 0.0,
+            "naive_flicker": 0.0,
+            "split_mask_iou": 1.0
+          },
+          {
+            "frame": 1,
+            "leaves": 580,
+            "psnr_db": 37.877,
+            "ssim": 0.9686,
+            "disoccluded_pct": 13.67,
+            "reused_leaf_pct": 78.28,
+            "warped_flicker": 0.00949,
+            "naive_flicker": 0.01673,
+            "split_mask_iou": 0.913
+          },
+          {
+            "frame": 2,
+            "leaves": 577,
+            "psnr_db": 38.274,
+            "ssim": 0.9727,
+            "disoccluded_pct": 12.67,
+            "reused_leaf_pct": 77.12,
+            "warped_flicker": 0.01245,
+            "naive_flicker": 0.01819,
+            "split_mask_iou": 0.9219
+          },
+          {
+            "frame": 3,
+            "leaves": 574,
+            "psnr_db": 38.446,
+            "ssim": 0.9747,
+            "disoccluded_pct": 14.43,
+            "reused_leaf_pct": 77.18,
+            "warped_flicker": 0.00938,
+            "naive_flicker": 0.01518,
+            "split_mask_iou": 0.934
+          },
+          {
+            "frame": 4,
+            "leaves": 562,
+            "psnr_db": 38.323,
+            "ssim": 0.9773,
+            "disoccluded_pct": 12.65,
+            "reused_leaf_pct": 75.62,
+            "warped_flicker": 0.00912,
+            "naive_flicker": 0.01529,
+            "split_mask_iou": 0.8762
+          },
+          {
+            "frame": 5,
+            "leaves": 568,
+            "psnr_db": 38.491,
+            "ssim": 0.9765,
+            "disoccluded_pct": 15.26,
+            "reused_leaf_pct": 68.31,
+            "warped_flicker": 0.00909,
+            "naive_flicker": 0.01521,
+            "split_mask_iou": 0.828
+          }
+        ],
+        "runtime_ms": 329.93
+      }
+    }
+  ],
+  "ablation_a": {
+    "ablation_id": "A",
+    "title": "Naive RGB-Variance Splitting vs Composite Hyperrealism Split Criterion Under Film Grain",
+    "scenarios": {
+      "studio_grain_0.014": {
+        "film_grain": 0.014,
+        "rgb_variance": {
+          "total_leaves": 400,
+          "depth5_leaves": 264,
+          "wasted_bg_depth5_leaves": 107,
+          "wasted_bg_pct_of_deep": 40.53,
+          "hero_depth5_leaves": 142,
+          "hero_precision_pct": 53.79,
+          "hero_detail_coverage_pct": 44.71,
+          "clean_psnr_db": 36.167,
+          "clean_hf_retention": 0.91763,
+          "depth_histogram": {
+            "3": 18,
+            "4": 118,
+            "5": 264
+          }
+        },
+        "composite": {
+          "total_leaves": 571,
+          "depth5_leaves": 472,
+          "wasted_bg_depth5_leaves": 153,
+          "wasted_bg_pct_of_deep": 32.42,
+          "hero_depth5_leaves": 304,
+          "hero_precision_pct": 64.41,
+          "hero_detail_coverage_pct": 100.0,
+          "clean_psnr_db": 41.2988,
+          "clean_hf_retention": 0.99955,
+          "depth_histogram": {
+            "3": 13,
+            "4": 86,
+            "5": 472
+          }
+        },
+        "wasted_bg_leaf_reduction_pct": -42.99,
+        "hero_precision_gain_pts": 10.62
+      },
+      "cinema_iso_grain_0.048": {
+        "film_grain": 0.048,
+        "rgb_variance": {
+          "total_leaves": 940,
+          "depth5_leaves": 912,
+          "wasted_bg_depth5_leaves": 705,
+          "wasted_bg_pct_of_deep": 77.3,
+          "hero_depth5_leaves": 192,
+          "hero_precision_pct": 21.05,
+          "hero_detail_coverage_pct": 61.77,
+          "clean_psnr_db": 41.0276,
+          "clean_hf_retention": 0.95172,
+          "depth_histogram": {
+            "4": 28,
+            "5": 912
+          }
+        },
+        "composite": {
+          "total_leaves": 559,
+          "depth5_leaves": 460,
+          "wasted_bg_depth5_leaves": 142,
+          "wasted_bg_pct_of_deep": 30.87,
+          "hero_depth5_leaves": 303,
+          "hero_precision_pct": 65.87,
+          "hero_detail_coverage_pct": 99.66,
+          "clean_psnr_db": 40.9767,
+          "clean_hf_retention": 0.9984,
+          "depth_histogram": {
+            "3": 14,
+            "4": 85,
+            "5": 460
+          }
+        },
+        "wasted_bg_leaf_reduction_pct": 79.86,
+        "hero_precision_gain_pts": 44.82
+      }
+    }
+  },
+  "ablation_b": {
+    "ablation_id": "B",
+    "title": "Unbalanced Quadtree vs Strict 2:1-Balanced Quadtree + Parent-Residual Clamping",
+    "unbalanced_raw": {
+      "leaf_count": 532,
+      "valid_2_to_1": false,
+      "t_junction_2to1_violations": 104,
+      "seam_ratio": 3.64964,
+      "psnr_db": 30.6901,
+      "ssim": 0.89591
+    },
+    "balanced_2to1_no_clamp": {
+      "leaf_count": 571,
+      "valid_2_to_1": true,
+      "t_junction_2to1_violations": 0,
+      "seam_ratio": 4.32049,
+      "psnr_db": 30.8976,
+      "ssim": 0.8967
+    },
+    "balanced_2to1_plus_parent_clamp": {
+      "leaf_count": 571,
+      "valid_2_to_1": true,
+      "t_junction_2to1_violations": 0,
+      "seam_ratio": 2.82727,
+      "psnr_db": 35.1103,
+      "ssim": 0.96942
+    },
+    "violation_reduction_count": 104,
+    "seam_ratio_drop_pct": 22.53,
+    "psnr_gain_db": 4.4202
+  }
+}

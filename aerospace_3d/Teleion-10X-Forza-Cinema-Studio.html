@@ -484,7 +484,7 @@ function updateStatsHUD() {
   document.getElementById('stRole').textContent = prof.role;
   document.getElementById('stTris').textContent = `${state.heroTriangles.toLocaleString()} / ${sc.tris.toLocaleString()} tris`;
   document.getElementById('stMult').textContent = `${state.detailMultiplier.toFixed(1)}× vs Base CAD · ${sc.verts.toLocaleString()} verts`;
-  document.getElementById('stRivets').textContent = `${state.rivetCount.toLocaleString()} 3D Fasteners`;
+  document.getElementById('stRivets').textContent = state.rivetCount > 0 ? `${state.rivetCount.toLocaleString()} 3D Fasteners` : 'Flush Shader Micro-Seams';
 }
 
 function applyCameraPreset(camId) {

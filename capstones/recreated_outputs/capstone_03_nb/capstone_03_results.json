@@ -1,0 +1,2471 @@
+{
+  "schema_version": "teleion-track5-octree-agentic-v1",
+  "pure_python_stdlib": true,
+  "total_suite_runtime_ms": 3426.39,
+  "contour_vector_octree": {
+    "max_depth": 6,
+    "virtual_grid_dim": 64,
+    "dense_voxels": 262144,
+    "runtime_ms": 841.53,
+    "isotropic_sparse_octree": {
+      "build_ms": 385.25,
+      "total_leaves": 23185,
+      "surface_leaves": 8270,
+      "crease_leaves": 608,
+      "depth_histogram": {
+        "2": 6,
+        "3": 211,
+        "4": 1134,
+        "5": 5018,
+        "6": 16816
+      },
+      "voxel_compression_pct": 91.156,
+      "mean_surface_sdf_error": 0.000519,
+      "mean_crease_sdf_error": 0.003122,
+      "normal_fidelity_deg": 0.001,
+      "valid_3d_2_to_1": true,
+      "balance_violations": 0
+    },
+    "contour_vector_qef_octree": {
+      "build_ms": 322.78,
+      "total_leaves": 11789,
+      "surface_leaves": 4828,
+      "crease_leaves": 608,
+      "extracted_contour_vectors": 3894,
+      "depth_histogram": {
+        "2": 6,
+        "3": 238,
+        "4": 1230,
+        "5": 3811,
+        "6": 6504
+      },
+      "voxel_compression_pct": 95.503,
+      "contour_leaf_savings_pct": 49.15,
+      "surface_leaf_savings_pct": 41.62,
+      "mean_surface_sdf_error": 0.000711,
+      "mean_crease_sdf_error": 0.001553,
+      "crease_surface_error_reduction_pct": 50.25,
+      "qef_vs_midpoint_crease_reduction_pct": 50.25,
+      "normal_fidelity_deg": 0.4,
+      "valid_3d_2_to_1": true,
+      "balance_violations": 0
+    },
+    "headline_metrics": {
+      "voxel_compression_pct": 95.503,
+      "crease_surface_error_reduction_pct": 50.25,
+      "contour_leaf_savings_pct": 49.15,
+      "normal_fidelity_deg": 0.4,
+      "valid_3d_2_to_1": true
+    },
+    "sample_contour_vectors": [
+      {
+        "position": [
+          -0.73999,
+          -0.57983,
+          -0.5
+        ],
+        "normal": [
+          -0.4082,
+          -0.4082,
+          -0.8165
+        ],
+        "tangent": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "curvature": 16.0,
+        "is_crease": true,
+        "material": "calibration_plinth",
+        "depth": 6
+      },
+      {
+        "position": [
+          -0.60938,
+          -0.30005,
+          -0.5
+        ],
+        "normal": [
+          0.0,
+          0.7071,
+          -0.7071
+        ],
+        "tangent": [
+          1.0,
+          -0.0,
+          0.0
+        ],
+        "curvature": 16.0,
+        "is_crease": true,
+        "material": "calibration_plinth",
+        "depth": 6
+      },
+      {
+        "position": [
+          -0.58681,
+          -0.11443,
+          -0.17742
+        ],
+        "normal": [
+          -0.6912,
+          -0.534,
+          -0.4869
+        ],
+        "tangent": [
+          -0.4735,
+          0.8436,
+          -0.2531
+        ],
+        "curvature": 5.556,
+        "is_crease": false,
+        "material": "brushed_titanium_sphere",
+        "depth": 6
+      },
+      {
+        "position": [
+          -0.35788,
+          -0.04826,
+          -0.33681
+        ],
+        "normal": [
+          -0.0539,
+          -0.353,
+          -0.9341
+        ],
+        "tangent": [
+          -0.7913,
+          0.5857,
+          -0.1757
+        ],
+        "curvature": 5.556,
+        "is_crease": false,
+        "material": "brushed_titanium_sphere",
+        "depth": 6
+      },
+      {
+        "position": [
+          -0.42764,
+          -0.21516,
+          -0.18717
+        ],
+        "normal": [
+          -0.2472,
+          -0.8238,
+          -0.5101
+        ],
+        "tangent": [
+          -0.9333,
+          0.344,
+          -0.1032
+        ],
+        "curvature": 5.556,
+        "is_crease": false,
+        "material": "brushed_titanium_sphere",
+        "depth": 6
+      },
+      {
+        "position": [
+          -0.04984,
+          -0.10661,
+          -0.10539
+        ],
+        "normal": [
+          0.7939,
+          -0.5285,
+          -0.3007
+        ],
+        "tangent": [
+          -0.4675,
+          -0.8467,
+          0.254
+        ],
+        "curvature": 5.556,
+        "is_crease": false,
+        "material": "brushed_titanium_sphere",
+        "depth": 6
+      },
+      {
+        "position": [
+          0.14062,
+          -0.30005,
+          -0.45312
+        ],
+        "normal": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "tangent": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "curvature": 0.0,
+        "is_crease": false,
+        "material": "calibration_plinth",
+        "depth": 6
+      },
+      {
+        "position": [
+          0.73999,
+          -0.45312,
+          -0.45312
+        ],
+        "normal": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "tangent": [
+          0.0,
+          -0.9578,
+          0.2873
+        ],
+        "curvature": 0.0,
+        "is_crease": false,
+        "material": "calibration_plinth",
+        "depth": 6
+      },
+      {
+        "position": [
+          0.59739,
+          -0.06623,
+          -0.03391
+        ],
+        "normal": [
+          0.7054,
+          -0.3494,
+          -0.6167
+        ],
+        "tangent": [
+          -0.2179,
+          -0.9348,
+          0.2804
+        ],
+        "curvature": 8.0,
+        "is_crease": false,
+        "material": "optical_glass_sphere",
+        "depth": 6
+      },
+      {
+        "position": [
+          -0.63511,
+          0.08001,
+          -0.07515
+        ],
+        "normal": [
+          -0.9696,
+          0.0,
+          -0.2446
+        ],
+        "tangent": [
+          0.2446,
+          0.0518,
+          -0.9682
+        ],
+        "curvature": 14.0,
+        "is_crease": true,
+        "material": "titanium_bevel_groove",
+        "depth": 6
+      },
+      {
+        "position": [
+          -0.41235,
+          0.0322,
+          -0.34433
+        ],
+        "normal": [
+          -0.1418,
+          0.7072,
+          -0.6927
+        ],
+        "tangent": [
+          0.9872,
+          0.153,
+          -0.0459
+        ],
+        "curvature": 14.0,
+        "is_crease": false,
+        "material": "titanium_bevel_groove",
+        "depth": 6
+      },
+      {
+        "position": [
+          -0.23372,
+          0.09949,
+          -0.306
+        ],
+        "normal": [
+          0.2305,
+          -0.7075,
+          -0.668
+        ],
+        "tangent": [
+          -0.9034,
+          -0.4106,
+          0.1232
+        ],
+        "curvature": 14.0,
+        "is_crease": false,
+        "material": "titanium_bevel_groove",
+        "depth": 6
+      },
+      {
+        "position": [
+          -0.02557,
+          0.11955,
+          -0.13948
+        ],
+        "normal": [
+          0.645,
+          -0.7075,
+          -0.2888
+        ],
+        "tangent": [
+          -0.6778,
+          -0.7042,
+          0.2112
+        ],
+        "curvature": 14.0,
+        "is_crease": false,
+        "material": "titanium_bevel_groove",
+        "depth": 6
+      },
+      {
+        "position": [
+          -0.33055,
+          0.41275,
+          -0.13863
+        ],
+        "normal": [
+          0.0331,
+          0.9228,
+          -0.3838
+        ],
+        "tangent": [
+          0.9994,
+          -0.0318,
+          0.0095
+        ],
+        "curvature": 5.556,
+        "is_crease": false,
+        "material": "brushed_titanium_sphere",
+        "depth": 6
+      },
+      {
+        "position": [
+          -0.21478,
+          0.40947,
+          -0.07536
+        ],
+        "normal": [
+          0.3532,
+          0.9137,
+          -0.2012
+        ],
+        "tangent": [
+          0.9352,
+          -0.3391,
+          0.1017
+        ],
+        "curvature": 5.556,
+        "is_crease": false,
+        "material": "brushed_titanium_sphere",
+        "depth": 6
+      },
+      {
+        "position": [
+          0.36074,
+          0.22614,
+          -0.00995
+        ],
+        "normal": [
+          -0.2432,
+          0.8205,
+          -0.5173
+        ],
+        "tangent": [
+          0.9678,
+          0.2413,
+          -0.0724
+        ],
+        "curvature": 8.0,
+        "is_crease": false,
+        "material": "optical_glass_sphere",
+        "depth": 6
+      },
+      {
+        "position": [
+          -0.73999,
+          -0.54688,
+          0.45312
+        ],
+        "normal": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "tangent": [
+          0.0,
+          0.9578,
+          -0.2873
+        ],
+        "curvature": 0.0,
+        "is_crease": false,
+        "material": "calibration_plinth",
+        "depth": 6
+      },
+      {
+        "position": [
+          -0.5625,
+          -0.18659,
+          0.09321
+        ],
+        "normal": [
+          -0.6173,
+          -0.7428,
+          0.2593
+        ],
+        "tangent": [
+          -0.7864,
+          0.5917,
+          -0.1775
+        ],
+        "curvature": 5.556,
+        "is_crease": false,
+        "material": "brushed_titanium_sphere",
+        "depth": 6
+      },
+      {
+        "position": [
+          -0.73999,
+          -0.32812,
+          0.5
+        ],
+        "normal": [
+          -0.7071,
+          0.0,
+          0.7071
+        ],
+        "tangent": [
+          0.0,
+          1.0,
+          -0.0
+        ],
+        "curvature": 32.0,
+        "is_crease": true,
+        "material": "calibration_plinth",
+        "depth": 6
+      },
+      {
+        "position": [
+          -0.39373,
+          -0.24575,
+          0.14501
+        ],
+        "normal": [
+          -0.1409,
+          -0.9042,
+          0.4031
+        ],
+        "tangent": [
+          -0.9899,
+          0.136,
+          -0.0408
+        ],
+        "curvature": 5.556,
+        "is_crease": false,
+        "material": "brushed_titanium_sphere",
+        "depth": 6
+      },
+      {
+        "position": [
+          -0.17357,
+          -0.13951,
+          0.23289
+        ],
+        "normal": [
+          0.4601,
+          -0.608,
+          0.647
+        ],
+        "tangent": [
+          -0.8579,
+          -0.4921,
+          0.1476
+        ],
+        "curvature": 5.556,
+        "is_crease": false,
+        "material": "brushed_titanium_sphere",
+        "depth": 6
+      },
+      {
+        "position": [
+          -0.21109,
+          -0.09696,
+          0.28615
+        ],
+        "normal": [
+          0.3567,
+          -0.4972,
+          0.791
+        ],
+        "tangent": [
+          -0.8919,
+          -0.4332,
+          0.1299
+        ],
+        "curvature": 5.556,
+        "is_crease": false,
+        "material": "brushed_titanium_sphere",
+        "depth": 6
+      },
+      {
+        "position": [
+          0.2122,
+          -0.07536,
+          0.01659
+        ],
+        "normal": [
+          -0.8259,
+          -0.3852,
+          -0.4118
+        ],
+        "tangent": [
+          -0.2904,
+          0.9166,
+          -0.2749
+        ],
+        "curvature": 8.0,
+        "is_crease": false,
+        "material": "optical_glass_sphere",
+        "depth": 6
+      },
+      {
+        "position": [
+          0.35753,
+          -0.21653,
+          0.17528
+        ],
+        "normal": [
+          -0.2467,
+          -0.9452,
+          0.2139
+        ],
+        "tangent": [
+          -0.969,
+          0.2368,
+          -0.071
+        ],
+        "curvature": 8.0,
+        "is_crease": false,
+        "material": "optical_glass_sphere",
+        "depth": 6
+      },
+      {
+        "position": [
+          0.25404,
+          -0.08401,
+          0.27639
+        ],
+        "normal": [
+          -0.6595,
+          -0.4204,
+          0.6232
+        ],
+        "tangent": [
+          -0.6615,
+          0.7184,
+          -0.2155
+        ],
+        "curvature": 8.0,
+        "is_crease": false,
+        "material": "optical_glass_sphere",
+        "depth": 6
+      },
+      {
+        "position": [
+          0.623,
+          -0.06196,
+          0.0
+        ],
+        "normal": [
+          0.8178,
+          -0.3238,
+          -0.4758
+        ],
+        "tangent": [
+          -0.2075,
+          -0.937,
+          0.2811
+        ],
+        "curvature": 8.0,
+        "is_crease": false,
+        "material": "optical_glass_sphere",
+        "depth": 6
+      },
+      {
+        "position": [
+          0.70312,
+          -0.30005,
+          0.42188
+        ],
+        "normal": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "tangent": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "curvature": 0.0,
+        "is_crease": false,
+        "material": "calibration_plinth",
+        "depth": 6
+      },
+      {
+        "position": [
+          -0.65814,
+          0.12181,
+          0.13607
+        ],
+        "normal": [
+          -0.653,
+          -0.7073,
+          0.2709
+        ],
+        "tangent": [
+          -0.7565,
+          0.6264,
+          -0.1879
+        ],
+        "curvature": 14.0,
+        "is_crease": false,
+        "material": "titanium_bevel_groove",
+        "depth": 6
+      },
+      {
+        "position": [
+          -0.50631,
+          0.22364,
+          0.28546
+        ],
+        "normal": [
+          -0.4603,
+          0.4031,
+          0.791
+        ],
+        "tangent": [
+          0.3261,
+          0.9055,
+          -0.2716
+        ],
+        "curvature": 5.556,
+        "is_crease": false,
+        "material": "brushed_titanium_sphere",
+        "depth": 6
+      },
+      {
+        "position": [
+          -0.42246,
+          0.41448,
+          0.10673
+        ],
+        "normal": [
+          -0.2306,
+          0.9228,
+          0.3085
+        ],
+        "tangent": [
+          0.9604,
+          0.2668,
+          -0.08
+        ],
+        "curvature": 5.556,
+        "is_crease": false,
+        "material": "brushed_titanium_sphere",
+        "depth": 6
+      },
+      {
+        "position": [
+          -0.16417,
+          0.27496,
+          0.24669
+        ],
+        "normal": [
+          0.4917,
+          0.5422,
+          0.6814
+        ],
+        "tangent": [
+          0.5497,
+          -0.8001,
+          0.24
+        ],
+        "curvature": 5.556,
+        "is_crease": false,
+        "material": "brushed_titanium_sphere",
+        "depth": 6
+      },
+      {
+        "position": [
+          -0.2621,
+          0.17662,
+          0.33865
+        ],
+        "normal": [
+          0.2073,
+          0.2541,
+          0.9447
+        ],
+        "tangent": [
+          -0.1341,
+          -0.9492,
+          0.2847
+        ],
+        "curvature": 5.556,
+        "is_crease": false,
+        "material": "brushed_titanium_sphere",
+        "depth": 6
+      },
+      {
+        "position": [
+          0.0052,
+          0.03626,
+          0.04519
+        ],
+        "normal": [
+          0.7003,
+          0.7075,
+          0.0952
+        ],
+        "tangent": [
+          0.6805,
+          -0.7019,
+          0.2105
+        ],
+        "curvature": 14.0,
+        "is_crease": false,
+        "material": "titanium_bevel_groove",
+        "depth": 6
+      },
+      {
+        "position": [
+          0.42145,
+          0.2456,
+          0.01041
+        ],
+        "normal": [
+          0.0075,
+          0.9006,
+          -0.4346
+        ],
+        "tangent": [
+          1.0,
+          -0.0073,
+          0.0022
+        ],
+        "curvature": 8.0,
+        "is_crease": false,
+        "material": "optical_glass_sphere",
+        "depth": 6
+      },
+      {
+        "position": [
+          0.33225,
+          0.07703,
+          0.3479
+        ],
+        "normal": [
+          -0.3402,
+          0.2332,
+          0.911
+        ],
+        "tangent": [
+          -0.1121,
+          0.9518,
+          -0.2855
+        ],
+        "curvature": 8.0,
+        "is_crease": false,
+        "material": "optical_glass_sphere",
+        "depth": 6
+      },
+      {
+        "position": [
+          0.59564,
+          0.1875,
+          0.05899
+        ],
+        "normal": [
+          0.6988,
+          0.6738,
+          -0.2402
+        ],
+        "tangent": [
+          0.7149,
+          -0.6698,
+          0.2009
+        ],
+        "curvature": 8.0,
+        "is_crease": false,
+        "material": "optical_glass_sphere",
+        "depth": 6
+      }
+    ]
+  },
+  "micromodel_hypernet_film": {
+    "plate_size": 64,
+    "quadtree_leaves": 190,
+    "avg_pixels_per_leaf": 21.56,
+    "runtime_ms": 1526.68,
+    "coarse_l0_baseline": {
+      "psnr_db": 21.759,
+      "ssim": 0.6534
+    },
+    "monolithic_uniform_mlp": {
+      "train_and_render_ms": 203.93,
+      "psnr_db": 24.341,
+      "ssim": 0.7949,
+      "crease_hf_retention": 0.5191,
+      "active_params_per_leaf": 163,
+      "flops_per_pixel": 310,
+      "initial_loss": 0.01363,
+      "final_loss": 0.00399
+    },
+    "specialist_micro_model_fleet": {
+      "train_and_render_ms": 258.57,
+      "specialists": [
+        "SilhouetteContourNet",
+        "PBRMetalMicroNet",
+        "OpticalGlassMicroNet",
+        "WovenReliefMicroNet",
+        "BokehOpticsMicroNet"
+      ],
+      "routed_leaf_counts": {
+        "SilhouetteContourNet": 90,
+        "PBRMetalMicroNet": 17,
+        "OpticalGlassMicroNet": 8,
+        "WovenReliefMicroNet": 8,
+        "BokehOpticsMicroNet": 67
+      },
+      "psnr_db": 25.22,
+      "ssim": 0.8036,
+      "crease_hf_retention": 0.589,
+      "active_params_per_leaf": 131,
+      "flops_per_pixel": 252,
+      "psnr_gain_vs_monolithic_db": 0.88,
+      "initial_loss": 0.02093,
+      "final_loss": 0.00285
+    },
+    "adaptive_film_lora_hypernet": {
+      "train_and_render_ms": 1021.28,
+      "psnr_db": 25.536,
+      "ssim": 0.819,
+      "crease_hf_retention": 0.6525,
+      "active_params_per_leaf": 183,
+      "flops_per_pixel": 434,
+      "hypernet_psnr_gain_db": 1.195,
+      "psnr_gain_vs_fleet_db": 0.316,
+      "initial_loss": 0.03488,
+      "final_loss": 0.00318,
+      "film_lora_modulation_by_regime": {
+        "SilhouetteContourNet": {
+          "routed_leaves": 90,
+          "mean_film_gamma": 0.931,
+          "mean_film_abs_beta": 0.0244,
+          "mean_lora_delta_w_norm": 0.5854
+        },
+        "PBRMetalMicroNet": {
+          "routed_leaves": 17,
+          "mean_film_gamma": 0.9867,
+          "mean_film_abs_beta": 0.0213,
+          "mean_lora_delta_w_norm": 0.2505
+        },
+        "OpticalGlassMicroNet": {
+          "routed_leaves": 8,
+          "mean_film_gamma": 0.998,
+          "mean_film_abs_beta": 0.024,
+          "mean_lora_delta_w_norm": 0.2532
+        },
+        "WovenReliefMicroNet": {
+          "routed_leaves": 8,
+          "mean_film_gamma": 0.9848,
+          "mean_film_abs_beta": 0.0262,
+          "mean_lora_delta_w_norm": 0.4705
+        },
+        "BokehOpticsMicroNet": {
+          "routed_leaves": 67,
+          "mean_film_gamma": 0.8238,
+          "mean_film_abs_beta": 0.0237,
+          "mean_lora_delta_w_norm": 0.2657
+        }
+      }
+    },
+    "headline_metrics": {
+      "monolithic_psnr_db": 24.341,
+      "specialist_fleet_psnr_db": 25.22,
+      "hypernet_psnr_db": 25.536,
+      "hypernet_psnr_gain_db": 1.195,
+      "hypernet_ssim": 0.819,
+      "hypernet_crease_hf_retention": 0.6525
+    }
+  },
+  "agentic_critic_refiner_loop": {
+    "plate_size": 64,
+    "num_passes": 4,
+    "runtime_ms": 1027.38,
+    "monotonic_psnr": true,
+    "monotonic_ssim": true,
+    "psnr_progression_db": [
+      25.068,
+      30.418,
+      34.309,
+      37.52
+    ],
+    "ssim_progression": [
+      0.8043,
+      0.9429,
+      0.9782,
+      0.9918
+    ],
+    "total_psnr_gain_db": 12.452,
+    "total_rollbacks": 95,
+    "rollback_events": [
+      {
+        "pass_idx": 1,
+        "leaf_xy": [
+          20,
+          8
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.009656,
+        "metric_after_rejected": 0.016247,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 1,
+        "leaf_xy": [
+          52,
+          24
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.004543,
+        "metric_after_rejected": 0.011881,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 1,
+        "leaf_xy": [
+          12,
+          36
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "halo_overshoot_regression",
+        "metric_before": 0.020442,
+        "metric_after_rejected": 0.181713,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 1,
+        "leaf_xy": [
+          14,
+          36
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "halo_overshoot_regression",
+        "metric_before": 0.0,
+        "metric_after_rejected": 0.1496,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 1,
+        "leaf_xy": [
+          12,
+          38
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "halo_overshoot_regression",
+        "metric_before": 0.058512,
+        "metric_after_rejected": 0.279244,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 1,
+        "leaf_xy": [
+          14,
+          38
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "halo_overshoot_regression",
+        "metric_before": 0.015221,
+        "metric_after_rejected": 0.244573,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 1,
+        "leaf_xy": [
+          0,
+          44
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.017021,
+        "metric_after_rejected": 0.026092,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 1,
+        "leaf_xy": [
+          20,
+          44
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.011025,
+        "metric_after_rejected": 0.032468,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 1,
+        "leaf_xy": [
+          24,
+          44
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.001713,
+        "metric_after_rejected": 0.023734,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 1,
+        "leaf_xy": [
+          28,
+          44
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.005888,
+        "metric_after_rejected": 0.031904,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 1,
+        "leaf_xy": [
+          32,
+          44
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.004373,
+        "metric_after_rejected": 0.010976,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 1,
+        "leaf_xy": [
+          40,
+          40
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.002552,
+        "metric_after_rejected": 0.008737,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 1,
+        "leaf_xy": [
+          44,
+          40
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.003373,
+        "metric_after_rejected": 0.010419,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 1,
+        "leaf_xy": [
+          40,
+          44
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.000414,
+        "metric_after_rejected": 0.007213,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 1,
+        "leaf_xy": [
+          44,
+          44
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.000759,
+        "metric_after_rejected": 0.008949,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 1,
+        "leaf_xy": [
+          48,
+          40
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.000899,
+        "metric_after_rejected": 0.00511,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 1,
+        "leaf_xy": [
+          48,
+          44
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.001298,
+        "metric_after_rejected": 0.008368,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 1,
+        "leaf_xy": [
+          52,
+          44
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.001027,
+        "metric_after_rejected": 0.005512,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 1,
+        "leaf_xy": [
+          36,
+          56
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.005308,
+        "metric_after_rejected": 0.013962,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 1,
+        "leaf_xy": [
+          40,
+          58
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.020455,
+        "metric_after_rejected": 0.031192,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 1,
+        "leaf_xy": [
+          42,
+          58
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.009873,
+        "metric_after_rejected": 0.088307,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 1,
+        "leaf_xy": [
+          44,
+          58
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.051564,
+        "metric_after_rejected": 0.108202,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 1,
+        "leaf_xy": [
+          46,
+          58
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.014863,
+        "metric_after_rejected": 0.122247,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 1,
+        "leaf_xy": [
+          40,
+          60
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.011502,
+        "metric_after_rejected": 0.01669,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 1,
+        "leaf_xy": [
+          44,
+          60
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.013628,
+        "metric_after_rejected": 0.027113,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 1,
+        "leaf_xy": [
+          48,
+          58
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.044113,
+        "metric_after_rejected": 0.103109,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 1,
+        "leaf_xy": [
+          50,
+          58
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.010389,
+        "metric_after_rejected": 0.112074,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 1,
+        "leaf_xy": [
+          52,
+          58
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.060168,
+        "metric_after_rejected": 0.112683,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 1,
+        "leaf_xy": [
+          54,
+          58
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.019943,
+        "metric_after_rejected": 0.061778,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 1,
+        "leaf_xy": [
+          48,
+          60
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.013804,
+        "metric_after_rejected": 0.027676,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 1,
+        "leaf_xy": [
+          52,
+          60
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.006,
+        "metric_after_rejected": 0.012494,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 1,
+        "leaf_xy": [
+          56,
+          56
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.007918,
+        "metric_after_rejected": 0.015406,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 2,
+        "leaf_xy": [
+          36,
+          20
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.01119,
+        "metric_after_rejected": 0.017017,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 2,
+        "leaf_xy": [
+          38,
+          20
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "boundary_seam_regression",
+        "metric_before": 0.005716,
+        "metric_after_rejected": 0.015955,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 2,
+        "leaf_xy": [
+          14,
+          38
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "WovenReliefMicroNet",
+        "reason": "halo_overshoot_regression",
+        "metric_before": 0.015746,
+        "metric_after_rejected": 0.201829,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 2,
+        "leaf_xy": [
+          20,
+          44
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.010413,
+        "metric_after_rejected": 0.019823,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 2,
+        "leaf_xy": [
+          24,
+          44
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.001388,
+        "metric_after_rejected": 0.012986,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 2,
+        "leaf_xy": [
+          28,
+          44
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.012778,
+        "metric_after_rejected": 0.024332,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 2,
+        "leaf_xy": [
+          40,
+          40
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.001357,
+        "metric_after_rejected": 0.010555,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 2,
+        "leaf_xy": [
+          44,
+          40
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.002064,
+        "metric_after_rejected": 0.014675,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 2,
+        "leaf_xy": [
+          40,
+          44
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.0,
+        "metric_after_rejected": 0.008028,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 2,
+        "leaf_xy": [
+          44,
+          44
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.0,
+        "metric_after_rejected": 0.014328,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 2,
+        "leaf_xy": [
+          40,
+          56
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.0,
+        "metric_after_rejected": 0.005954,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 2,
+        "leaf_xy": [
+          42,
+          56
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.0,
+        "metric_after_rejected": 0.013521,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 2,
+        "leaf_xy": [
+          40,
+          58
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.01605,
+        "metric_after_rejected": 0.022289,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 2,
+        "leaf_xy": [
+          42,
+          58
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.00186,
+        "metric_after_rejected": 0.084984,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 2,
+        "leaf_xy": [
+          44,
+          56
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.0,
+        "metric_after_rejected": 0.017183,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 2,
+        "leaf_xy": [
+          46,
+          56
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.0,
+        "metric_after_rejected": 0.029853,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 2,
+        "leaf_xy": [
+          44,
+          58
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.028114,
+        "metric_after_rejected": 0.111515,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 2,
+        "leaf_xy": [
+          46,
+          58
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.002795,
+        "metric_after_rejected": 0.122223,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 2,
+        "leaf_xy": [
+          40,
+          60
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.002913,
+        "metric_after_rejected": 0.015563,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 2,
+        "leaf_xy": [
+          44,
+          60
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.004607,
+        "metric_after_rejected": 0.028649,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 2,
+        "leaf_xy": [
+          48,
+          56
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.0,
+        "metric_after_rejected": 0.016153,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 2,
+        "leaf_xy": [
+          50,
+          56
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.0,
+        "metric_after_rejected": 0.028211,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 2,
+        "leaf_xy": [
+          48,
+          58
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.025489,
+        "metric_after_rejected": 0.108035,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 2,
+        "leaf_xy": [
+          50,
+          58
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.001603,
+        "metric_after_rejected": 0.11603,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 2,
+        "leaf_xy": [
+          52,
+          56
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.0,
+        "metric_after_rejected": 0.028451,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 2,
+        "leaf_xy": [
+          54,
+          56
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.0,
+        "metric_after_rejected": 0.007796,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 2,
+        "leaf_xy": [
+          52,
+          58
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.031758,
+        "metric_after_rejected": 0.125735,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 2,
+        "leaf_xy": [
+          54,
+          58
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.004763,
+        "metric_after_rejected": 0.071986,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 2,
+        "leaf_xy": [
+          48,
+          60
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.004223,
+        "metric_after_rejected": 0.030268,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 2,
+        "leaf_xy": [
+          52,
+          60
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.002077,
+        "metric_after_rejected": 0.011329,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 2,
+        "leaf_xy": [
+          56,
+          56
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "boundary_seam_regression",
+        "metric_before": 0.02741,
+        "metric_after_rejected": 0.042027,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 3,
+        "leaf_xy": [
+          36,
+          20
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.00411,
+        "metric_after_rejected": 0.009007,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 3,
+        "leaf_xy": [
+          42,
+          18
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.0,
+        "metric_after_rejected": 0.003687,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 3,
+        "leaf_xy": [
+          40,
+          40
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.001702,
+        "metric_after_rejected": 0.013567,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 3,
+        "leaf_xy": [
+          44,
+          40
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.003096,
+        "metric_after_rejected": 0.019796,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 3,
+        "leaf_xy": [
+          40,
+          44
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.002957,
+        "metric_after_rejected": 0.01424,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 3,
+        "leaf_xy": [
+          44,
+          44
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.00271,
+        "metric_after_rejected": 0.021259,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 3,
+        "leaf_xy": [
+          48,
+          40
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.004969,
+        "metric_after_rejected": 0.008625,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 3,
+        "leaf_xy": [
+          48,
+          44
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.004193,
+        "metric_after_rejected": 0.011237,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 3,
+        "leaf_xy": [
+          38,
+          56
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.0,
+        "metric_after_rejected": 0.01004,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 3,
+        "leaf_xy": [
+          38,
+          58
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.009057,
+        "metric_after_rejected": 0.016085,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 3,
+        "leaf_xy": [
+          40,
+          56
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.0,
+        "metric_after_rejected": 0.033031,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 3,
+        "leaf_xy": [
+          42,
+          56
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.0,
+        "metric_after_rejected": 0.064235,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 3,
+        "leaf_xy": [
+          40,
+          58
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.011447,
+        "metric_after_rejected": 0.024583,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 3,
+        "leaf_xy": [
+          42,
+          58
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.0,
+        "metric_after_rejected": 0.081959,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 3,
+        "leaf_xy": [
+          44,
+          56
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.0,
+        "metric_after_rejected": 0.074975,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 3,
+        "leaf_xy": [
+          46,
+          56
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.0,
+        "metric_after_rejected": 0.080352,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 3,
+        "leaf_xy": [
+          44,
+          58
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.017451,
+        "metric_after_rejected": 0.112489,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 3,
+        "leaf_xy": [
+          46,
+          58
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.0,
+        "metric_after_rejected": 0.121767,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 3,
+        "leaf_xy": [
+          40,
+          60
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.007137,
+        "metric_after_rejected": 0.014702,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 3,
+        "leaf_xy": [
+          44,
+          60
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.013348,
+        "metric_after_rejected": 0.029269,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 3,
+        "leaf_xy": [
+          48,
+          56
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.0,
+        "metric_after_rejected": 0.081774,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 3,
+        "leaf_xy": [
+          50,
+          56
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.0,
+        "metric_after_rejected": 0.099007,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 3,
+        "leaf_xy": [
+          48,
+          58
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.010625,
+        "metric_after_rejected": 0.111352,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 3,
+        "leaf_xy": [
+          50,
+          58
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.001898,
+        "metric_after_rejected": 0.120806,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 3,
+        "leaf_xy": [
+          52,
+          56
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.0,
+        "metric_after_rejected": 0.084447,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 3,
+        "leaf_xy": [
+          54,
+          56
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.0,
+        "metric_after_rejected": 0.058276,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 3,
+        "leaf_xy": [
+          52,
+          58
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.011581,
+        "metric_after_rejected": 0.137391,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 3,
+        "leaf_xy": [
+          54,
+          58
+        ],
+        "leaf_size": 2,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.010152,
+        "metric_after_rejected": 0.08211,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 3,
+        "leaf_xy": [
+          48,
+          60
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "bokeh_hallucination_regression",
+        "metric_before": 0.015069,
+        "metric_after_rejected": 0.032739,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 3,
+        "leaf_xy": [
+          52,
+          60
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "boundary_seam_regression",
+        "metric_before": 0.007155,
+        "metric_after_rejected": 0.042871,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 3,
+        "leaf_xy": [
+          56,
+          56
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "SilhouetteContourNet",
+        "reason": "boundary_seam_regression",
+        "metric_before": 0.013981,
+        "metric_after_rejected": 0.031921,
+        "action": "ROLLED_BACK"
+      },
+      {
+        "pass_idx": 3,
+        "leaf_xy": [
+          56,
+          60
+        ],
+        "leaf_size": 4,
+        "micro_model_id": "BokehOpticsMicroNet",
+        "reason": "boundary_seam_regression",
+        "metric_before": 0.003565,
+        "metric_after_rejected": 0.013144,
+        "action": "ROLLED_BACK"
+      }
+    ],
+    "final_qa_report": {
+      "pass_idx": 3,
+      "leaf_count": 295,
+      "psnr_db": 37.52,
+      "ssim": 0.9918,
+      "hf_retention": 0.9485,
+      "seam_ratio": 0.7476,
+      "halo_index": 0.001081,
+      "identity_lock_pct": 98.62,
+      "bokeh_hallucination_index": 0.005049,
+      "valid_2_to_1": true,
+      "balance_violations": 0,
+      "rollbacks_this_pass": 32,
+      "gates": {
+        "seam_ratio_ok": true,
+        "halo_index_ok": true,
+        "identity_lock_ok": true,
+        "valid_2_to_1_ok": true
+      },
+      "gate_status": "PASS",
+      "recommendations": [
+        "All strict perceptual QA gates certified PASS."
+      ]
+    },
+    "passes": [
+      {
+        "pass_idx": 0,
+        "stage": "baseline_audit",
+        "scout_report": {
+          "total_leaves_scanned": 184,
+          "artifact_flag_counts": {
+            "contour_hotspots": 117,
+            "seam_candidates": 74,
+            "halo_candidates": 102,
+            "bokeh_hallucination_candidates": 62,
+            "identity_drift_candidates": 32
+          },
+          "top_hotspot": {
+            "xy": [
+              12,
+              36
+            ],
+            "size": 4,
+            "mse": 0.00437,
+            "curvature": 0.837,
+            "flags": [
+              "contour_peak",
+              "seam_candidate",
+              "halo_candidate"
+            ]
+          }
+        },
+        "planner_report": {
+          "pass_idx": 0,
+          "status": "baseline_observation_only",
+          "leaf_budget_cap": 420,
+          "current_leaves": 184
+        },
+        "refiner_report": {
+          "pass_idx": 0,
+          "splits_executed": 0,
+          "accepted_leaf_edits": 0,
+          "rolled_back_leaf_edits": 0
+        },
+        "critic_report": {
+          "pass_idx": 0,
+          "leaf_count": 184,
+          "psnr_db": 25.068,
+          "ssim": 0.8043,
+          "hf_retention": 0.4627,
+          "seam_ratio": 1.446,
+          "halo_index": 0.009617,
+          "identity_lock_pct": 84.99,
+          "bokeh_hallucination_index": 0.023271,
+          "valid_2_to_1": true,
+          "balance_violations": 0,
+          "rollbacks_this_pass": 0,
+          "gates": {
+            "seam_ratio_ok": false,
+            "halo_index_ok": false,
+            "identity_lock_ok": false,
+            "valid_2_to_1_ok": true
+          },
+          "gate_status": "NEEDS_REFINEMENT",
+          "recommendations": [
+            "Increase parent-residual clamp & cross-edge feathering on depth transitions.",
+            "Enforce halo-free local envelope clamping and lower FiLM gamma on sharp edges.",
+            "Deepen contour splits on salient hero objects and tighten FiLM bias alignment."
+          ]
+        }
+      },
+      {
+        "pass_idx": 1,
+        "stage": "agentic_refinement_pass_1",
+        "scout_report": {
+          "total_leaves_scanned": 184,
+          "artifact_flag_counts": {
+            "contour_hotspots": 117,
+            "seam_candidates": 74,
+            "halo_candidates": 102,
+            "bokeh_hallucination_candidates": 62,
+            "identity_drift_candidates": 32
+          },
+          "top_hotspot": {
+            "xy": [
+              12,
+              36
+            ],
+            "size": 4,
+            "mse": 0.00437,
+            "curvature": 0.837,
+            "flags": [
+              "contour_peak",
+              "seam_candidate",
+              "halo_candidate"
+            ]
+          }
+        },
+        "planner_report": {
+          "pass_idx": 1,
+          "leaf_budget_cap": 420,
+          "current_leaves": 184,
+          "splits_planned": 14,
+          "leaf_plans_issued": 184,
+          "bokeh_mtf_capped_leaves": 95,
+          "aggressive_probes_scheduled": 1
+        },
+        "refiner_report": {
+          "pass_idx": 1,
+          "splits_executed": 14,
+          "leaves_after_2_to_1_balance": 226,
+          "accepted_leaf_edits": 194,
+          "rolled_back_leaf_edits": 32
+        },
+        "critic_report": {
+          "pass_idx": 1,
+          "leaf_count": 226,
+          "psnr_db": 30.418,
+          "ssim": 0.9429,
+          "hf_retention": 0.7157,
+          "seam_ratio": 1.0734,
+          "halo_index": 0.001635,
+          "identity_lock_pct": 93.17,
+          "bokeh_hallucination_index": 0.007965,
+          "valid_2_to_1": true,
+          "balance_violations": 0,
+          "rollbacks_this_pass": 32,
+          "gates": {
+            "seam_ratio_ok": true,
+            "halo_index_ok": true,
+            "identity_lock_ok": true,
+            "valid_2_to_1_ok": true
+          },
+          "gate_status": "PASS",
+          "recommendations": [
+            "All strict perceptual QA gates certified PASS."
+          ]
+        }
+      },
+      {
+        "pass_idx": 2,
+        "stage": "agentic_refinement_pass_2",
+        "scout_report": {
+          "total_leaves_scanned": 226,
+          "artifact_flag_counts": {
+            "contour_hotspots": 146,
+            "seam_candidates": 36,
+            "halo_candidates": 27,
+            "bokeh_hallucination_candidates": 24,
+            "identity_drift_candidates": 21
+          },
+          "top_hotspot": {
+            "xy": [
+              14,
+              38
+            ],
+            "size": 2,
+            "mse": 0.00394,
+            "curvature": 1.0,
+            "flags": [
+              "contour_peak",
+              "seam_candidate",
+              "halo_candidate",
+              "identity_drift"
+            ]
+          }
+        },
+        "planner_report": {
+          "pass_idx": 2,
+          "leaf_budget_cap": 420,
+          "current_leaves": 226,
+          "splits_planned": 10,
+          "leaf_plans_issued": 226,
+          "bokeh_mtf_capped_leaves": 105,
+          "aggressive_probes_scheduled": 1
+        },
+        "refiner_report": {
+          "pass_idx": 2,
+          "splits_executed": 10,
+          "leaves_after_2_to_1_balance": 256,
+          "accepted_leaf_edits": 225,
+          "rolled_back_leaf_edits": 31
+        },
+        "critic_report": {
+          "pass_idx": 2,
+          "leaf_count": 256,
+          "psnr_db": 34.309,
+          "ssim": 0.9782,
+          "hf_retention": 0.8704,
+          "seam_ratio": 0.8346,
+          "halo_index": 0.001443,
+          "identity_lock_pct": 96.59,
+          "bokeh_hallucination_index": 0.007178,
+          "valid_2_to_1": true,
+          "balance_violations": 0,
+          "rollbacks_this_pass": 31,
+          "gates": {
+            "seam_ratio_ok": true,
+            "halo_index_ok": true,
+            "identity_lock_ok": true,
+            "valid_2_to_1_ok": true
+          },
+          "gate_status": "PASS",
+          "recommendations": [
+            "All strict perceptual QA gates certified PASS."
+          ]
+        }
+      },
+      {
+        "pass_idx": 3,
+        "stage": "agentic_refinement_pass_3",
+        "scout_report": {
+          "total_leaves_scanned": 256,
+          "artifact_flag_counts": {
+            "contour_hotspots": 156,
+            "seam_candidates": 5,
+            "halo_candidates": 25,
+            "bokeh_hallucination_candidates": 30,
+            "identity_drift_candidates": 20
+          },
+          "top_hotspot": {
+            "xy": [
+              14,
+              38
+            ],
+            "size": 2,
+            "mse": 0.00191,
+            "curvature": 1.0,
+            "flags": [
+              "contour_peak",
+              "halo_candidate",
+              "identity_drift"
+            ]
+          }
+        },
+        "planner_report": {
+          "pass_idx": 3,
+          "leaf_budget_cap": 420,
+          "current_leaves": 256,
+          "splits_planned": 10,
+          "leaf_plans_issued": 256,
+          "bokeh_mtf_capped_leaves": 111,
+          "aggressive_probes_scheduled": 0
+        },
+        "refiner_report": {
+          "pass_idx": 3,
+          "splits_executed": 10,
+          "leaves_after_2_to_1_balance": 295,
+          "accepted_leaf_edits": 263,
+          "rolled_back_leaf_edits": 32
+        },
+        "critic_report": {
+          "pass_idx": 3,
+          "leaf_count": 295,
+          "psnr_db": 37.52,
+          "ssim": 0.9918,
+          "hf_retention": 0.9485,
+          "seam_ratio": 0.7476,
+          "halo_index": 0.001081,
+          "identity_lock_pct": 98.62,
+          "bokeh_hallucination_index": 0.005049,
+          "valid_2_to_1": true,
+          "balance_violations": 0,
+          "rollbacks_this_pass": 32,
+          "gates": {
+            "seam_ratio_ok": true,
+            "halo_index_ok": true,
+            "identity_lock_ok": true,
+            "valid_2_to_1_ok": true
+          },
+          "gate_status": "PASS",
+          "recommendations": [
+            "All strict perceptual QA gates certified PASS."
+          ]
+        }
+      }
+    ]
+  }
+}

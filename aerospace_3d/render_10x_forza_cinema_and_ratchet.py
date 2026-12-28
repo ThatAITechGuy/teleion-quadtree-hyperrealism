@@ -64,6 +64,7 @@ class _QuietHandler(http.server.SimpleHTTPRequestHandler):
 class _ThreadedServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
     daemon_threads = True
     allow_reuse_address = True
+    request_queue_size = 64
 
 
 def _start_server() -> Tuple[_ThreadedServer, int]:
@@ -359,7 +360,7 @@ def run_stills_and_ratchet(pass_label: str = "pass1") -> Dict[str, Any]:
     return audit
 
 
-def render_10x_cinema_videos() -> None:
+def render_10x_cinema_videos(aero_only: bool = False) -> None:
     VIDEOS_DIR.mkdir(parents=True, exist_ok=True)
     MASTERS_DIR.mkdir(parents=True, exist_ok=True)
     srv, port = _start_server()
@@ -497,7 +498,8 @@ def render_10x_cinema_videos() -> None:
     # ------------------------------------------------------------------
     # Video B: 10X Forza Cinema 3D Studio 4-Scene Upgraded Reel (8.0s = 192 frames)
     # ------------------------------------------------------------------
-    with tempfile.TemporaryDirectory(prefix="teleion_10x_c3d_") as td:
+    if not aero_only:
+      with tempfile.TemporaryDirectory(prefix="teleion_10x_c3d_") as td:
         tmp = Path(td)
         total_c3d = 192  # 48 frames (2.0s) each across scene1..scene4
         wav = tmp / "c3d_audio.wav"
@@ -559,12 +561,13 @@ def main() -> None:
     ap.add_argument("--stills-and-ratchet", action="store_true")
     ap.add_argument("--pass-label", default="pass1")
     ap.add_argument("--render-videos", action="store_true")
+    ap.add_argument("--aero-only", action="store_true")
     args = ap.parse_args()
 
     if args.stills_and_ratchet:
         run_stills_and_ratchet(pass_label=args.pass_label)
     if args.render_videos:
-        render_10x_cinema_videos()
+        render_10x_cinema_videos(aero_only=args.aero_only)
 
 
 if __name__ == "__main__":

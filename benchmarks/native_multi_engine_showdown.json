@@ -1,0 +1,166 @@
+{
+  "engines": {
+    "blender_cycles_metal": {
+      "language": "C++ (Blender 5.3.1 Cycles + Apple Metal GPU + OIDN + AgX)",
+      "image": "media/images/35_native_blender_cycles_metal_sr71.png",
+      "bytes": 1275398,
+      "shannon_entropy_bits": 7.999,
+      "edge_density_fine": 0.5609,
+      "spectral_beta": 2.6563,
+      "oklab_chroma_p90": 0.0425,
+      "nasa_real_photo_score": 72.78,
+      "telemetry": {
+        "engine": "Blender 5.3.1 C++ Cycles Path Tracer (Apple Silicon Metal GPU + OIDN + AgX)",
+        "device": "METAL (Apple M2 (GPU - 8 cores))",
+        "sr71_subd_triangles": 27742,
+        "f22_subd_triangles": 37484,
+        "sr71_1080p_96spp_sec": 33.841,
+        "f22_1080p_96spp_sec": 27.417,
+        "anim_60frames_720p_24spp_sec": 386.852,
+        "anim_sec_per_frame": 8.059,
+        "color_management": "AgX - Medium High Contrast",
+        "denoiser": "OpenImageDenoise",
+        "outputs": {
+          "sr71_still": "media/images/35_native_blender_cycles_metal_sr71.png",
+          "f22_still": "media/images/36_native_blender_cycles_metal_f22.png",
+          "cycles_mp4": "media/videos/native_02_blender_cycles_metal_pathtraced.mp4"
+        }
+      },
+      "f22_nasa_real_photo_score": 77.06
+    },
+    "cpp23_pathtracer": {
+      "language": "Native C++23 (Apple Clang 21 -O3 -mcpu=apple-m2)",
+      "image": "media/images/31_native_cpp23_pathtraced_sr71.png",
+      "bytes": 456415,
+      "shannon_entropy_bits": 7.9984,
+      "edge_density_fine": 0.4091,
+      "spectral_beta": 2.3712,
+      "oklab_chroma_p90": 0.0273,
+      "nasa_real_photo_score": 68.45,
+      "telemetry": {
+        "engine": "Teleion Native C++23 SAH-BVH Monte Carlo GGX Path Tracer",
+        "compiler": "Apple Clang C++23 (-O3 -mcpu=apple-m2)",
+        "threads": 8,
+        "triangles": 27742,
+        "bvh_nodes": 17883,
+        "width": 1280,
+        "height": 720,
+        "spp": 64,
+        "bounces": 4,
+        "frames": 1,
+        "bvh_build_ms": 16.4747,
+        "render_ms": 5546.71,
+        "total_rays": 180712255,
+        "mrays_per_sec": 32.5801
+      },
+      "f22_nasa_real_photo_score": 80.85
+    },
+    "rust_spectral_ray": {
+      "language": "Native Rust 2021 (rustc 1.100 -O LTO=fat)",
+      "image": "media/images/33_native_rust_spectral_sr71.png",
+      "bytes": 1538531,
+      "shannon_entropy_bits": 7.9952,
+      "edge_density_fine": 0.3109,
+      "spectral_beta": 2.3216,
+      "oklab_chroma_p90": 0.034,
+      "nasa_real_photo_score": 69.7,
+      "telemetry": {
+        "engine": "Teleion Native Rust SAH-BVH Spectral GGX + Airy Thin-Film Ray Tracer",
+        "compiler": "rustc 1.100 (release, opt-level=3, LTO=fat)",
+        "threads": 8,
+        "triangles": 27742,
+        "bvh_nodes": 17883,
+        "width": 1280,
+        "height": 720,
+        "spp": 64,
+        "bounces": 4,
+        "bvh_build_ms": 22.671,
+        "render_ms": 10291.314,
+        "total_rays": 183580846,
+        "mrays_per_sec": 17.838
+      }
+    },
+    "apple_metal_gpu": {
+      "language": "Native Swift + Metal Shading Language (Apple M2 GPU Compute)",
+      "image": "media/images/34_native_apple_metal_gpu_sr71.png",
+      "bytes": 1391401,
+      "shannon_entropy_bits": 7.997,
+      "edge_density_fine": 0.2493,
+      "spectral_beta": 2.6861,
+      "oklab_chroma_p90": 0.0403,
+      "nasa_real_photo_score": 74.01,
+      "telemetry": {
+        "engine": "Teleion Native Apple Silicon Metal GPU Compute BVH Path Tracer",
+        "gpu": "Apple M2",
+        "supports_hardware_raytracing": true,
+        "triangles": 27742,
+        "bvh_nodes": 4597,
+        "width": 1280,
+        "height": 720,
+        "spp": 64,
+        "bounces": 4,
+        "bvh_build_ms": 13.1,
+        "gpu_render_ms": 14712.188,
+        "total_rays": 120228291,
+        "mrays_per_sec": 8.172
+      }
+    },
+    "godot4_metal": {
+      "language": "Native C++/GDScript (Godot 4.8 Metal 4.0 Forward+)",
+      "image": "media/images/37_native_godot4_metal_sr71.png",
+      "bytes": 601305,
+      "shannon_entropy_bits": 7.9959,
+      "edge_density_fine": 0.4151,
+      "spectral_beta": 3.1679,
+      "oklab_chroma_p90": 0.026,
+      "nasa_real_photo_score": 64.44,
+      "telemetry": {
+        "engine": "Godot 4.8.stable Forward+ Metal 4.0 (Apple M2)",
+        "resolution": "1920x1080"
+      }
+    },
+    "go_goroutine_ray": {
+      "language": "Native Go 1.27 (CSP Channel Goroutine Pool BVH)",
+      "image": "media/images/38_native_go_goroutine_sr71.png",
+      "bytes": 1550148,
+      "shannon_entropy_bits": 7.9956,
+      "edge_density_fine": 0.246,
+      "spectral_beta": 2.372,
+      "oklab_chroma_p90": 0.0357,
+      "nasa_real_photo_score": 64.7,
+      "telemetry": {
+        "engine": "Teleion Native Go CSP Goroutine-Pipelined BVH Ray Tracer",
+        "compiler": "go1.27.3 (8 goroutine workers)",
+        "triangles": 27742,
+        "bvh_nodes": 4597,
+        "width": 1280,
+        "height": 720,
+        "spp": 32,
+        "bvh_build_ms": 13.258,
+        "render_ms": 48651.957,
+        "total_rays": 89320708,
+        "mrays_per_sec": 1.836
+      }
+    },
+    "webgl2_threejs_10x_flush": {
+      "language": "Browser WebGL2 / GLSL ES 3.00 (Three.js 10X Flush Skin)",
+      "image": "media/images/24_10x_forza_sr71_stratosphere_hero.png",
+      "bytes": 793646,
+      "shannon_entropy_bits": 7.9978,
+      "edge_density_fine": 0.4205,
+      "spectral_beta": 2.9478,
+      "oklab_chroma_p90": 0.0403,
+      "nasa_real_photo_score": 74.2,
+      "telemetry": {
+        "engine": "Three.js WebGL2 10X Flush (481K-492K CAD tris, 0 protruding rivets)"
+      },
+      "f22_nasa_real_photo_score": 80.82
+    }
+  },
+  "summary": {
+    "engines_benchmarked": 7,
+    "mean_sr71_nasa_score": 69.75,
+    "best_sr71_engine": "webgl2_threejs_10x_flush",
+    "zero_protruding_crazy_rivets": true
+  }
+}

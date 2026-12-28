@@ -1,0 +1,13 @@
+[package]
+name = "teleion-rust-ray-engine"
+version = "0.1.0"
+edition = "2021"
+description = "Zero-dependency Native Rust Multithreaded SAH-BVH Spectral GGX + Airy Thin-Film Ray Tracer for real binary glTF 2.0 (.glb) CAD assets and 32-bit Radiance (.hdr) skies."
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+
+[dependencies]

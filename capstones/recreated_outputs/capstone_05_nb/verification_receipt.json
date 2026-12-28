@@ -1,0 +1,17 @@
+{
+  "capstone": "05_siggraph_frontier_aniso_optics_cvt_pareto_restir",
+  "status": "PASS",
+  "runtime_sec": 2.89,
+  "f1_aniso_leaf_reduction_pct": 58.36,
+  "f2_optics_bokeh_halluc_drop_pct": 33.79,
+  "f3_pareto_champions": [
+    "cinema_4k_archival",
+    "realtime_60fps_webgl",
+    "macro_pbr_detail",
+    "balanced_knee"
+  ],
+  "f4_hard_budget_max_leaves": 340,
+  "f5_cvt_density_ratio": 3.55,
+  "f6_ddnm_psnr_gain_db": 14.6,
+  "f7_restir_variance_reduction_pct": 93.87
+}

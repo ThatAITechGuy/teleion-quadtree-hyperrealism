@@ -1,0 +1,13 @@
+{
+  "engine": "Teleion Native Go CSP Goroutine-Pipelined BVH Ray Tracer",
+  "compiler": "go1.27.3 (8 goroutine workers)",
+  "triangles": 27742,
+  "bvh_nodes": 4597,
+  "width": 1280,
+  "height": 720,
+  "spp": 32,
+  "bvh_build_ms": 13.258,
+  "render_ms": 48651.957,
+  "total_rays": 89320708,
+  "mrays_per_sec": 1.836
+}

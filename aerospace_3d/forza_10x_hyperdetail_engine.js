@@ -47,18 +47,18 @@ export const JET_10X_PROFILES = Object.freeze({
     dims: '32.74 × 16.94 × 5.64 m',
     radius: 18.5,
     subdivPasses: 2,
-    rivetTarget: 7200,
-    rivetRadius: 0.017,
-    albedoTint: 0x8d95a2,
-    envIntensity: 1.08,
-    metal: 0.56,
-    rough: 0.44,
-    clearcoat: 0.18,
+    rivetTarget: 0,
+    rivetRadius: 0.0,
+    albedoTint: 0x868f9c,
+    envIntensity: 0.96,
+    metal: 0.50,
+    rough: 0.48,
+    clearcoat: 0.14,
     sheen: 0.14,
-    pomDepth: 0.024,
-    iridStrength: 0.36,
+    pomDepth: 0.014,
+    iridStrength: 0.28,
     iridNm: 385.0,
-    flakeDensity: 0.28,
+    flakeDensity: 0.20,
     anisoStrength: 0.68,
     thermalGlow: 0.52,
     wetnessDefault: 0.04,
@@ -85,18 +85,18 @@ export const JET_10X_PROFILES = Object.freeze({
     dims: '18.92 × 13.56 × 5.08 m',
     radius: 11.4,
     subdivPasses: 2,
-    rivetTarget: 6200,
-    rivetRadius: 0.013,
-    albedoTint: 0xbac4d2,
-    envIntensity: 1.22,
-    metal: 0.52,
-    rough: 0.38,
-    clearcoat: 0.32,
+    rivetTarget: 0,
+    rivetRadius: 0.0,
+    albedoTint: 0xaab4c2,
+    envIntensity: 0.94,
+    metal: 0.44,
+    rough: 0.46,
+    clearcoat: 0.20,
     sheen: 0.22,
-    pomDepth: 0.020,
-    iridStrength: 0.22,
+    pomDepth: 0.012,
+    iridStrength: 0.16,
     iridNm: 265.0,
-    flakeDensity: 0.82,
+    flakeDensity: 0.52,
     anisoStrength: 0.52,
     thermalGlow: 0.18,
     wetnessDefault: 0.06,
@@ -123,18 +123,18 @@ export const JET_10X_PROFILES = Object.freeze({
     dims: '15.67 × 10.67 × 4.38 m',
     radius: 9.8,
     subdivPasses: 2,
-    rivetTarget: 6000,
-    rivetRadius: 0.012,
-    albedoTint: 0xaab4c2,
-    envIntensity: 1.18,
-    metal: 0.48,
-    rough: 0.42,
-    clearcoat: 0.26,
+    rivetTarget: 0,
+    rivetRadius: 0.0,
+    albedoTint: 0x9ca6b4,
+    envIntensity: 0.96,
+    metal: 0.42,
+    rough: 0.48,
+    clearcoat: 0.18,
     sheen: 0.20,
-    pomDepth: 0.022,
-    iridStrength: 0.20,
+    pomDepth: 0.012,
+    iridStrength: 0.14,
     iridNm: 305.0,
-    flakeDensity: 0.68,
+    flakeDensity: 0.45,
     anisoStrength: 0.46,
     thermalGlow: 0.22,
     wetnessDefault: 0.08,
@@ -160,18 +160,18 @@ export const JET_10X_PROFILES = Object.freeze({
     dims: '21.03 × 52.43 × 5.18 m',
     radius: 25.5,
     subdivPasses: 2,
-    rivetTarget: 8200,
-    rivetRadius: 0.022,
-    albedoTint: 0xa2abb8,
-    envIntensity: 1.12,
-    metal: 0.38,
-    rough: 0.48,
-    clearcoat: 0.18,
+    rivetTarget: 0,
+    rivetRadius: 0.0,
+    albedoTint: 0x96a0ae,
+    envIntensity: 0.94,
+    metal: 0.34,
+    rough: 0.52,
+    clearcoat: 0.12,
     sheen: 0.24,
-    pomDepth: 0.022,
-    iridStrength: 0.14,
+    pomDepth: 0.012,
+    iridStrength: 0.10,
     iridNm: 280.0,
-    flakeDensity: 0.52,
+    flakeDensity: 0.34,
     anisoStrength: 0.40,
     thermalGlow: 0.14,
     wetnessDefault: 0.06,
@@ -198,18 +198,18 @@ export const JET_10X_PROFILES = Object.freeze({
     dims: '19.10 × 19.55 × 4.88 m',
     radius: 12.2,
     subdivPasses: 2,
-    rivetTarget: 6800,
-    rivetRadius: 0.014,
-    albedoTint: 0xc2ccd8,
-    envIntensity: 1.18,
-    metal: 0.40,
-    rough: 0.46,
-    clearcoat: 0.22,
+    rivetTarget: 0,
+    rivetRadius: 0.0,
+    albedoTint: 0xb6c0cc,
+    envIntensity: 1.00,
+    metal: 0.36,
+    rough: 0.48,
+    clearcoat: 0.18,
     sheen: 0.16,
-    pomDepth: 0.020,
-    iridStrength: 0.18,
+    pomDepth: 0.012,
+    iridStrength: 0.14,
     iridNm: 250.0,
-    flakeDensity: 0.38,
+    flakeDensity: 0.26,
     anisoStrength: 0.48,
     thermalGlow: 0.26,
     wetnessDefault: 0.38,
@@ -260,37 +260,38 @@ export function getShared2048MicroPBRKit(renderer) {
   const size = 512; // Seamless tile repeated 12x & 48x -> effective >6K-24K micro density!
   const rng = mulberry32(104729);
 
-  // Build deterministic brushed titanium + countersunk micro-panel heightfield
+  // Build subtle, aviation-accurate brushed satin metal + hairline flush panel seams
+  // (Zero exaggerated waffle bumps or raised polka-dot warts!)
   const hBuf = new Float32Array(size * size);
   for (let y = 0; y < size; y++) {
     const py = y / size;
-    const rowStreak = (rng() - 0.5) * 0.12;
+    const rowStreak = (rng() - 0.5) * 0.035;
     for (let x = 0; x < size; x++) {
       const px = x / size;
-      // Anisotropic longitudinal titanium milling grain + fine bead-blasted pores
+      // Ultra-fine anisotropic satin milling grain
       const grain =
-        Math.sin(py * Math.PI * 16.0) * 0.08 +
-        Math.sin((px * 3.0 + py * 37.0) * Math.PI * 2.0) * 0.05 +
+        Math.sin(py * Math.PI * 24.0) * 0.018 +
+        Math.sin((px * 2.0 + py * 48.0) * Math.PI * 2.0) * 0.012 +
         rowStreak +
-        (rng() - 0.5) * 0.09;
-      // Recessed micro access-panel grid bevels
-      const seamX = Math.min(px % 0.25, 0.25 - (px % 0.25));
-      const seamY = Math.min(py % 0.25, 0.25 - (py % 0.25));
+        (rng() - 0.5) * 0.024;
+      // Hairline flush maintenance panel seams (sub-millimeter recess)
+      const seamX = Math.min(px % 0.5, 0.5 - (px % 0.5));
+      const seamY = Math.min(py % 0.5, 0.5 - (py % 0.5));
       const seam = Math.min(seamX, seamY);
-      const bevel = seam < 0.006 ? -0.45 * (1.0 - seam / 0.006) : 0.0;
-      // Countersunk flush micro-rivet dimples along panel borders
-      const bx = (px % 0.25) / 0.25;
-      const by = (py % 0.25) / 0.25;
-      let rivet = 0.0;
-      if (bx < 0.08 || bx > 0.92 || by < 0.08 || by > 0.92) {
-        const rx = ((px * 32.0) % 1.0) - 0.5;
-        const ry = ((py * 32.0) % 1.0) - 0.5;
+      const bevel = seam < 0.0045 ? -0.22 * (1.0 - seam / 0.0045) : 0.0;
+      // Laser-aligned flush countersunk fastener hairline micro-dimples strictly on panel perimeter
+      const bx = (px % 0.5) / 0.5;
+      const by = (py % 0.5) / 0.5;
+      let flushFastener = 0.0;
+      if ((bx > 0.018 && bx < 0.036) || (bx > 0.964 && bx < 0.982) || (by > 0.018 && by < 0.036) || (by > 0.964 && by < 0.982)) {
+        const rx = ((px * 48.0) % 1.0) - 0.5;
+        const ry = ((py * 48.0) % 1.0) - 0.5;
         const rd = Math.hypot(rx, ry);
-        if (rd < 0.24) {
-          rivet = rd > 0.17 ? -0.26 : 0.07;
+        if (rd < 0.18 && rd > 0.12) {
+          flushFastener = -0.08;
         }
       }
-      hBuf[y * size + x] = THREE.MathUtils.clamp(0.55 + grain + bevel + rivet, 0.0, 1.0);
+      hBuf[y * size + x] = THREE.MathUtils.clamp(0.56 + grain + bevel + flushFastener, 0.0, 1.0);
     }
   }
 
@@ -308,8 +309,8 @@ export function getShared2048MicroPBRKit(renderer) {
       const hD = hBuf[ym * size + x];
       const hU = hBuf[yp * size + x];
       const hC = hBuf[y * size + x];
-      const dx = (hL - hR) * 3.4;
-      const dy = (hD - hU) * 3.4;
+      const dx = (hL - hR) * 1.45;
+      const dy = (hD - hU) * 1.45;
       const dz = 1.0;
       const inv = 1.0 / Math.hypot(dx, dy, dz);
       const idx = (y * size + x) * 4;
@@ -569,8 +570,14 @@ export function subdivideGeometryPN10x(srcGeo, passes = 1, maxTrisCap = 340000) 
  * rendered in 1 single GPU InstancedMesh draw call!
  */
 export function buildSurfaceAnchoredRivets10x(cadMeshes, profile) {
-  const targetCount = profile.rivetTarget || 6800;
-  const rRad = profile.rivetRadius || 0.018;
+  // Real stealth & supersonic aerospace airframes use 100% aerodynamically FLUSH
+  // countersunk fasteners (0.0mm protrusion) — NEVER scattered protruding 3D bumps!
+  // Surface fastener & panel-seam micro-relief is handled cleanly in our 2048px
+  // tangent-space micro-normal + crevice AO shader, so this returns 0 raised bumps
+  // unless explicitly requested via profile.rivetTarget > 0.
+  const targetCount = profile.rivetTarget || 0;
+  if (targetCount <= 0) return { mesh: null, count: 0, triangles: 0 };
+  const rRad = profile.rivetRadius || 0.012;
   const rng = mulberry32(profile.id.charCodeAt(0) * 9973 + 42);
 
   // Collect world-space triangles from airframe meshes
@@ -1296,11 +1303,15 @@ export function create10xForzaAircraftMaterial(profile, atlases, renderer, state
         vec3 thinFilm = airyThinFilm(ndotv, uIridNm + vObjPos.z * 4.5);
         vec3 iridTint = mix(vec3(1.0), mix(vec3(0.85, 0.90, 1.0), thinFilm, 0.65), uIridStrength * hotZone * 0.35);
 
-        // Layer 4: Footprint-Filtered Stochastic Metallic Micro-Flake Glints
-        vec2 fp = fwidth(mesoUv * 64.0);
-        float fpFade = exp(-1.6 * dot(fp, fp));
-        float fCell = flakeHash(floor(mesoUv * 64.0));
-        float glint = smoothstep(0.84, 0.99, fCell) * pow(1.0 - ndotv, 1.8) * uFlakeDensity * fpFade * 0.42;
+        // Layer 4: Footprint-Filtered Sub-Millimeter Circular Metallic Micro-Flake Glints (zero coarse square blocks!)
+        vec2 flakeUv = mesoUv * 420.0;
+        vec2 fp = fwidth(flakeUv);
+        float fpFade = exp(-1.2 * dot(fp, fp));
+        vec2 fGrid = floor(flakeUv);
+        vec2 fLocal = fract(flakeUv) - 0.5;
+        float fCell = flakeHash(fGrid);
+        float fDisc = smoothstep(0.32, 0.08, length(fLocal));
+        float glint = smoothstep(0.90, 0.995, fCell) * fDisc * pow(1.0 - ndotv, 2.0) * uFlakeDensity * fpFade * 0.28;
 
         // Layer 2: Kulla-Conty Multi-Scattering Energy Lift on dark metals
         float kcLift = 1.0 + 0.14 * orm.g * (1.0 - ndotv);
@@ -1335,12 +1346,12 @@ export function create10xForzaAircraftMaterial(profile, atlases, renderer, state
         float sumN = max(wtN + wsN, 0.001);
         vec3 nMacro = (texture2D(uNormalAtlas, vTopUv).rgb * wtN + texture2D(uNormalAtlas, vSideUv).rgb * wsN) / sumN * 2.0 - 1.0;
 
-        // 3-Scale Quaternion RNM: Macro 2.5D + 12x Meso + 48x Micro brushed titanium grain
-        vec2 mesoUvN = vObjPos.xz * 0.42 + vObjPos.xy * 0.18;
-        vec3 nMeso = texture2D(uMicroNormal, mesoUvN * 1.4).rgb * 2.0 - 1.0;
-        vec3 nMicro = texture2D(uMicroNormal, mesoUvN * 5.6 + vec2(0.0, uTime * 0.02 * uWetness)).rgb * 2.0 - 1.0;
-        nMeso.xy *= 0.42;
-        nMicro.xy *= 0.34;
+        // 3-Scale Quaternion RNM: Macro 2.5D + subtle Meso + Micro brushed satin aerospace skin
+        vec2 mesoUvN = vObjPos.xz * 0.36 + vObjPos.xy * 0.14;
+        vec3 nMeso = texture2D(uMicroNormal, mesoUvN * 1.2).rgb * 2.0 - 1.0;
+        vec3 nMicro = texture2D(uMicroNormal, mesoUvN * 4.8 + vec2(0.0, uTime * 0.02 * uWetness)).rgb * 2.0 - 1.0;
+        nMeso.xy *= 0.22;
+        nMicro.xy *= 0.18;
         vec3 nCombined = rnmBlend(rnmBlend(normalize(nMacro), normalize(nMeso)), normalize(nMicro));
 
         vec3 dPdx = dFdx(vViewPosition);
@@ -1349,7 +1360,7 @@ export function create10xForzaAircraftMaterial(profile, atlases, renderer, state
         vec2 dUdy = dFdy(vTopUv * wtN + vSideUv * wsN);
         vec3 tVec = normalize(dPdx * dUdy.y - dPdy * dUdx.y + vec3(1e-5, 0.0, 0.0));
         vec3 bVec = normalize(cross(normal, tVec));
-        normal = normalize(normal + (tVec * nCombined.x + bVec * nCombined.y) * 0.42 * uNormalStrength);
+        normal = normalize(normal + (tVec * nCombined.x + bVec * nCombined.y) * 0.28 * uNormalStrength);
       `);
   };
 
@@ -1425,9 +1436,9 @@ export function escalateRealCADTo10xForza(aid, gltfScene, atlases, renderer, sta
     } else if (mname.includes('interior')) {
       obj.material = interiorMat;
     } else {
-      // Subdivide main Real-CAD airframe skin with curvature-preserving PN-Triangles
-      const passes = oldTris < 35000 ? profile.subdivPasses : 1;
-      obj.geometry = subdivideGeometryPN10x(g, passes, 320000);
+      // Subdivide main Real-CAD airframe skin cleanly (up to 480K real smooth CAD tris, zero raised primitive bumps!)
+      const passes = oldTris < 35000 ? 2 : 1;
+      obj.geometry = subdivideGeometryPN10x(g, passes, 480000);
       obj.material = skinMat;
       airframeMeshes.push(obj);
     }

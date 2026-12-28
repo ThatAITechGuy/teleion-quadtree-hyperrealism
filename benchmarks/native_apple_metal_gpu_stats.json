@@ -1,0 +1,15 @@
+{
+  "engine": "Teleion Native Apple Silicon Metal GPU Compute BVH Path Tracer",
+  "gpu": "Apple M2",
+  "supports_hardware_raytracing": true,
+  "triangles": 27742,
+  "bvh_nodes": 4597,
+  "width": 1280,
+  "height": 720,
+  "spp": 64,
+  "bounces": 4,
+  "bvh_build_ms": 13.100,
+  "gpu_render_ms": 14712.188,
+  "total_rays": 120228291,
+  "mrays_per_sec": 8.172
+}

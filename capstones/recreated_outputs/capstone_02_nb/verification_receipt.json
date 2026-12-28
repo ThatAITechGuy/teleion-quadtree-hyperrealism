@@ -1,0 +1,17 @@
+{
+  "capstone": "02_bidirectional_ensemble_and_cinema_finishing",
+  "status": "PASS",
+  "runtime_sec": 2.27,
+  "vcycle_energy_error_reduction_pct": 94.65,
+  "bidir_ghosting_reduction_vs_fwd_pct": 89.65,
+  "ensemble_halo_reduction_pct": 99.95,
+  "leadr_firefly_reduction_pct": 99.77,
+  "finishing_halo_reduction_vs_usm_pct": 88.06,
+  "super_pipeline_final_psnr_db": 49.59,
+  "artifact_sha256_prefix": {
+    "00_ground_truth_aces.png": "7d4633d0debf6ec5",
+    "01_raw_post_quadtree_soft.png": "f5b5862dd5dcb7eb",
+    "02_naive_usm_halos_and_chroma.png": "85b02ad8e75fe3ce",
+    "03_full_8stage_cinema_finishing.png": "3cc020b7e32ee3f6"
+  }
+}

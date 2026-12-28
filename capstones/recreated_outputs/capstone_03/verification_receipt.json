@@ -1,0 +1,15 @@
+{
+  "capstone": "03_contour_octree_micromodel_hypernet_agentic",
+  "status": "PASS",
+  "runtime_sec": 3.31,
+  "octree_voxel_compression_pct": 95.503,
+  "octree_leaf_savings_vs_isotropic_pct": 49.15,
+  "octree_crease_error_reduction_pct": 50.25,
+  "hypernet_psnr_gain_vs_monolithic_db": 1.195,
+  "agentic_pass0_to_pass3_psnr_db": [
+    25.068,
+    37.52
+  ],
+  "agentic_final_ssim": 0.9918,
+  "agentic_total_atomic_rollbacks": 95
+}

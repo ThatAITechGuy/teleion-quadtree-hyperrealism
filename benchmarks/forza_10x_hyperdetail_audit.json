@@ -1,118 +1,118 @@
 {
-  "pass": "pass3_final",
+  "pass": "pass5_flush_circular_flakes",
   "console_errors": [],
   "fleet_10x_stats": {
     "sr71_puresky_hero": {
-      "heroTriangles": 610260,
-      "heroVertices": 1079089,
-      "sceneTriangles": 618452,
-      "sceneVertices": 1083314,
-      "rivetCount": 7200,
-      "detailMultiplier": 22,
+      "heroTriangles": 481044,
+      "heroVertices": 1353841,
+      "sceneTriangles": 489236,
+      "sceneVertices": 1358066,
+      "rivetCount": 0,
+      "detailMultiplier": 17.34,
       "isWebGL2": true
     },
     "f14_ocean_env_wide": {
-      "heroTriangles": 586358,
-      "heroVertices": 1043697,
-      "sceneTriangles": 756664,
-      "sceneVertices": 1142539,
-      "rivetCount": 6800,
-      "detailMultiplier": 20.71,
+      "heroTriangles": 423462,
+      "heroVertices": 1180609,
+      "sceneTriangles": 593768,
+      "sceneVertices": 1279451,
+      "rivetCount": 0,
+      "detailMultiplier": 14.96,
       "isWebGL2": true
     },
     "f14_puresky_macro_cockpit": {
-      "heroTriangles": 586358,
-      "heroVertices": 1043697,
-      "sceneTriangles": 594550,
-      "sceneVertices": 1047922,
-      "rivetCount": 6800,
-      "detailMultiplier": 20.71,
+      "heroTriangles": 423462,
+      "heroVertices": 1180609,
+      "sceneTriangles": 431654,
+      "sceneVertices": 1184834,
+      "rivetCount": 0,
+      "detailMultiplier": 14.96,
       "isWebGL2": true
     },
     "sr71_stratosphere_macro_nozzle": {
-      "heroTriangles": 610260,
-      "heroVertices": 1079089,
-      "sceneTriangles": 673152,
-      "sceneVertices": 1111613,
-      "rivetCount": 7200,
-      "detailMultiplier": 22,
+      "heroTriangles": 481044,
+      "heroVertices": 1353841,
+      "sceneTriangles": 543936,
+      "sceneVertices": 1386365,
+      "rivetCount": 0,
+      "detailMultiplier": 17.34,
       "isWebGL2": true
     },
     "f22_puresky_macro_rivets": {
-      "heroTriangles": 576978,
-      "heroVertices": 1091771,
-      "sceneTriangles": 585170,
-      "sceneVertices": 1095996,
-      "rivetCount": 6200,
-      "detailMultiplier": 15.39,
+      "heroTriangles": 491842,
+      "heroVertices": 1406763,
+      "sceneTriangles": 500034,
+      "sceneVertices": 1410988,
+      "rivetCount": 0,
+      "detailMultiplier": 13.12,
       "isWebGL2": true
     },
     "f22_canyon_hero": {
-      "heroTriangles": 576978,
-      "heroVertices": 1091771,
-      "sceneTriangles": 696078,
-      "sceneVertices": 1152323,
-      "rivetCount": 6200,
-      "detailMultiplier": 15.39,
+      "heroTriangles": 491842,
+      "heroVertices": 1406763,
+      "sceneTriangles": 610942,
+      "sceneVertices": 1467315,
+      "rivetCount": 0,
+      "detailMultiplier": 13.12,
       "isWebGL2": true
     },
     "fleet_sr71": {
       "baseCadTriangles": 27742,
-      "escalatedCadTriangles": 110674,
-      "rivetCount": 7200,
-      "rivetTriangles": 460800,
-      "totalHeroTriangles": 610260,
-      "totalHeroVertices": 1079089,
-      "subAssemblies": 188,
-      "detailMultiplierVsBaseCad": 22,
+      "escalatedCadTriangles": 442258,
+      "rivetCount": 0,
+      "rivetTriangles": 0,
+      "totalHeroTriangles": 481044,
+      "totalHeroVertices": 1353841,
+      "subAssemblies": 187,
+      "detailMultiplierVsBaseCad": 17.34,
       "pbrChannels": 10,
       "microTextureResolution": 2048
     },
     "fleet_f22": {
       "baseCadTriangles": 37484,
-      "escalatedCadTriangles": 149936,
-      "rivetCount": 6200,
-      "rivetTriangles": 396800,
-      "totalHeroTriangles": 576978,
-      "totalHeroVertices": 1091771,
-      "subAssemblies": 167,
-      "detailMultiplierVsBaseCad": 15.39,
+      "escalatedCadTriangles": 461600,
+      "rivetCount": 0,
+      "rivetTriangles": 0,
+      "totalHeroTriangles": 491842,
+      "totalHeroVertices": 1406763,
+      "subAssemblies": 166,
+      "detailMultiplierVsBaseCad": 13.12,
       "pbrChannels": 10,
       "microTextureResolution": 2048
     },
     "fleet_f35": {
       "baseCadTriangles": 22039,
-      "escalatedCadTriangles": 83380,
-      "rivetCount": 6000,
-      "rivetTriangles": 384000,
-      "totalHeroTriangles": 490590,
-      "totalHeroVertices": 863332,
-      "subAssemblies": 101,
-      "detailMultiplierVsBaseCad": 22.26,
+      "escalatedCadTriangles": 325144,
+      "rivetCount": 0,
+      "rivetTriangles": 0,
+      "totalHeroTriangles": 348354,
+      "totalHeroVertices": 988624,
+      "subAssemblies": 100,
+      "detailMultiplierVsBaseCad": 15.81,
       "pbrChannels": 10,
       "microTextureResolution": 2048
     },
     "fleet_b2": {
       "baseCadTriangles": 27670,
-      "escalatedCadTriangles": 109354,
-      "rivetCount": 8200,
-      "rivetTriangles": 524800,
-      "totalHeroTriangles": 668380,
-      "totalHeroVertices": 1168623,
-      "subAssemblies": 90,
-      "detailMultiplierVsBaseCad": 24.16,
+      "escalatedCadTriangles": 433186,
+      "rivetCount": 0,
+      "rivetTriangles": 0,
+      "totalHeroTriangles": 467412,
+      "totalHeroVertices": 1320119,
+      "subAssemblies": 89,
+      "detailMultiplierVsBaseCad": 16.89,
       "pbrChannels": 10,
       "microTextureResolution": 2048
     },
     "fleet_f14": {
       "baseCadTriangles": 28315,
-      "escalatedCadTriangles": 112372,
-      "rivetCount": 6800,
-      "rivetTriangles": 435200,
-      "totalHeroTriangles": 586358,
-      "totalHeroVertices": 1043697,
-      "subAssemblies": 189,
-      "detailMultiplierVsBaseCad": 20.71,
+      "escalatedCadTriangles": 384676,
+      "rivetCount": 0,
+      "rivetTriangles": 0,
+      "totalHeroTriangles": 423462,
+      "totalHeroVertices": 1180609,
+      "subAssemblies": 188,
+      "detailMultiplierVsBaseCad": 14.96,
       "pbrChannels": 10,
       "microTextureResolution": 2048
     }
@@ -190,94 +190,94 @@
   "render_metrics": {
     "24_10x_forza_sr71_stratosphere_hero.png": {
       "file": "media/images/24_10x_forza_sr71_stratosphere_hero.png",
-      "bytes": 941513,
-      "shannon_entropy_bits": 7.9982,
-      "edge_density": 0.4341,
-      "spectral_slope_beta": 2.9623,
-      "chroma_mean": 0.0261,
-      "spec_p99_p50": 4.1513
+      "bytes": 793646,
+      "shannon_entropy_bits": 7.9978,
+      "edge_density": 0.4205,
+      "spectral_slope_beta": 2.9478,
+      "chroma_mean": 0.026,
+      "spec_p99_p50": 5.1402
     },
     "25_10x_forza_f14_nimitz_carrier_wide.png": {
       "file": "media/images/25_10x_forza_f14_nimitz_carrier_wide.png",
-      "bytes": 1477254,
+      "bytes": 1533465,
       "shannon_entropy_bits": 7.9984,
-      "edge_density": 0.5964,
-      "spectral_slope_beta": 2.5363,
-      "chroma_mean": 0.0201,
-      "spec_p99_p50": 5.5099
+      "edge_density": 0.6158,
+      "spectral_slope_beta": 2.4156,
+      "chroma_mean": 0.0239,
+      "spec_p99_p50": 5.4899
     },
     "26_10x_forza_macro_cockpit_hud.png": {
       "file": "media/images/26_10x_forza_macro_cockpit_hud.png",
-      "bytes": 1454399,
-      "shannon_entropy_bits": 7.9976,
-      "edge_density": 0.4762,
-      "spectral_slope_beta": 1.7893,
-      "chroma_mean": 0.0201,
-      "spec_p99_p50": 2.587
+      "bytes": 1423849,
+      "shannon_entropy_bits": 7.9982,
+      "edge_density": 0.4462,
+      "spectral_slope_beta": 1.901,
+      "chroma_mean": 0.0206,
+      "spec_p99_p50": 2.7519
     },
     "27_10x_forza_macro_nozzle_mach_diamonds.png": {
       "file": "media/images/27_10x_forza_macro_nozzle_mach_diamonds.png",
-      "bytes": 1400822,
-      "shannon_entropy_bits": 7.997,
-      "edge_density": 0.5198,
-      "spectral_slope_beta": 2.5662,
-      "chroma_mean": 0.0362,
-      "spec_p99_p50": 7.6404
+      "bytes": 1217703,
+      "shannon_entropy_bits": 7.9983,
+      "edge_density": 0.501,
+      "spectral_slope_beta": 2.5872,
+      "chroma_mean": 0.0352,
+      "spec_p99_p50": 7.5305
     },
     "28_10x_forza_macro_rivets_titanium_skin.png": {
       "file": "media/images/28_10x_forza_macro_rivets_titanium_skin.png",
-      "bytes": 1369290,
-      "shannon_entropy_bits": 7.9966,
-      "edge_density": 0.3444,
-      "spectral_slope_beta": 1.7256,
-      "chroma_mean": 0.0352,
-      "spec_p99_p50": 4.0071
+      "bytes": 1425830,
+      "shannon_entropy_bits": 7.9989,
+      "edge_density": 0.1716,
+      "spectral_slope_beta": 2.5673,
+      "chroma_mean": 0.0358,
+      "spec_p99_p50": 5.2739
     },
     "29_10x_forza_f22_alpine_canyon_10x.png": {
       "file": "media/images/29_10x_forza_f22_alpine_canyon_10x.png",
-      "bytes": 1242611,
-      "shannon_entropy_bits": 7.998,
-      "edge_density": 0.3724,
-      "spectral_slope_beta": 2.493,
-      "chroma_mean": 0.0247,
-      "spec_p99_p50": 4.8432
+      "bytes": 1471031,
+      "shannon_entropy_bits": 7.999,
+      "edge_density": 0.3626,
+      "spectral_slope_beta": 2.516,
+      "chroma_mean": 0.025,
+      "spec_p99_p50": 4.9945
     },
     "30_10x_forza_cinema3d_hypercar.png": {
       "file": "media/images/30_10x_forza_cinema3d_hypercar.png",
-      "bytes": 1385325,
-      "shannon_entropy_bits": 7.9982,
-      "edge_density": 0.5338,
-      "spectral_slope_beta": 2.3555,
-      "chroma_mean": 0.0575,
-      "spec_p99_p50": 3.5417
+      "bytes": 1170189,
+      "shannon_entropy_bits": 7.9979,
+      "edge_density": 0.5379,
+      "spectral_slope_beta": 2.3673,
+      "chroma_mean": 0.0582,
+      "spec_p99_p50": 3.5105
     }
   },
   "nasa_real_photo_scores": {
     "sr71": {
-      "overall_score": 73.27,
+      "overall_score": 74.2,
       "grade": null,
       "sub_scores": {
-        "edge_facet_score": 43.53,
-        "micro_texture_hf_score": 86.49,
-        "material_chroma_score": 83.91,
-        "specular_lighting_score": 77.62,
-        "anisotropy_structure_score": 79.88,
-        "eoh_orientation_match_score": 81.29,
-        "hue_neutrality_score": 89.05
+        "edge_facet_score": 57.99,
+        "micro_texture_hf_score": 85.0,
+        "material_chroma_score": 85.22,
+        "specular_lighting_score": 81.53,
+        "anisotropy_structure_score": 57.77,
+        "eoh_orientation_match_score": 72.11,
+        "hue_neutrality_score": 88.93
       },
       "prescriptions": [
         {
           "axis": "edge_facet",
           "severity": "HIGH",
           "metric": "edge_density_fine",
-          "render_value": 0.43412,
+          "render_value": 0.42048,
           "target_median": 0.30119,
           "target_band_p20_p80": [
             0.27126,
             0.32605
           ],
           "deficit_direction": "too_high",
-          "diagnosis": "Fine edge density (0.4341) overshoots real photo band [0.2713, 0.3261]: procedural panel seams or surface ribbing are over-embossed; soften normal bump depth.",
+          "diagnosis": "Fine edge density (0.4205) overshoots real photo band [0.2713, 0.3261]: procedural panel seams or surface ribbing are over-embossed; soften normal bump depth.",
           "target_modules": [
             "aerospace_pbr_2k_textures.js"
           ],
@@ -289,14 +289,14 @@
           "axis": "anisotropy_structure",
           "severity": "MEDIUM",
           "metric": "mean_coherence",
-          "render_value": 0.85253,
+          "render_value": 0.90041,
           "target_median": 0.80978,
           "target_band_p20_p80": [
             0.79281,
             0.83259
           ],
           "deficit_direction": "too_high",
-          "diagnosis": "Structure-tensor coherence (0.8525) exceeds real photo band [0.7928, 0.8326]: procedural ribbing/UV striping reads overly uniform; break up with cross-panel seams and isotropic weathering patches.",
+          "diagnosis": "Structure-tensor coherence (0.9004) exceeds real photo band [0.7928, 0.8326]: procedural ribbing/UV striping reads overly uniform; break up with cross-panel seams and isotropic weathering patches.",
           "target_modules": [
             "aerospace_pbr_2k_textures.js"
           ],
@@ -309,69 +309,123 @@
           "axis": "micro_texture_hf",
           "severity": "MEDIUM",
           "metric": "spectral_beta",
-          "render_value": 2.9623,
+          "render_value": 2.9478,
           "target_median": 2.5865,
           "target_band_p20_p80": [
             2.33242,
             2.77582
           ],
           "deficit_direction": "too_high",
-          "diagnosis": "High-frequency micro-detail ratio (0.06267, 1/f^beta=2.96) is smoother than real photographed skin (target micro_hf=0.09524, beta=2.59): boost 2K PBR micro-grain, rivet rows, and weathered roughness variance.",
+          "diagnosis": "High-frequency micro-detail ratio (0.05832, 1/f^beta=2.95) is smoother than real photographed skin (target micro_hf=0.09524, beta=2.59): boost 2K PBR micro-grain, rivet rows, and weathered roughness variance.",
           "target_modules": [
             "aerospace_pbr_2k_textures.js"
           ],
           "parameter_deltas": {
-            "rivet_density_delta": 0.201,
-            "roughness_variance_delta": 0.134
+            "rivet_density_delta": 0.197,
+            "roughness_variance_delta": 0.131
           }
         }
       ]
     },
     "f14": {
-      "overall_score": 75.47,
+      "overall_score": 77.01,
       "grade": null,
       "sub_scores": {
-        "edge_facet_score": 87.38,
-        "micro_texture_hf_score": 61.84,
-        "material_chroma_score": 76.08,
-        "specular_lighting_score": 85.78,
-        "anisotropy_structure_score": 65.71,
-        "eoh_orientation_match_score": 89.03,
-        "hue_neutrality_score": 67.57
+        "edge_facet_score": 83.65,
+        "micro_texture_hf_score": 71.35,
+        "material_chroma_score": 74.19,
+        "specular_lighting_score": 85.46,
+        "anisotropy_structure_score": 70.09,
+        "eoh_orientation_match_score": 91.6,
+        "hue_neutrality_score": 66.59
       },
       "prescriptions": [
+        {
+          "axis": "material_chroma",
+          "severity": "HIGH",
+          "metric": "oklab_chroma_p90",
+          "render_value": 0.11683,
+          "target_median": 0.0455,
+          "target_band_p20_p80": [
+            0.03604,
+            0.06865
+          ],
+          "deficit_direction": "too_high",
+          "diagnosis": "Foreground OKLab chroma P90 (0.1168) exceeds real F-14D photo band [0.0360, 0.0687]: rendered coating reads overly saturated compared to authentic muted military paint/RAM.",
+          "target_modules": [
+            "aerospace_pbr_2k_textures.js"
+          ],
+          "parameter_deltas": {
+            "albedo_saturation_scale": 0.389
+          }
+        },
         {
           "axis": "micro_texture_hf",
           "severity": "HIGH",
           "metric": "micro_hf_ratio",
-          "render_value": 0.09517,
+          "render_value": 0.11824,
           "target_median": 0.22253,
           "target_band_p20_p80": [
             0.1715,
             0.23559
           ],
           "deficit_direction": "too_low",
-          "diagnosis": "High-frequency micro-detail ratio (0.09517, 1/f^beta=2.54) is smoother than real photographed skin (target micro_hf=0.22253, beta=2.23): boost 2K PBR micro-grain, rivet rows, and weathered roughness variance.",
+          "diagnosis": "High-frequency micro-detail ratio (0.11824, 1/f^beta=2.42) is smoother than real photographed skin (target micro_hf=0.22253, beta=2.23): boost 2K PBR micro-grain, rivet rows, and weathered roughness variance.",
           "target_modules": [
             "aerospace_pbr_2k_textures.js"
           ],
           "parameter_deltas": {
-            "rivet_density_delta": 0.293,
-            "roughness_variance_delta": 0.195
+            "rivet_density_delta": 0.25,
+            "roughness_variance_delta": 0.166
           }
         },
         {
           "axis": "anisotropy_structure",
           "severity": "MEDIUM",
           "metric": "mean_coherence",
-          "render_value": 0.85543,
+          "render_value": 0.84678,
           "target_median": 0.72412,
           "target_band_p20_p80": [
             0.66619,
             0.78102
           ],
           "deficit_direction": "too_high",
-          "diagnosis": "Structure-tensor coherence (0.8554) exceeds real photo band [0.6662, 0.7810]: procedural ribbing/UV striping reads overly uniform; break up with cross-panel seams and isotropic weathering patches.",
+          "diagnosis": "Structure-tensor coherence (0.8468) exceeds real photo band [0.6662, 0.7810]: procedural ribbing/UV striping reads overly uniform; break up with cross-panel seams and isotropic weathering patches.",
+          "target_modules": [
+            "aerospace_pbr_2k_textures.js"
+          ],
+          "parameter_deltas": {
+            "panel_normal_depth_delta": -0.1,
+            "roughness_variance_delta": 0.12
+          }
+        }
+      ]
+    },
+    "f22": {
+      "overall_score": 80.82,
+      "grade": null,
+      "sub_scores": {
+        "edge_facet_score": 77.81,
+        "micro_texture_hf_score": 71.81,
+        "material_chroma_score": 82.28,
+        "specular_lighting_score": 88.05,
+        "anisotropy_structure_score": 90.85,
+        "eoh_orientation_match_score": 92.96,
+        "hue_neutrality_score": 63.9
+      },
+      "prescriptions": [
+        {
+          "axis": "anisotropy_structure",
+          "severity": "MEDIUM",
+          "metric": "mean_coherence",
+          "render_value": 0.89303,
+          "target_median": 0.83901,
+          "target_band_p20_p80": [
+            0.79501,
+            0.88756
+          ],
+          "deficit_direction": "too_high",
+          "diagnosis": "Structure-tensor coherence (0.8930) exceeds real photo band [0.7950, 0.8876]: procedural ribbing/UV striping reads overly uniform; break up with cross-panel seams and isotropic weathering patches.",
           "target_modules": [
             "aerospace_pbr_2k_textures.js"
           ],
@@ -384,48 +438,14 @@
           "axis": "edge_facet",
           "severity": "MEDIUM",
           "metric": "edge_density_fine",
-          "render_value": 0.5964,
-          "target_median": 0.46329,
-          "target_band_p20_p80": [
-            0.34767,
-            0.56339
-          ],
-          "deficit_direction": "too_high",
-          "diagnosis": "Fine edge density (0.5964) overshoots real photo band [0.3477, 0.5634]: procedural panel seams or surface ribbing are over-embossed; soften normal bump depth.",
-          "target_modules": [
-            "aerospace_pbr_2k_textures.js"
-          ],
-          "parameter_deltas": {
-            "panel_normal_depth_delta": -0.18
-          }
-        }
-      ]
-    },
-    "f22": {
-      "overall_score": 80.96,
-      "grade": null,
-      "sub_scores": {
-        "edge_facet_score": 73.62,
-        "micro_texture_hf_score": 71.54,
-        "material_chroma_score": 84.81,
-        "specular_lighting_score": 89.34,
-        "anisotropy_structure_score": 94.07,
-        "eoh_orientation_match_score": 93.96,
-        "hue_neutrality_score": 64.41
-      },
-      "prescriptions": [
-        {
-          "axis": "edge_facet",
-          "severity": "MEDIUM",
-          "metric": "edge_density_fine",
-          "render_value": 0.37235,
+          "render_value": 0.3626,
           "target_median": 0.3202,
           "target_band_p20_p80": [
             0.31552,
             0.36057
           ],
           "deficit_direction": "too_high",
-          "diagnosis": "Fine edge density (0.3724) overshoots real photo band [0.3155, 0.3606]: procedural panel seams or surface ribbing are over-embossed; soften normal bump depth.",
+          "diagnosis": "Fine edge density (0.3626) overshoots real photo band [0.3155, 0.3606]: procedural panel seams or surface ribbing are over-embossed; soften normal bump depth.",
           "target_modules": [
             "aerospace_pbr_2k_textures.js"
           ],
@@ -437,39 +457,19 @@
           "axis": "material_chroma",
           "severity": "MEDIUM",
           "metric": "oklab_chroma_p90",
-          "render_value": 0.09252,
+          "render_value": 0.09606,
           "target_median": 0.07038,
           "target_band_p20_p80": [
             0.05885,
             0.08959
           ],
           "deficit_direction": "too_high",
-          "diagnosis": "Foreground OKLab chroma P90 (0.0925) exceeds real F-22A photo band [0.0588, 0.0896]: rendered coating reads overly saturated compared to authentic muted military paint/RAM. Noticeable blue/cool color cast (OKLab b* shifted negative).",
+          "diagnosis": "Foreground OKLab chroma P90 (0.0961) exceeds real F-22A photo band [0.0588, 0.0896]: rendered coating reads overly saturated compared to authentic muted military paint/RAM. Noticeable blue/cool color cast (OKLab b* shifted negative).",
           "target_modules": [
             "aerospace_pbr_2k_textures.js"
           ],
           "parameter_deltas": {
-            "albedo_saturation_scale": 0.761
-          }
-        },
-        {
-          "axis": "micro_texture_hf",
-          "severity": "MEDIUM",
-          "metric": "micro_hf_ratio",
-          "render_value": 0.1258,
-          "target_median": 0.16382,
-          "target_band_p20_p80": [
-            0.13108,
-            0.21664
-          ],
-          "deficit_direction": "too_low",
-          "diagnosis": "High-frequency micro-detail ratio (0.12580, 1/f^beta=2.49) is smoother than real photographed skin (target micro_hf=0.16382, beta=2.30): boost 2K PBR micro-grain, rivet rows, and weathered roughness variance.",
-          "target_modules": [
-            "aerospace_pbr_2k_textures.js"
-          ],
-          "parameter_deltas": {
-            "rivet_density_delta": 0.157,
-            "roughness_variance_delta": 0.105
+            "albedo_saturation_scale": 0.733
           }
         }
       ]
@@ -479,7 +479,7 @@
     "executed": true,
     "exit_code": 0,
     "passed": true,
-    "stdout": "=== FORZA-RATCHET (Rust + HumanLang Persistent Enforcement Engine) ===\nContract : Teleion 10X Forza Real-CAD Aerospace & 10-Channel Beyond-Forza PBR Cinema\nTarget   : $REPO_ROOT/aerospace_3d/Teleion-10X-Forza-Cinema-Studio.html (26168 bytes, source H=5.287 bits/byte)\nRenders  : 5 verified renders (mean Shannon H=7.998 bits/byte)\nPolicy   : max_passes=12 | rollback_on_regression=true\n  [PASS] REQUIRE min_scene_vertices         >= 350000   (measured 1152323.000)\n  [PASS] REQUIRE min_pbr_channels           >= 10       (measured 10.000)\n  [PASS] REQUIRE min_texture_resolution     >= 2048     (measured 2048.000)\n  [PASS] REQUIRE min_shannon_entropy_bits   >= 6.0      (measured 7.998)\n  [PASS] REQUIRE min_edge_density           >= 0.14     (measured 0.468)\n  [PASS] REQUIRE min_macro_renders          >= 3        (measured 5.000)\n  [PASS] REQUIRE roughness_map              == true     (measured 1.000)\n  [PASS] REQUIRE normal_map                 == true     (measured 1.000)\n  [PASS] REQUIRE metalness_map              == true     (measured 1.000)\n  [PASS] REQUIRE ao_or_cavity_map           == true     (measured 1.000)\n  [PASS] REQUIRE bump_or_height_map         == true     (measured 1.000)\n  [PASS] REQUIRE clearcoat_map              == true     (measured 1.000)\n  [PASS] REQUIRE emissive_map               == true     (measured 1.000)\n  [PASS] REQUIRE env_pmrem                  == true     (measured 1.000)\n  [PASS] REQUIRE micro_detail_normal        == true     (measured 1.000)\n  [PASS] REQUIRE sheen_or_anisotropy        == true     (measured 1.000)\n  [PASS] REQUIRE gpu_leadr_dfdx_dfdy        == true     (measured 1.000)\n  [PASS] REQUIRE aces_filmic                == true     (measured 1.000)\n  [PASS] BAN     dumb_box_pattern           == 0        (measured 0.000)\n  [PASS] BAN     flat_shading               == 0        (measured 0.000)\n  [PASS] BAN     albedo_only_materials      == 0        (measured 0.000)\n--------------------------------------------------------------------\nRATCHET SCORE: 100.0/100 (21/21 rules passed) | Regression: false\nRATCHET LOCKED PASS: Ready for promotion!",
+    "stdout": "=== FORZA-RATCHET (Rust + HumanLang Persistent Enforcement Engine) ===\nContract : Teleion 10X Forza Real-CAD Aerospace & 10-Channel Beyond-Forza PBR Cinema\nTarget   : $REPO_ROOT/aerospace_3d/Teleion-10X-Forza-Cinema-Studio.html (26220 bytes, source H=5.287 bits/byte)\nRenders  : 5 verified renders (mean Shannon H=7.998 bits/byte)\nPolicy   : max_passes=12 | rollback_on_regression=true\n  [PASS] REQUIRE min_scene_vertices         >= 350000   (measured 1467315.000)\n  [PASS] REQUIRE min_pbr_channels           >= 10       (measured 10.000)\n  [PASS] REQUIRE min_texture_resolution     >= 2048     (measured 2048.000)\n  [PASS] REQUIRE min_shannon_entropy_bits   >= 6.0      (measured 7.998)\n  [PASS] REQUIRE min_edge_density           >= 0.14     (measured 0.436)\n  [PASS] REQUIRE min_macro_renders          >= 3        (measured 5.000)\n  [PASS] REQUIRE roughness_map              == true     (measured 1.000)\n  [PASS] REQUIRE normal_map                 == true     (measured 1.000)\n  [PASS] REQUIRE metalness_map              == true     (measured 1.000)\n  [PASS] REQUIRE ao_or_cavity_map           == true     (measured 1.000)\n  [PASS] REQUIRE bump_or_height_map         == true     (measured 1.000)\n  [PASS] REQUIRE clearcoat_map              == true     (measured 1.000)\n  [PASS] REQUIRE emissive_map               == true     (measured 1.000)\n  [PASS] REQUIRE env_pmrem                  == true     (measured 1.000)\n  [PASS] REQUIRE micro_detail_normal        == true     (measured 1.000)\n  [PASS] REQUIRE sheen_or_anisotropy        == true     (measured 1.000)\n  [PASS] REQUIRE gpu_leadr_dfdx_dfdy        == true     (measured 1.000)\n  [PASS] REQUIRE aces_filmic                == true     (measured 1.000)\n  [PASS] BAN     dumb_box_pattern           == 0        (measured 0.000)\n  [PASS] BAN     flat_shading               == 0        (measured 0.000)\n  [PASS] BAN     albedo_only_materials      == 0        (measured 0.000)\n--------------------------------------------------------------------\nRATCHET SCORE: 100.0/100 (21/21 rules passed) | Regression: false\nRATCHET LOCKED PASS: Ready for promotion!",
     "stderr": ""
   }
 }

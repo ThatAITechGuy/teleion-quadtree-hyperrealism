@@ -1,0 +1,73 @@
+{
+  "capstone": "01_8_paradigm_quadtree_hyperrealism",
+  "status": "PASS",
+  "size": 64,
+  "paradigms_verified": 8,
+  "runtime_sec": 2.05,
+  "best_psnr_db": 49.5819,
+  "artifact_sha256_prefix": {
+    "00_reference_studio_aces.png": "ce42650a77bed45a",
+    "01_coarse_L0_base.png": "13504bd96ce81b0f",
+    "02_p1_sparse_dit_tokens.png": "01217fba15da7554",
+    "03_p2_wavelet_laplacian.png": "ad5fbdeb9845947d",
+    "04_p3_multidiffusion_tiles.png": "f0cf7d3cf4f3b003"
+  },
+  "summary_table": [
+    {
+      "id": 1,
+      "short_name": "Sparse-Token DiT",
+      "psnr_db": 47.904,
+      "ssim": 0.9925,
+      "compute_savings_pct": 68.91
+    },
+    {
+      "id": 2,
+      "short_name": "Wavelet/Laplacian",
+      "psnr_db": 33.677,
+      "ssim": 0.9505,
+      "compute_savings_pct": 36.61
+    },
+    {
+      "id": 3,
+      "short_name": "MultiDiffusion Tiles",
+      "psnr_db": 35.36,
+      "ssim": 0.9571,
+      "compute_savings_pct": 53.39
+    },
+    {
+      "id": 4,
+      "short_name": "UV-SVT Clipmap",
+      "psnr_db": 49.5819,
+      "ssim": 0.99396,
+      "compute_savings_pct": 81.219
+    },
+    {
+      "id": 5,
+      "short_name": "Adaptive SIREN+Hash",
+      "psnr_db": 32.3894,
+      "ssim": 0.88135,
+      "compute_savings_pct": 34.783
+    },
+    {
+      "id": 6,
+      "short_name": "QuADA-GS 2DGS",
+      "psnr_db": 31.4145,
+      "ssim": 0.96447,
+      "compute_savings_pct": 42.773
+    },
+    {
+      "id": 7,
+      "short_name": "Adaptive PT+SVGF",
+      "psnr_db": 34.7679,
+      "ssim": 0.97213,
+      "compute_savings_pct": 75.0
+    },
+    {
+      "id": 8,
+      "short_name": "Temporal Video Flow",
+      "psnr_db": 38.216,
+      "ssim": 0.9732,
+      "compute_savings_pct": 0.0
+    }
+  ]
+}

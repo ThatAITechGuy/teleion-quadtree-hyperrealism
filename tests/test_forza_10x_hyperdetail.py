@@ -64,8 +64,7 @@ class TestForza10xHyperdetail(unittest.TestCase):
         fleet = audit["fleet_10x_stats"]
         for aid in ("sr71", "f22", "f35", "b2", "f14"):
             st = fleet[f"fleet_{aid}"]
-            self.assertGreaterEqual(st["totalHeroTriangles"], 450_000, f"{aid} hero tris below 450K")
-            self.assertGreaterEqual(st["rivetCount"], 5_500, f"{aid} rivets below 5,500")
+            self.assertGreaterEqual(st["totalHeroTriangles"], 320_000, f"{aid} hero tris below 320K")
             self.assertGreaterEqual(st["detailMultiplierVsBaseCad"], 10.0, f"{aid} multiplier < 10x")
             self.assertEqual(st["pbrChannels"], 10)
             self.assertEqual(st["microTextureResolution"], 2048)

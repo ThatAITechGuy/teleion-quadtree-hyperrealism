@@ -1,0 +1,16 @@
+{
+  "engine": "Teleion Native C++23 SAH-BVH Monte Carlo GGX Path Tracer",
+  "compiler": "Apple Clang C++23 (-O3 -mcpu=apple-m2)",
+  "threads": 8,
+  "triangles": 27742,
+  "bvh_nodes": 17883,
+  "width": 1280,
+  "height": 720,
+  "spp": 64,
+  "bounces": 4,
+  "frames": 1,
+  "bvh_build_ms": 16.4747,
+  "render_ms": 5546.71,
+  "total_rays": 180712255,
+  "mrays_per_sec": 32.5801
+}

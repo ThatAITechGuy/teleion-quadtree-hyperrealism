@@ -1,0 +1,170 @@
+{
+  "engine": "Teleion Semantic Embedding Region Selection & Transformation Engine",
+  "plate_resolution": "96x96",
+  "embedding_dim": 8,
+  "region_count": 7,
+  "runtime_seconds": 0.6523,
+  "region_selection_metrics": {
+    "face_skin": {
+      "coverage_pct": 9.63,
+      "mean_cosine_selected": 0.9768,
+      "boundary_softness_ratio": 0.1243,
+      "soft_dice_vs_gt": 0.947
+    },
+    "eyes_iris": {
+      "coverage_pct": 0.67,
+      "mean_cosine_selected": 0.9304,
+      "boundary_softness_ratio": 0.3721,
+      "soft_dice_vs_gt": 0.8692
+    },
+    "lips": {
+      "coverage_pct": 0.5,
+      "mean_cosine_selected": 0.9205,
+      "boundary_softness_ratio": 0.4138,
+      "soft_dice_vs_gt": 0.8756
+    },
+    "hair": {
+      "coverage_pct": 16.0,
+      "mean_cosine_selected": 0.9922,
+      "boundary_softness_ratio": 0.0464,
+      "soft_dice_vs_gt": 0.9722
+    },
+    "upper_garment": {
+      "coverage_pct": 24.72,
+      "mean_cosine_selected": 0.9909,
+      "boundary_softness_ratio": 0.0545,
+      "soft_dice_vs_gt": 0.9772
+    },
+    "metallic_trim": {
+      "coverage_pct": 1.99,
+      "mean_cosine_selected": 0.9185,
+      "boundary_softness_ratio": 0.4174,
+      "soft_dice_vs_gt": 0.8294
+    },
+    "studio_backdrop": {
+      "coverage_pct": 45.46,
+      "mean_cosine_selected": 0.9961,
+      "boundary_softness_ratio": 0.022,
+      "soft_dice_vs_gt": 0.9848
+    }
+  },
+  "transformations": {
+    "1_luma_preserving_recolor": {
+      "upper_garment_emerald": {
+        "luminance_fold_correlation": 1.0,
+        "unmasked_skin_leakage": 0.0,
+        "mean_oklab_chroma_shift": 0.0854,
+        "seam_gradient_ratio": 1.0
+      },
+      "hair_auburn": {
+        "luminance_fold_correlation": 1.0,
+        "unmasked_skin_leakage": 0.000357,
+        "mean_oklab_chroma_shift": 0.0627,
+        "seam_gradient_ratio": 1.0
+      },
+      "eyes_iris_sapphire": {
+        "luminance_fold_correlation": 1.0,
+        "unmasked_skin_leakage": 0.000776,
+        "mean_oklab_chroma_shift": 0.0662,
+        "seam_gradient_ratio": 1.0
+      }
+    },
+    "2_material_fabric_swap": {
+      "emerald_silk_satin": {
+        "material": "emerald_silk_satin",
+        "irradiance_fold_correlation": 0.94706,
+        "unmasked_skin_leakage": 0.0,
+        "micro_texture_hf_ratio": 1.2442,
+        "seam_gradient_ratio": 1.3061
+      },
+      "carbon_twill": {
+        "material": "carbon_twill",
+        "irradiance_fold_correlation": 0.91805,
+        "unmasked_skin_leakage": 0.0,
+        "micro_texture_hf_ratio": 2.7248,
+        "seam_gradient_ratio": 1.4654
+      },
+      "crimson_velvet": {
+        "material": "crimson_velvet",
+        "irradiance_fold_correlation": 0.97509,
+        "unmasked_skin_leakage": 0.0,
+        "micro_texture_hf_ratio": 1.376,
+        "seam_gradient_ratio": 2.1652
+      },
+      "brushed_leather": {
+        "material": "brushed_leather",
+        "irradiance_fold_correlation": 0.96901,
+        "unmasked_skin_leakage": 0.0,
+        "micro_texture_hf_ratio": 1.637,
+        "seam_gradient_ratio": 1.3721
+      }
+    },
+    "3_ic_light_foreground_relight": {
+      "key_azimuth_deg": 48.0,
+      "key_kelvin": 3600.0,
+      "rim_kelvin": 7600.0,
+      "normal_lighting_consistency": 0.94941,
+      "shadow_falloff_monotonicity": 1.0,
+      "subject_garment_harmonization": 0.97223,
+      "lit_to_shadow_ratio": 2.35
+    },
+    "4_face_micro_detail_quadtree": {
+      "quadtree_leaf_count": 156,
+      "balance_2_to_1_violations": 0,
+      "face_deep_leaf_share_pct": 85.42,
+      "backdrop_compute_saved_pct": 93.23,
+      "backdrop_pixel_delta": 0.0,
+      "face_psnr_waxy_db": 29.21,
+      "face_psnr_restored_db": 46.48,
+      "face_psnr_gain_db": 17.27,
+      "face_hf_detail_recovery_ratio": 1.863
+    },
+    "5_consented_warmth_identity_guard": {
+      "consented_standard": {
+        "identity_lock_pct": 98.983,
+        "face_ssim": 0.99984,
+        "landmark_grad_cosine": 0.99995,
+        "mean_chroma_drift": 0.01326,
+        "guard_triggered": false,
+        "effective_transfer_scale": 1.0,
+        "unmasked_leakage": 0.0
+      },
+      "adversarial_overdrive_guarded": {
+        "identity_lock_pct": 96.397,
+        "face_ssim": 0.9977,
+        "landmark_grad_cosine": 0.99921,
+        "mean_chroma_drift": 0.04568,
+        "guard_triggered": true,
+        "effective_transfer_scale": 0.3844,
+        "unmasked_leakage": 0.0
+      }
+    },
+    "6_fold_preserving_clothing_swap": {
+      "tailored_pinstripe_navy": {
+        "pattern": "tailored_pinstripe_navy",
+        "fold_preservation_corr": 0.94954,
+        "intrinsic_shading_corr": 0.99994,
+        "unmasked_leakage": 0.0,
+        "seam_gradient_ratio": 1.3019
+      },
+      "emerald_jacquard": {
+        "pattern": "emerald_jacquard",
+        "fold_preservation_corr": 0.96495,
+        "intrinsic_shading_corr": 0.99993,
+        "unmasked_leakage": 0.0,
+        "seam_gradient_ratio": 1.2744
+      }
+    }
+  },
+  "quality_gates": {
+    "recolor_skin_leakage_lt_0_002": true,
+    "recolor_fold_corr_gt_0_96": true,
+    "material_skin_leakage_lt_0_002": true,
+    "ic_light_normal_consistency_gt_0_92": true,
+    "face_quadtree_zero_2to1_violations": true,
+    "face_quadtree_backdrop_untouched": true,
+    "identity_lock_ge_95_pct": true,
+    "clothing_swap_fold_corr_gt_0_94": true,
+    "clothing_swap_leakage_lt_0_002": true
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "engine": "Teleion Native Rust SAH-BVH Spectral GGX + Airy Thin-Film Ray Tracer",
+  "compiler": "rustc 1.100 (release, opt-level=3, LTO=fat)",
+  "threads": 8,
+  "triangles": 27742,
+  "bvh_nodes": 17883,
+  "width": 1280,
+  "height": 720,
+  "spp": 64,
+  "bounces": 4,
+  "bvh_build_ms": 22.671,
+  "render_ms": 10291.314,
+  "total_rays": 183580846,
+  "mrays_per_sec": 17.838
+}
