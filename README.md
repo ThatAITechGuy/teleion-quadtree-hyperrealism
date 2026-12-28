@@ -1,6 +1,6 @@
 # Teleion Beyond-Forza, Real-CAD 3D + 2.5D Photometric Relief, Adaptive Quadtree/Octree & Research Brain Lab
 
-> **Zero-Dependency Research & Graphics Suite · 15 Live Offline Studios + 6 Native Compiled/GPU Engines (C++23 SAH-BVH `32.58 Mrays/s`, Rust 2021 Spectral Airy Thin-Film `17.84 Mrays/s`, Apple M2 Metal GPU Compute `120.2M` rays, Blender 5.3.1 C++ Cycles Metal GPU + OIDN + AgX, Godot 4.8 Metal 4.0 Forward+, Go 1.27 CSP Goroutine BVH) + C#/Zig/Blood Paradigms + 1-Click Google Colab OptiX GPU Notebook + AI Macro Material Reference Plates · 100% Flush Aerospace Skins (`0` crazy protruding rivets) · 15 Verified HD MP4 Videos · 260 Real Gov Photos + 65.7 Min Video Motion Corpus · 3,057-Asset Open Lake · 42-Paper arXiv/SIGGRAPH Research Brain · 6 One-Command Capstones.**
+> **Zero-Dependency Research & Graphics Suite · 16 Live Offline Studios + 6 Native Compiled/GPU Engines (C++23 SAH-BVH `32.58 Mrays/s`, Rust 2021 Spectral Airy Thin-Film `17.84 Mrays/s`, Apple M2 Metal GPU Compute `120.2M` rays, Blender 5.3.1 C++ Cycles Metal GPU + OIDN + AgX, Godot 4.8 Metal 4.0 Forward+, Go 1.27 CSP Goroutine BVH) + 11 Real-CAD Aircraft + 3 Official NASA Spacecraft + 3 Khronos PBR Studio Heroes + First-Principles vs. Analogy Vector-Math Proofs + C#/Zig/Blood Paradigms + 1-Click Google Colab OptiX GPU Notebook + AI Macro Material Reference Plates · 100% Flush Skins (`0` crazy protruding rivets) · 16 Verified HD MP4 Videos · 283+ Real Gov Photos + 65.7 Min Video Motion Corpus · 3,057-Asset Open Lake · 42-Paper arXiv/SIGGRAPH Research Brain · 6 One-Command Capstones.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-38bdf8.svg)](LICENSE)
 [![Live Interactive Studios](https://img.shields.io/badge/Live_Demo-15_Studios_%2B_7_Engines-34d399.svg)](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/)
@@ -34,6 +34,31 @@ Explore the interactive split-wipe comparator at [**Native-MultiEngine-Showdown.
   <tr>
     <td><img src="media/reference_plates/ai_macro_sr71_titanium_ref.jpg" alt="AI Macro SR-71A Beta-Titanium Flush Seam Reference" /><br><sub><b>AI Macro Ref Plate (SR-71A):</b> Corrugated beta-titanium flush countersunk seam &amp; Mach-3 heat-blued oxide sheen</sub></td>
     <td><img src="media/reference_plates/ai_macro_f22_haveglass_ref.jpg" alt="AI Macro F-22A Have Glass V Sawtooth Seam Reference" /><br><sub><b>AI Macro Ref Plate (F-22A):</b> Zero-rivet Have Glass V sawtooth RAM seam &amp; gold-ITO canopy iridescence</sub></td>
+  </tr>
+</table>
+
+---
+
+## Expanded 11-Jet Fleet, Official NASA Spacecraft & Khronos PBR Studio Masterpieces (Apple M2 Metal GPU Cycles)
+
+Launch the interactive 13-model offline showroom at [**Teleion-Expanded-Fleet-And-NASA-Showroom.html**](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/aerospace_3d/Teleion-Expanded-Fleet-And-NASA-Showroom.html) and read the verified vector-calculus & physics monograph [`docs/FIRST_PRINCIPLES_ANALOGY_VECTOR_MATH_AND_ALTERNATIVES_BIBLE.md`](docs/FIRST_PRINCIPLES_ANALOGY_VECTOR_MATH_AND_ALTERNATIVES_BIBLE.md) ([`first_principles_and_analogy_math_lab.py`](research_brain/first_principles_and_analogy_math_lab.py)):
+
+<table>
+  <tr>
+    <td><img src="media/images/40_cycles_metal_p51d_mustang.png" alt="P-51D Bare Aluminum Mustang" /><br><sub><b>P-51D-25NA Mustang:</b> Anisotropic brushed bare Alclad aluminum (<code>36.77×</code> NDF lobe contrast)</sub></td>
+    <td><img src="media/images/41_cycles_metal_concorde.png" alt="Concorde Supersonic Airliner" /><br><sub><b>Concorde:</b> Mach-2.04 thermal ceramic white clearcoat (<code>Coat 0.85</code>) &amp; ogival delta</sub></td>
+  </tr>
+  <tr>
+    <td><img src="media/images/39_cycles_metal_f15c_eagle.png" alt="F-15C Eagle" /><br><sub><b>F-15C Eagle:</b> Real FlightGear CAD twin-tail fuselage &amp; Fresnel bubble canopy</sub></td>
+    <td><img src="media/images/45_cycles_metal_3ship_heritage_formation.png" alt="3-Ship Heritage Flight Formation" /><br><sub><b>3-Ship Heritage Flight:</b> SR-71A + F-15C + P-51D path-traced together in Cycles Metal</sub></td>
+  </tr>
+  <tr>
+    <td><img src="media/images/46_cycles_metal_nasa_jwst.png" alt="NASA James Webb Space Telescope" /><br><sub><b>NASA JWST (Public Domain):</b> 18 gold hexagonal beryllium mirrors &amp; 5-layer Kapton sunshield</sub></td>
+    <td><img src="media/images/48_cycles_metal_nasa_perseverance.png" alt="NASA Mars 2020 Perseverance Rover" /><br><sub><b>NASA Mars 2020 Perseverance:</b> Official JPL CAD on procedural Jezero Crater Martian dust</sub></td>
+  </tr>
+  <tr>
+    <td><img src="media/images/49_cycles_metal_khronos_supercar.png" alt="Khronos Clearcoat Supercar" /><br><sub><b>Khronos Supercar (`CarConcept`):</b> Multi-layer crimson metallic flake clearcoat &amp; drilled ceramic rotors</sub></td>
+    <td><img src="media/images/51_cycles_metal_khronos_dragon_dispersion.png" alt="Khronos Chromatic Dispersion Crystal Dragon" /><br><sub><b>Khronos Crystal Dragon:</b> 12-bounce refractive glass + Cauchy RGB optical dispersion (`0.569°` spread)</sub></td>
   </tr>
 </table>
 
@@ -98,10 +123,11 @@ Instead of relying solely on hand-coded procedural tubes (which scored `67.99/10
 
 ---
 
-## Launch All 15 Live Offline Interactive Browser Studios, Native Showdown & Playable 3D Games (Zero CDN)
+## Launch All 16 Live Offline Interactive Browser Studios, Native Showdown & Playable 3D Games (Zero CDN)
 
 | # | Studio / Game | Live GitHub Pages Demo | Key Capabilities |
 |---:|---|---|---|
+| **-2** | **Expanded 11-Jet + NASA 3D Showroom (NEW)** | [**Teleion-Expanded-Fleet-And-NASA-Showroom.html**](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/aerospace_3d/Teleion-Expanded-Fleet-And-NASA-Showroom.html) | Interactive offline WebGL2 showroom with all **11 Real-CAD Jets** (`P-51D`, `Concorde`, `F-15C`, `A-10C`, `B-1B`, `V-22` + stealth fleet) + official **NASA JWST &amp; Apollo LM** + live CC0 HDRIs &amp; flush finish overrides |
 | **-1** | **7-Engine Native 3D Showdown (NEW)** | [**Native-MultiEngine-Showdown.html**](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/Native-MultiEngine-Showdown.html) | Interactive split-wipe across Blender 5.3 Cycles Metal GPU, C++23 SAH-BVH (`32.58 Mrays/s`), Rust 2021 Spectral Airy, Apple M2 Metal GPU, Godot 4.8 Metal 4.0, Go 1.27 CSP &amp; WebGL2 10X Flush + AI macro plates &amp; Colab OptiX GPU notebook |
 | **0** | **10X Flush Hyperdetail Cinema Studio (NEW)** | [**Teleion-10X-Forza-Cinema-Studio.html**](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/aerospace_3d/Teleion-10X-Forza-Cinema-Studio.html) | `481K–492K` smooth flush PN-subdivided CAD tris (`0` raised rivets), 3D cockpits + 24-petal nozzles + Mach-shock afterburners, 10-Ch Beyond-Forza PBR + CC0 HDRI, Nimitz Carrier / Alpine Canyon / 85k ft Stratosphere, Rust `forza-ratchet` **`100.0/100`** |
 | **1** | **Real-CAD 3D + 2.5D Relief Showroom** | [**Teleion-RealCAD-25D-Matched-Showroom.html**](https://thataitechguy.github.io/teleion-quadtree-hyperrealism/aerospace_3d/Teleion-RealCAD-25D-Matched-Showroom.html) | All 5 real FlightGear CAD `.glb` jets, dual-view Top+Side 2.5D photometric projection, `sr71_25d_relief_guide.glb`, real CC0 Poly Haven `.hdr` skies & Nimitz Carrier / Canyon worlds |
@@ -120,11 +146,12 @@ Instead of relying solely on hand-coded procedural tubes (which scored `67.99/10
 
 ---
 
-## Watch All 15 Native Path-Traced, Full-3D & Studio HD MP4 Videos (Zero Robotic TTS · `0 Blocks / 0 Warns`)
+## Watch All 16 Native Path-Traced, Full-3D & Studio HD MP4 Videos (Zero Robotic TTS · `0 Blocks / 0 Warns`)
 
 | # | Video Title | HD MP4 | Preview / Poster |
 |---:|---|---|---|
-| **1** | **Native C++23 SAH-BVH Path-Traced SR-71A Film (NEW · `3.51B` Rays)** | [`native_01_cpp23_bvh_pathtraced_sr71.mp4`](media/videos/native_01_cpp23_bvh_pathtraced_sr71.mp4) | [`still.png`](media/images/31_native_cpp23_pathtraced_sr71.png) |
+| **1** | **Expanded Fleet, NASA JWST &amp; Supercar Cycles Metal GPU Film (NEW)** | [`native_03_expanded_fleet_and_nasa_cycles_metal.mp4`](media/videos/native_03_expanded_fleet_and_nasa_cycles_metal.mp4) | [`still.png`](media/images/49_cycles_metal_khronos_supercar.png) |
+| **2** | **Native C++23 SAH-BVH Path-Traced SR-71A Film (`3.51B` Rays)** | [`native_01_cpp23_bvh_pathtraced_sr71.mp4`](media/videos/native_01_cpp23_bvh_pathtraced_sr71.mp4) | [`still.png`](media/images/31_native_cpp23_pathtraced_sr71.png) |
 | **2** | **Blender 5.3.1 C++ Cycles Apple Metal GPU Path-Traced Film (NEW)** | [`native_02_blender_cycles_metal_pathtraced.mp4`](media/videos/native_02_blender_cycles_metal_pathtraced.mp4) | [`still.png`](media/images/35_native_blender_cycles_metal_sr71.png) |
 | **3** | **10X Flush Multi-Shot 6-DOF Aerospace Cinema (NEW · `0` Crazy Rivets)** | [`3d_flight_05_10x_forza_hyperdetail_cinema.mp4`](media/videos/3d_flight_05_10x_forza_hyperdetail_cinema.mp4) | [`preview.gif`](media/videos/3d_flight_05_10x_forza_preview.gif) |
 | **4** | **10X Forza Cinema 3D Upgraded 4-Scene Reel (NEW · up to `1.64M` tris)** | [`3d_scene_05_10x_forza_cinema_reel.mp4`](media/videos/3d_scene_05_10x_forza_cinema_reel.mp4) | [`preview.gif`](media/videos/3d_scene_05_10x_forza_cinema_preview.gif) |
@@ -179,7 +206,8 @@ python3 -m http.server 8765
 ```
 
 ### Deep Engineering Monographs (`docs/`) & Portable Rules/Skills
-- [`POLYGLOT_LANGUAGES_COLAB_AND_AI_REFERENCE_ARCHITECTURE.md`](docs/POLYGLOT_LANGUAGES_COLAB_AND_AI_REFERENCE_ARCHITECTURE.md) *(NEW — 7-Engine Benchmarks, C#/Zig/Blood Paradigms, Colab OptiX GPU & AI Macro Material Plates)*
+- [`FIRST_PRINCIPLES_ANALOGY_VECTOR_MATH_AND_ALTERNATIVES_BIBLE.md`](docs/FIRST_PRINCIPLES_ANALOGY_VECTOR_MATH_AND_ALTERNATIVES_BIBLE.md) *(NEW — First Principles vs. Analogy, Reflective vs. Additive Energy Proofs, Quaternion RNM, Anisotropic TBN, Cauchy/Airy Wave Optics & Real-CAD SAH-BVH)*
+- [`POLYGLOT_LANGUAGES_COLAB_AND_AI_REFERENCE_ARCHITECTURE.md`](docs/POLYGLOT_LANGUAGES_COLAB_AND_AI_REFERENCE_ARCHITECTURE.md) *(7-Engine Benchmarks, C#/Zig/Blood Paradigms, Colab OptiX GPU & AI Macro Material Plates)*
 - [`BEYOND_FORZA_20MB_KVCACHE_MOE_FLUIDS_AND_ARXIV_SYNTHESIS.md`](docs/BEYOND_FORZA_20MB_KVCACHE_MOE_FLUIDS_AND_ARXIV_SYNTHESIS.md)
 - [`FORZA_10MB_THREEJS_AND_OPEN_ASSET_LAKE_ARCHITECTURE.md`](docs/FORZA_10MB_THREEJS_AND_OPEN_ASSET_LAKE_ARCHITECTURE.md)
 - [`REAL_PHOTO_REFERENCE_SETPOINT_HARNESS_GUIDE.md`](docs/REAL_PHOTO_REFERENCE_SETPOINT_HARNESS_GUIDE.md)

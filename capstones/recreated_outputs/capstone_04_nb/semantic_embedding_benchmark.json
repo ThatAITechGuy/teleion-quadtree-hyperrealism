@@ -3,7 +3,7 @@
   "plate_resolution": "96x96",
   "embedding_dim": 8,
   "region_count": 7,
-  "runtime_seconds": 0.6523,
+  "runtime_seconds": 0.6589,
   "region_selection_metrics": {
     "face_skin": {
       "coverage_pct": 9.63,

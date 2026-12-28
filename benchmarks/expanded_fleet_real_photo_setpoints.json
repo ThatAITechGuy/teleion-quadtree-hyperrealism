@@ -1,0 +1,3223 @@
+{
+  "schema": "teleion-expanded-fleet-real-photo-setpoints/1.0",
+  "aircraft_count": 6,
+  "aircraft_setpoints": {
+    "f15c": {
+      "aircraft_id": "f15c",
+      "designation": "F-15C",
+      "name": "McDonnell Douglas F-15C Eagle",
+      "photo_count": 3,
+      "meets_min_n3_quorum": true,
+      "tolerance_band_percentiles": [
+        20,
+        80
+      ],
+      "targets": {
+        "edge_density_fine": {
+          "median": 0.52506,
+          "p20": 0.32894,
+          "p80": 0.52591,
+          "iqr": 0.16414,
+          "mean": 0.41657,
+          "std": 0.15442,
+          "min": 0.19819,
+          "max": 0.52647
+        },
+        "edge_density_coarse": {
+          "median": 0.7155,
+          "p20": 0.50993,
+          "p80": 0.73022,
+          "iqr": 0.18358,
+          "mean": 0.60948,
+          "std": 0.16759,
+          "min": 0.37289,
+          "max": 0.74004
+        },
+        "crease_ridge_energy_frac": {
+          "median": 0.20663,
+          "p20": 0.20254,
+          "p80": 0.29371,
+          "iqr": 0.07597,
+          "mean": 0.25274,
+          "std": 0.07008,
+          "min": 0.19982,
+          "max": 0.35176
+        },
+        "corner_density": {
+          "median": 0.29922,
+          "p20": 0.1417,
+          "p80": 0.33383,
+          "iqr": 0.16011,
+          "mean": 0.23094,
+          "std": 0.13936,
+          "min": 0.03669,
+          "max": 0.35691
+        },
+        "eoh_entropy_bits": {
+          "median": 2.9596,
+          "p20": 2.74396,
+          "p80": 2.9791,
+          "iqr": 0.19595,
+          "mean": 2.85063,
+          "std": 0.17758,
+          "min": 2.6002,
+          "max": 2.9921
+        },
+        "spectral_band_low": {
+          "median": 0.44698,
+          "p20": 0.36722,
+          "p80": 0.66919,
+          "iqr": 0.25164,
+          "mean": 0.52612,
+          "std": 0.21295,
+          "min": 0.31405,
+          "max": 0.81733
+        },
+        "spectral_band_mid": {
+          "median": 0.41514,
+          "p20": 0.25682,
+          "p80": 0.44621,
+          "iqr": 0.15783,
+          "mean": 0.34445,
+          "std": 0.13822,
+          "min": 0.15127,
+          "max": 0.46693
+        },
+        "spectral_band_high": {
+          "median": 0.13787,
+          "p20": 0.07399,
+          "p80": 0.18655,
+          "iqr": 0.0938,
+          "mean": 0.12943,
+          "std": 0.07682,
+          "min": 0.0314,
+          "max": 0.21901
+        },
+        "micro_hf_ratio": {
+          "median": 0.15992,
+          "p20": 0.08341,
+          "p80": 0.23223,
+          "iqr": 0.12401,
+          "mean": 0.15759,
+          "std": 0.10127,
+          "min": 0.03241,
+          "max": 0.28043
+        },
+        "spectral_beta": {
+          "median": 2.483,
+          "p20": 2.2538,
+          "p80": 2.7521,
+          "iqr": 0.41525,
+          "mean": 2.50517,
+          "std": 0.33941,
+          "min": 2.101,
+          "max": 2.9315
+        },
+        "mean_coherence": {
+          "median": 0.79731,
+          "p20": 0.78927,
+          "p80": 0.86527,
+          "iqr": 0.06333,
+          "mean": 0.8306,
+          "std": 0.05682,
+          "min": 0.78391,
+          "max": 0.91058
+        },
+        "oklab_L_median": {
+          "median": 0.44637,
+          "p20": 0.37934,
+          "p80": 0.52573,
+          "iqr": 0.12199,
+          "mean": 0.45322,
+          "std": 0.09973,
+          "min": 0.33465,
+          "max": 0.57864
+        },
+        "oklab_L_iqr": {
+          "median": 0.49492,
+          "p20": 0.33668,
+          "p80": 0.53903,
+          "iqr": 0.16862,
+          "mean": 0.43152,
+          "std": 0.1448,
+          "min": 0.23119,
+          "max": 0.56844
+        },
+        "oklab_chroma_median": {
+          "median": 0.02807,
+          "p20": 0.01767,
+          "p80": 0.02888,
+          "iqr": 0.00934,
+          "mean": 0.02274,
+          "std": 0.00851,
+          "min": 0.01073,
+          "max": 0.02942
+        },
+        "oklab_chroma_p90": {
+          "median": 0.06252,
+          "p20": 0.04513,
+          "p80": 0.10073,
+          "iqr": 0.04633,
+          "mean": 0.07409,
+          "std": 0.0387,
+          "min": 0.03354,
+          "max": 0.1262
+        },
+        "saturation_ratio_p90": {
+          "median": 0.10217,
+          "p20": 0.09553,
+          "p80": 0.14275,
+          "iqr": 0.03935,
+          "mean": 0.12103,
+          "std": 0.03479,
+          "min": 0.09111,
+          "max": 0.16981
+        },
+        "oklab_a_median": {
+          "median": 0.00215,
+          "p20": -0.00091,
+          "p80": 0.01023,
+          "iqr": 0.00928,
+          "mean": 0.00494,
+          "std": 0.00783,
+          "min": -0.00295,
+          "max": 0.01562
+        },
+        "oklab_b_median": {
+          "median": 0.01339,
+          "p20": 0.00298,
+          "p80": 0.02107,
+          "iqr": 0.01508,
+          "mean": 0.01187,
+          "std": 0.01236,
+          "min": -0.00396,
+          "max": 0.02619
+        },
+        "p99_to_p50_luma_ratio": {
+          "median": 10.5758,
+          "p20": 7.29494,
+          "p80": 19.23032,
+          "iqr": 9.94615,
+          "mean": 13.56117,
+          "std": 8.39088,
+          "min": 5.1077,
+          "max": 25.0
+        },
+        "highlight_kurtosis": {
+          "median": 1.424,
+          "p20": 0.31646,
+          "p80": 2.08754,
+          "iqr": 1.4759,
+          "mean": 1.17733,
+          "std": 1.21762,
+          "min": -0.4219,
+          "max": 2.5299
+        },
+        "shadow_depth_p05": {
+          "median": 0.1561,
+          "p20": 0.14567,
+          "p80": 0.19309,
+          "iqr": 0.03952,
+          "mean": 0.17085,
+          "std": 0.03391,
+          "min": 0.13871,
+          "max": 0.21775
+        },
+        "shannon_entropy_bits": {
+          "median": 5.3896,
+          "p20": 5.38804,
+          "p80": 5.452,
+          "iqr": 0.0533,
+          "mean": 5.4234,
+          "std": 0.04965,
+          "min": 5.387,
+          "max": 5.4936
+        },
+        "rms_local_contrast": {
+          "median": 0.1058,
+          "p20": 0.07692,
+          "p80": 0.12819,
+          "iqr": 0.04272,
+          "mean": 0.10219,
+          "std": 0.03497,
+          "min": 0.05767,
+          "max": 0.14311
+        }
+      },
+      "edge_orientation_hist_8_target": {
+        "bin_centers_deg": [
+          0.0,
+          22.5,
+          45.0,
+          67.5,
+          90.0,
+          112.5,
+          135.0,
+          157.5
+        ],
+        "median": [
+          0.14741,
+          0.11528,
+          0.10502,
+          0.14156,
+          0.16532,
+          0.11196,
+          0.09982,
+          0.11363
+        ],
+        "p20": [
+          0.13274,
+          0.08591,
+          0.07557,
+          0.1201,
+          0.12927,
+          0.06264,
+          0.06092,
+          0.09588
+        ],
+        "p80": [
+          0.25559,
+          0.12339,
+          0.119,
+          0.14257,
+          0.19799,
+          0.14701,
+          0.12176,
+          0.1211
+        ]
+      },
+      "source_photos": [
+        {
+          "source": "nasa_images_api",
+          "source_id": "EC97-44165-149",
+          "title": "EC97-44165-149",
+          "source_url": "https://images-assets.nasa.gov/image/EC97-44165-149/EC97-44165-149~medium.jpg",
+          "info_url": "https://images.nasa.gov/details/EC97-44165-149",
+          "license": "Public domain (NASA / US Government)",
+          "credit": "NASA/Tony Landis",
+          "native_resolution": [
+            1280,
+            853
+          ],
+          "bytes_size": 160842,
+          "sha256": "480c6919d9cc71c37b34321d876df17eb6f6a99e3a25ee73cd2aa368764b40a9",
+          "dhash_hex": "1d24b56d699d8b2f",
+          "authenticity_score": 96.0,
+          "signature": {
+            "decoded_size": [
+              256,
+              205
+            ],
+            "foreground_coverage_frac": 0.2966,
+            "foreground_bbox": [
+              0,
+              7,
+              255,
+              197
+            ],
+            "edge_density_fine": 0.52647,
+            "edge_density_coarse": 0.74004,
+            "crease_ridge_energy_frac": 0.19982,
+            "corner_density": 0.35691,
+            "edge_orientation_hist_8": [
+              0.1411,
+              0.13209,
+              0.13131,
+              0.10983,
+              0.10995,
+              0.10717,
+              0.13923,
+              0.12932
+            ],
+            "eoh_entropy_bits": 2.9921,
+            "eoh_dominant_angle_deg": 0.0,
+            "spectral_band_low": 0.31405,
+            "spectral_band_mid": 0.46693,
+            "spectral_band_high": 0.21901,
+            "micro_hf_ratio": 0.28043,
+            "spectral_beta": 2.101,
+            "mean_coherence": 0.79731,
+            "dominant_angle_deg": 179.41,
+            "oklab_L_median": 0.44637,
+            "oklab_L_iqr": 0.56844,
+            "oklab_chroma_median": 0.01073,
+            "oklab_chroma_p90": 0.03354,
+            "saturation_ratio_p90": 0.09111,
+            "oklab_a_median": 0.00215,
+            "oklab_b_median": -0.00396,
+            "p99_to_p50_luma_ratio": 10.5758,
+            "highlight_kurtosis": -0.4219,
+            "shadow_depth_p05": 0.13871,
+            "shannon_entropy_bits": 5.4936,
+            "rms_local_contrast": 0.14311
+          }
+        },
+        {
+          "source": "nasa_images_api",
+          "source_id": "EC02-0102-1",
+          "title": "Research pilot and former astronaut C. Gordon Fullerton in an F/A-18",
+          "source_url": "https://images-assets.nasa.gov/image/EC02-0102-1/EC02-0102-1~medium.jpg",
+          "info_url": "https://images.nasa.gov/details/EC02-0102-1",
+          "license": "Public domain (NASA / US Government)",
+          "credit": "NASA",
+          "native_resolution": [
+            1280,
+            853
+          ],
+          "bytes_size": 159176,
+          "sha256": "a39f7c34ecf0a4e2a39ce2a4e8556a5c11e9d121867f41a79fd6aa87ae7bcd4d",
+          "dhash_hex": "352e1db433aa6302",
+          "authenticity_score": 94.0,
+          "signature": {
+            "decoded_size": [
+              256,
+              205
+            ],
+            "foreground_coverage_frac": 0.2966,
+            "foreground_bbox": [
+              0,
+              8,
+              251,
+              197
+            ],
+            "edge_density_fine": 0.52506,
+            "edge_density_coarse": 0.7155,
+            "crease_ridge_energy_frac": 0.20663,
+            "corner_density": 0.29922,
+            "edge_orientation_hist_8": [
+              0.12717,
+              0.11035,
+              0.10053,
+              0.14729,
+              0.15825,
+              0.17357,
+              0.09555,
+              0.08729
+            ],
+            "eoh_entropy_bits": 2.9596,
+            "eoh_dominant_angle_deg": 112.5,
+            "spectral_band_low": 0.44698,
+            "spectral_band_mid": 0.41514,
+            "spectral_band_high": 0.13787,
+            "micro_hf_ratio": 0.15992,
+            "spectral_beta": 2.483,
+            "mean_coherence": 0.78391,
+            "dominant_angle_deg": 107.93,
+            "oklab_L_median": 0.57864,
+            "oklab_L_iqr": 0.23119,
+            "oklab_chroma_median": 0.02807,
+            "oklab_chroma_p90": 0.06252,
+            "saturation_ratio_p90": 0.10217,
+            "oklab_a_median": -0.00295,
+            "oklab_b_median": 0.02619,
+            "p99_to_p50_luma_ratio": 5.1077,
+            "highlight_kurtosis": 2.5299,
+            "shadow_depth_p05": 0.21775,
+            "shannon_entropy_bits": 5.387,
+            "rms_local_contrast": 0.1058
+          }
+        },
+        {
+          "source": "nasa_images_api",
+          "source_id": "EC91-515-01",
+          "title": "F-15 HiDEC taxi on ramp at sunrise",
+          "source_url": "https://images-assets.nasa.gov/image/EC91-515-01/EC91-515-01~medium.jpg",
+          "info_url": "https://images.nasa.gov/details/EC91-515-01",
+          "license": "Public domain (NASA / US Government)",
+          "credit": "NASA",
+          "native_resolution": [
+            1280,
+            853
+          ],
+          "bytes_size": 67353,
+          "sha256": "438e7c7120caec3dede978f965286b42b6177fc53fe37793843934c19303d092",
+          "dhash_hex": "fffff7fdf2f6fa5b",
+          "authenticity_score": 82.0,
+          "signature": {
+            "decoded_size": [
+              256,
+              180
+            ],
+            "foreground_coverage_frac": 0.2975,
+            "foreground_bbox": [
+              0,
+              8,
+              255,
+              171
+            ],
+            "edge_density_fine": 0.19819,
+            "edge_density_coarse": 0.37289,
+            "crease_ridge_energy_frac": 0.35176,
+            "corner_density": 0.03669,
+            "edge_orientation_hist_8": [
+              0.33191,
+              0.06962,
+              0.05893,
+              0.1355,
+              0.22448,
+              0.03296,
+              0.03783,
+              0.10877
+            ],
+            "eoh_entropy_bits": 2.6002,
+            "eoh_dominant_angle_deg": 0.0,
+            "spectral_band_low": 0.81733,
+            "spectral_band_mid": 0.15127,
+            "spectral_band_high": 0.0314,
+            "micro_hf_ratio": 0.03241,
+            "spectral_beta": 2.9315,
+            "mean_coherence": 0.91058,
+            "dominant_angle_deg": 74.88,
+            "oklab_L_median": 0.33465,
+            "oklab_L_iqr": 0.49492,
+            "oklab_chroma_median": 0.02942,
+            "oklab_chroma_p90": 0.1262,
+            "saturation_ratio_p90": 0.16981,
+            "oklab_a_median": 0.01562,
+            "oklab_b_median": 0.01339,
+            "p99_to_p50_luma_ratio": 25.0,
+            "highlight_kurtosis": 1.424,
+            "shadow_depth_p05": 0.1561,
+            "shannon_entropy_bits": 5.3896,
+            "rms_local_contrast": 0.05767
+          }
+        }
+      ]
+    },
+    "p51d": {
+      "aircraft_id": "p51d",
+      "designation": "P-51D",
+      "name": "North American P-51D Mustang",
+      "photo_count": 4,
+      "meets_min_n3_quorum": true,
+      "tolerance_band_percentiles": [
+        20,
+        80
+      ],
+      "targets": {
+        "edge_density_fine": {
+          "median": 0.53195,
+          "p20": 0.4423,
+          "p80": 0.56477,
+          "iqr": 0.09687,
+          "mean": 0.49643,
+          "std": 0.08915,
+          "min": 0.3485,
+          "max": 0.57331
+        },
+        "edge_density_coarse": {
+          "median": 0.60689,
+          "p20": 0.50924,
+          "p80": 0.65383,
+          "iqr": 0.11828,
+          "mean": 0.57519,
+          "std": 0.09747,
+          "min": 0.41857,
+          "max": 0.6684
+        },
+        "crease_ridge_energy_frac": {
+          "median": 0.21724,
+          "p20": 0.20945,
+          "p80": 0.25742,
+          "iqr": 0.0336,
+          "mean": 0.23749,
+          "std": 0.04257,
+          "min": 0.20501,
+          "max": 0.31047
+        },
+        "corner_density": {
+          "median": 0.33186,
+          "p20": 0.25171,
+          "p80": 0.40266,
+          "iqr": 0.09805,
+          "mean": 0.32601,
+          "std": 0.12837,
+          "min": 0.13887,
+          "max": 0.50145
+        },
+        "eoh_entropy_bits": {
+          "median": 2.67095,
+          "p20": 2.60458,
+          "p80": 2.71488,
+          "iqr": 0.08263,
+          "mean": 2.65693,
+          "std": 0.08043,
+          "min": 2.5324,
+          "max": 2.7534
+        },
+        "spectral_band_low": {
+          "median": 0.42138,
+          "p20": 0.28224,
+          "p80": 0.56125,
+          "iqr": 0.19904,
+          "mean": 0.42184,
+          "std": 0.21301,
+          "min": 0.12285,
+          "max": 0.72173
+        },
+        "spectral_band_mid": {
+          "median": 0.3321,
+          "p20": 0.25933,
+          "p80": 0.38648,
+          "iqr": 0.11701,
+          "mean": 0.32061,
+          "std": 0.07001,
+          "min": 0.22524,
+          "max": 0.39298
+        },
+        "spectral_band_high": {
+          "median": 0.2411,
+          "p20": 0.15232,
+          "p80": 0.35621,
+          "iqr": 0.14438,
+          "mean": 0.25756,
+          "std": 0.15793,
+          "min": 0.05304,
+          "max": 0.495
+        },
+        "micro_hf_ratio": {
+          "median": 0.31887,
+          "p20": 0.19017,
+          "p80": 0.60695,
+          "iqr": 0.28993,
+          "mean": 0.41848,
+          "std": 0.34272,
+          "min": 0.05601,
+          "max": 0.98019
+        },
+        "spectral_beta": {
+          "median": 1.80365,
+          "p20": 1.47022,
+          "p80": 2.3286,
+          "iqr": 0.6191,
+          "mean": 1.92335,
+          "std": 0.65757,
+          "min": 1.1353,
+          "max": 2.9508
+        },
+        "mean_coherence": {
+          "median": 0.7072,
+          "p20": 0.67319,
+          "p80": 0.80132,
+          "iqr": 0.10125,
+          "mean": 0.74477,
+          "std": 0.09355,
+          "min": 0.66453,
+          "max": 0.90018
+        },
+        "oklab_L_median": {
+          "median": 0.54675,
+          "p20": 0.40174,
+          "p80": 0.60333,
+          "iqr": 0.15083,
+          "mean": 0.49148,
+          "std": 0.15514,
+          "min": 0.23389,
+          "max": 0.63852
+        },
+        "oklab_L_iqr": {
+          "median": 0.28543,
+          "p20": 0.1803,
+          "p80": 0.46037,
+          "iqr": 0.23411,
+          "mean": 0.32905,
+          "std": 0.17862,
+          "min": 0.14072,
+          "max": 0.60463
+        },
+        "oklab_chroma_median": {
+          "median": 0.03132,
+          "p20": 0.02097,
+          "p80": 0.04506,
+          "iqr": 0.02132,
+          "mean": 0.03344,
+          "std": 0.01392,
+          "min": 0.01797,
+          "max": 0.05313
+        },
+        "oklab_chroma_p90": {
+          "median": 0.053,
+          "p20": 0.03826,
+          "p80": 0.06537,
+          "iqr": 0.02606,
+          "mean": 0.05152,
+          "std": 0.01409,
+          "min": 0.03438,
+          "max": 0.06568
+        },
+        "saturation_ratio_p90": {
+          "median": 0.10788,
+          "p20": 0.09342,
+          "p80": 0.16613,
+          "iqr": 0.05424,
+          "mean": 0.13525,
+          "std": 0.0592,
+          "min": 0.0893,
+          "max": 0.23593
+        },
+        "oklab_a_median": {
+          "median": 0.01275,
+          "p20": -0.00504,
+          "p80": 0.02895,
+          "iqr": 0.03088,
+          "mean": 0.01176,
+          "std": 0.01879,
+          "min": -0.01244,
+          "max": 0.034
+        },
+        "oklab_b_median": {
+          "median": 0.02443,
+          "p20": 0.00868,
+          "p80": 0.03306,
+          "iqr": 0.01914,
+          "mean": 0.01998,
+          "std": 0.01704,
+          "min": -0.00715,
+          "max": 0.03819
+        },
+        "p99_to_p50_luma_ratio": {
+          "median": 5.46485,
+          "p20": 3.96988,
+          "p80": 14.0401,
+          "iqr": 7.24538,
+          "mean": 9.89002,
+          "std": 8.80167,
+          "min": 3.6304,
+          "max": 25.0
+        },
+        "highlight_kurtosis": {
+          "median": 0.949,
+          "p20": 0.06244,
+          "p80": 2.99876,
+          "iqr": 2.3575,
+          "mean": 1.676,
+          "std": 2.05388,
+          "min": -0.2228,
+          "max": 5.0288
+        },
+        "shadow_depth_p05": {
+          "median": 0.26775,
+          "p20": 0.15223,
+          "p80": 0.33049,
+          "iqr": 0.15105,
+          "mean": 0.23477,
+          "std": 0.11308,
+          "min": 0.05823,
+          "max": 0.34533
+        },
+        "shannon_entropy_bits": {
+          "median": 5.3832,
+          "p20": 5.21102,
+          "p80": 5.49646,
+          "iqr": 0.22393,
+          "mean": 5.34638,
+          "std": 0.19624,
+          "min": 5.0438,
+          "max": 5.5753
+        },
+        "rms_local_contrast": {
+          "median": 0.10864,
+          "p20": 0.09981,
+          "p80": 0.11315,
+          "iqr": 0.01022,
+          "mean": 0.10594,
+          "std": 0.00967,
+          "min": 0.09035,
+          "max": 0.11614
+        }
+      },
+      "edge_orientation_hist_8_target": {
+        "bin_centers_deg": [
+          0.0,
+          22.5,
+          45.0,
+          67.5,
+          90.0,
+          112.5,
+          135.0,
+          157.5
+        ],
+        "median": [
+          0.36317,
+          0.15213,
+          0.07403,
+          0.07545,
+          0.08173,
+          0.06079,
+          0.06356,
+          0.12914
+        ],
+        "p20": [
+          0.30003,
+          0.12059,
+          0.06358,
+          0.05018,
+          0.0658,
+          0.0467,
+          0.04908,
+          0.09438
+        ],
+        "p80": [
+          0.35938,
+          0.19842,
+          0.07915,
+          0.14804,
+          0.13104,
+          0.0696,
+          0.07359,
+          0.13659
+        ]
+      },
+      "source_photos": [
+        {
+          "source": "wikimedia_commons",
+          "source_id": "File:A restored NACA P-51D Mustang in flight (EC00-0277-1).jpg",
+          "title": "A restored NACA P-51D Mustang in flight (EC00-0277-1).jpg",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/A_restored_NACA_P-51D_Mustang_in_flight_%28EC00-0277-1%29.jpg/960px-A_restored_NACA_P-51D_Mustang_in_flight_%28EC00-0277-1%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "info_url": "https://commons.wikimedia.org/wiki/File:A_restored_NACA_P-51D_Mustang_in_flight_(EC00-0277-1).jpg",
+          "license": "Public domain",
+          "credit": "This image or video was catalogued by Neil A. Armstrong Flight Research Center of the United States National Aeronautics",
+          "native_resolution": [
+            3000,
+            2400
+          ],
+          "bytes_size": 291369,
+          "sha256": "e89470c34e9318b43dd5f64e1bd25f670456ab884a05c048729cb28354a4f566",
+          "dhash_hex": "6298d6d089b1b6b6",
+          "authenticity_score": 100.0,
+          "signature": {
+            "decoded_size": [
+              256,
+              205
+            ],
+            "foreground_coverage_frac": 0.2966,
+            "foreground_bbox": [
+              0,
+              17,
+              255,
+              199
+            ],
+            "edge_density_fine": 0.55907,
+            "edge_density_coarse": 0.41857,
+            "crease_ridge_energy_frac": 0.21241,
+            "corner_density": 0.50145,
+            "edge_orientation_hist_8": [
+              0.34501,
+              0.11776,
+              0.07994,
+              0.0892,
+              0.08476,
+              0.07432,
+              0.08831,
+              0.12071
+            ],
+            "eoh_entropy_bits": 2.7534,
+            "eoh_dominant_angle_deg": 0.0,
+            "spectral_band_low": 0.12285,
+            "spectral_band_mid": 0.38215,
+            "spectral_band_high": 0.495,
+            "micro_hf_ratio": 0.98019,
+            "spectral_beta": 1.1353,
+            "mean_coherence": 0.66453,
+            "dominant_angle_deg": 177.88,
+            "oklab_L_median": 0.57987,
+            "oklab_L_iqr": 0.14072,
+            "oklab_chroma_median": 0.05313,
+            "oklab_chroma_p90": 0.06516,
+            "saturation_ratio_p90": 0.1196,
+            "oklab_a_median": 0.034,
+            "oklab_b_median": 0.03819,
+            "p99_to_p50_luma_ratio": 4.1962,
+            "highlight_kurtosis": 5.0288,
+            "shadow_depth_p05": 0.34533,
+            "shannon_entropy_bits": 5.0438,
+            "rms_local_contrast": 0.09035
+          }
+        },
+        {
+          "source": "wikimedia_commons",
+          "source_id": "File:A restored NACA P-51D Mustang in flight (EC00-0277-4).jpg",
+          "title": "A restored NACA P-51D Mustang in flight (EC00-0277-4).jpg",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/A_restored_NACA_P-51D_Mustang_in_flight_%28EC00-0277-4%29.jpg/960px-A_restored_NACA_P-51D_Mustang_in_flight_%28EC00-0277-4%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "info_url": "https://commons.wikimedia.org/wiki/File:A_restored_NACA_P-51D_Mustang_in_flight_(EC00-0277-4).jpg",
+          "license": "Public domain",
+          "credit": "This image or video was catalogued by Neil A. Armstrong Flight Research Center of the United States National Aeronautics",
+          "native_resolution": [
+            3000,
+            2400
+          ],
+          "bytes_size": 244577,
+          "sha256": "867540019d99d5c888b3833b0e79c08f89efd90dbc1afadcbaf350e1ed613589",
+          "dhash_hex": "cfab76dec6c85931",
+          "authenticity_score": 100.0,
+          "signature": {
+            "decoded_size": [
+              256,
+              205
+            ],
+            "foreground_coverage_frac": 0.2966,
+            "foreground_bbox": [
+              4,
+              0,
+              255,
+              177
+            ],
+            "edge_density_fine": 0.57331,
+            "edge_density_coarse": 0.6684,
+            "crease_ridge_energy_frac": 0.20501,
+            "corner_density": 0.3368,
+            "edge_orientation_hist_8": [
+              0.3642,
+              0.23917,
+              0.06246,
+              0.04074,
+              0.05494,
+              0.05091,
+              0.05894,
+              0.12863
+            ],
+            "eoh_entropy_bits": 2.5324,
+            "eoh_dominant_angle_deg": 0.0,
+            "spectral_band_low": 0.45426,
+            "spectral_band_mid": 0.28205,
+            "spectral_band_high": 0.26369,
+            "micro_hf_ratio": 0.35813,
+            "spectral_beta": 1.6935,
+            "mean_coherence": 0.73542,
+            "dominant_angle_deg": 4.09,
+            "oklab_L_median": 0.63852,
+            "oklab_L_iqr": 0.20668,
+            "oklab_chroma_median": 0.03968,
+            "oklab_chroma_p90": 0.06568,
+            "saturation_ratio_p90": 0.09616,
+            "oklab_a_median": 0.02559,
+            "oklab_b_median": 0.02964,
+            "p99_to_p50_luma_ratio": 3.6304,
+            "highlight_kurtosis": 1.6454,
+            "shadow_depth_p05": 0.3206,
+            "shannon_entropy_bits": 5.3225,
+            "rms_local_contrast": 0.10612
+          }
+        },
+        {
+          "source": "wikimedia_commons",
+          "source_id": "File:P-51s 361st FG in flight 26 July 1944.jpg",
+          "title": "P-51s 361st FG in flight 26 July 1944.jpg",
+          "source_url": "https://upload.wikimedia.org/wikipedia/commons/8/82/P-51s_361st_FG_in_flight_26_July_1944.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+          "info_url": "https://commons.wikimedia.org/wiki/File:P-51s_361st_FG_in_flight_26_July_1944.jpg",
+          "license": "Public domain",
+          "credit": "http://www.warbirdinformationexchange.org/phpBB3/viewtopic.php?p=304525",
+          "native_resolution": [
+            700,
+            504
+          ],
+          "bytes_size": 156016,
+          "sha256": "11973f9a58771ce599944c48155d1286028b382019fff067fe163520839c6ae2",
+          "dhash_hex": "d79fbf4fba5bb58f",
+          "authenticity_score": 92.0,
+          "signature": {
+            "decoded_size": [
+              256,
+              184
+            ],
+            "foreground_coverage_frac": 0.2962,
+            "foreground_bbox": [
+              0,
+              16,
+              252,
+              173
+            ],
+            "edge_density_fine": 0.50484,
+            "edge_density_coarse": 0.64411,
+            "crease_ridge_energy_frac": 0.22206,
+            "corner_density": 0.32693,
+            "edge_orientation_hist_8": [
+              0.35617,
+              0.17125,
+              0.06432,
+              0.05647,
+              0.07304,
+              0.06646,
+              0.06377,
+              0.14852
+            ],
+            "eoh_entropy_bits": 2.6527,
+            "eoh_dominant_angle_deg": 0.0,
+            "spectral_band_low": 0.3885,
+            "spectral_band_mid": 0.39298,
+            "spectral_band_high": 0.21851,
+            "micro_hf_ratio": 0.27961,
+            "spectral_beta": 1.9138,
+            "mean_coherence": 0.67897,
+            "dominant_angle_deg": 179.52,
+            "oklab_L_median": 0.51364,
+            "oklab_L_iqr": 0.36419,
+            "oklab_chroma_median": 0.01797,
+            "oklab_chroma_p90": 0.03438,
+            "saturation_ratio_p90": 0.0893,
+            "oklab_a_median": -0.01244,
+            "oklab_b_median": -0.00715,
+            "p99_to_p50_luma_ratio": 6.7335,
+            "highlight_kurtosis": 0.2526,
+            "shadow_depth_p05": 0.2149,
+            "shannon_entropy_bits": 5.5753,
+            "rms_local_contrast": 0.11115
+          }
+        },
+        {
+          "source": "wikimedia_commons",
+          "source_id": "File:P-51D-Mustang-31FG307FS-MXS-in-flight.jpg",
+          "title": "P-51D-Mustang-31FG307FS-MXS-in-flight.jpg",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/P-51D-Mustang-31FG307FS-MXS-in-flight.jpg/960px-P-51D-Mustang-31FG307FS-MXS-in-flight.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "info_url": "https://commons.wikimedia.org/wiki/File:P-51D-Mustang-31FG307FS-MXS-in-flight.jpg",
+          "license": "Public domain",
+          "credit": "source",
+          "native_resolution": [
+            2068,
+            1800
+          ],
+          "bytes_size": 120714,
+          "sha256": "53e2b622849cc71f3d5eb7db8bd2ef2cc4731408ec51790448334704bc2ba7e7",
+          "dhash_hex": "404141c2e66a2911",
+          "authenticity_score": 90.0,
+          "signature": {
+            "decoded_size": [
+              256,
+              223
+            ],
+            "foreground_coverage_frac": 0.2849,
+            "foreground_bbox": [
+              3,
+              0,
+              251,
+              219
+            ],
+            "edge_density_fine": 0.3485,
+            "edge_density_coarse": 0.56968,
+            "crease_ridge_energy_frac": 0.31047,
+            "corner_density": 0.13887,
+            "edge_orientation_hist_8": [
+              0.23255,
+              0.12248,
+              0.07862,
+              0.23631,
+              0.20047,
+              0.04038,
+              0.0343,
+              0.05489
+            ],
+            "eoh_entropy_bits": 2.6892,
+            "eoh_dominant_angle_deg": 67.5,
+            "spectral_band_low": 0.72173,
+            "spectral_band_mid": 0.22524,
+            "spectral_band_high": 0.05304,
+            "micro_hf_ratio": 0.05601,
+            "spectral_beta": 2.9508,
+            "mean_coherence": 0.90018,
+            "dominant_angle_deg": 61.63,
+            "oklab_L_median": 0.23389,
+            "oklab_L_iqr": 0.60463,
+            "oklab_chroma_median": 0.02297,
+            "oklab_chroma_p90": 0.04085,
+            "saturation_ratio_p90": 0.23593,
+            "oklab_a_median": -0.0001,
+            "oklab_b_median": 0.01923,
+            "p99_to_p50_luma_ratio": 25.0,
+            "highlight_kurtosis": -0.2228,
+            "shadow_depth_p05": 0.05823,
+            "shannon_entropy_bits": 5.4439,
+            "rms_local_contrast": 0.11614
+          }
+        }
+      ]
+    },
+    "concorde": {
+      "aircraft_id": "concorde",
+      "designation": "Concorde",
+      "name": "Aerospatiale/BAC Concorde",
+      "photo_count": 4,
+      "meets_min_n3_quorum": true,
+      "tolerance_band_percentiles": [
+        20,
+        80
+      ],
+      "targets": {
+        "edge_density_fine": {
+          "median": 0.40054,
+          "p20": 0.24966,
+          "p80": 0.52187,
+          "iqr": 0.24215,
+          "mean": 0.38207,
+          "std": 0.15557,
+          "min": 0.16739,
+          "max": 0.55981
+        },
+        "edge_density_coarse": {
+          "median": 0.54858,
+          "p20": 0.37207,
+          "p80": 0.67718,
+          "iqr": 0.25913,
+          "mean": 0.51864,
+          "std": 0.18695,
+          "min": 0.24419,
+          "max": 0.73319
+        },
+        "crease_ridge_energy_frac": {
+          "median": 0.24969,
+          "p20": 0.2012,
+          "p80": 0.33717,
+          "iqr": 0.1186,
+          "mean": 0.27406,
+          "std": 0.08291,
+          "min": 0.19572,
+          "max": 0.40114
+        },
+        "corner_density": {
+          "median": 0.20459,
+          "p20": 0.09513,
+          "p80": 0.31675,
+          "iqr": 0.2106,
+          "mean": 0.20628,
+          "std": 0.11596,
+          "min": 0.07511,
+          "max": 0.34083
+        },
+        "eoh_entropy_bits": {
+          "median": 2.56425,
+          "p20": 2.14568,
+          "p80": 2.74238,
+          "iqr": 0.47048,
+          "mean": 2.41398,
+          "std": 0.42747,
+          "min": 1.7129,
+          "max": 2.8145
+        },
+        "spectral_band_low": {
+          "median": 0.51581,
+          "p20": 0.4818,
+          "p80": 0.62523,
+          "iqr": 0.10795,
+          "mean": 0.56294,
+          "std": 0.11268,
+          "min": 0.4674,
+          "max": 0.75275
+        },
+        "spectral_band_mid": {
+          "median": 0.23871,
+          "p20": 0.21474,
+          "p80": 0.30018,
+          "iqr": 0.06596,
+          "mean": 0.26215,
+          "std": 0.06344,
+          "min": 0.20391,
+          "max": 0.36725
+        },
+        "spectral_band_high": {
+          "median": 0.18483,
+          "p20": 0.07285,
+          "p80": 0.28094,
+          "iqr": 0.19929,
+          "mean": 0.17492,
+          "std": 0.10844,
+          "min": 0.04334,
+          "max": 0.28665
+        },
+        "micro_hf_ratio": {
+          "median": 0.24268,
+          "p20": 0.0793,
+          "p80": 0.39077,
+          "iqr": 0.3002,
+          "mean": 0.23312,
+          "std": 0.16087,
+          "min": 0.0453,
+          "max": 0.40183
+        },
+        "spectral_beta": {
+          "median": 2.2738,
+          "p20": 1.6978,
+          "p80": 2.8872,
+          "iqr": 1.08672,
+          "mean": 2.29718,
+          "std": 0.65221,
+          "min": 1.5205,
+          "max": 3.1206
+        },
+        "mean_coherence": {
+          "median": 0.80983,
+          "p20": 0.76361,
+          "p80": 0.85592,
+          "iqr": 0.05799,
+          "mean": 0.80975,
+          "std": 0.08117,
+          "min": 0.69489,
+          "max": 0.92446
+        },
+        "oklab_L_median": {
+          "median": 0.73361,
+          "p20": 0.55759,
+          "p80": 0.85195,
+          "iqr": 0.23892,
+          "mean": 0.69756,
+          "std": 0.19309,
+          "min": 0.40343,
+          "max": 0.91957
+        },
+        "oklab_L_iqr": {
+          "median": 0.33808,
+          "p20": 0.18276,
+          "p80": 0.40952,
+          "iqr": 0.18505,
+          "mean": 0.28566,
+          "std": 0.1542,
+          "min": 0.03646,
+          "max": 0.43003
+        },
+        "oklab_chroma_median": {
+          "median": 0.02206,
+          "p20": 0.01908,
+          "p80": 0.02771,
+          "iqr": 0.00704,
+          "mean": 0.02373,
+          "std": 0.00577,
+          "min": 0.0179,
+          "max": 0.0329
+        },
+        "oklab_chroma_p90": {
+          "median": 0.04423,
+          "p20": 0.04255,
+          "p80": 0.07608,
+          "iqr": 0.02212,
+          "mean": 0.06309,
+          "std": 0.03377,
+          "min": 0.04238,
+          "max": 0.12153
+        },
+        "saturation_ratio_p90": {
+          "median": 0.0838,
+          "p20": 0.07746,
+          "p80": 0.20391,
+          "iqr": 0.08054,
+          "mean": 0.15491,
+          "std": 0.13068,
+          "min": 0.07099,
+          "max": 0.38107
+        },
+        "oklab_a_median": {
+          "median": -0.00969,
+          "p20": -0.0118,
+          "p80": 0.0028,
+          "iqr": 0.01045,
+          "mean": -0.0032,
+          "std": 0.01286,
+          "min": -0.01232,
+          "max": 0.01889
+        },
+        "oklab_b_median": {
+          "median": -0.00773,
+          "p20": -0.02027,
+          "p80": 0.00313,
+          "iqr": 0.01915,
+          "mean": -0.00878,
+          "std": 0.01494,
+          "min": -0.03004,
+          "max": 0.01036
+        },
+        "p99_to_p50_luma_ratio": {
+          "median": 2.28255,
+          "p20": 1.28698,
+          "p80": 7.08136,
+          "iqr": 4.31227,
+          "mean": 4.65958,
+          "std": 4.82208,
+          "min": 1.1752,
+          "max": 12.898
+        },
+        "highlight_kurtosis": {
+          "median": -0.67035,
+          "p20": -1.28318,
+          "p80": 0.21288,
+          "iqr": 1.3016,
+          "mean": -0.50135,
+          "std": 0.89125,
+          "min": -1.4693,
+          "max": 0.8046
+        },
+        "shadow_depth_p05": {
+          "median": 0.3172,
+          "p20": 0.29343,
+          "p80": 0.3828,
+          "iqr": 0.07271,
+          "mean": 0.34335,
+          "std": 0.06309,
+          "min": 0.29147,
+          "max": 0.44752
+        },
+        "shannon_entropy_bits": {
+          "median": 4.8463,
+          "p20": 4.28256,
+          "p80": 5.14148,
+          "iqr": 0.64205,
+          "mean": 4.67845,
+          "std": 0.64076,
+          "min": 3.6474,
+          "max": 5.3738
+        },
+        "rms_local_contrast": {
+          "median": 0.09686,
+          "p20": 0.0835,
+          "p80": 0.10203,
+          "iqr": 0.01395,
+          "mean": 0.09175,
+          "std": 0.01417,
+          "min": 0.06821,
+          "max": 0.10505
+        }
+      },
+      "edge_orientation_hist_8_target": {
+        "bin_centers_deg": [
+          0.0,
+          22.5,
+          45.0,
+          67.5,
+          90.0,
+          112.5,
+          135.0,
+          157.5
+        ],
+        "median": [
+          0.35684,
+          0.10155,
+          0.048,
+          0.05019,
+          0.07282,
+          0.09024,
+          0.1016,
+          0.17877
+        ],
+        "p20": [
+          0.21427,
+          0.05845,
+          0.03533,
+          0.03097,
+          0.0333,
+          0.03056,
+          0.05745,
+          0.14045
+        ],
+        "p80": [
+          0.47147,
+          0.13017,
+          0.04625,
+          0.05248,
+          0.1149,
+          0.13581,
+          0.16899,
+          0.24018
+        ]
+      },
+      "source_photos": [
+        {
+          "source": "nasa_images_api",
+          "source_id": "KSC-20180509-PH_SNB01_0001",
+          "title": "Canadian Snowbirds fly over KSC",
+          "source_url": "https://images-assets.nasa.gov/image/KSC-20180509-PH_SNB01_0001/KSC-20180509-PH_SNB01_0001~medium.jpg",
+          "info_url": "https://images.nasa.gov/details/KSC-20180509-PH_SNB01_0001",
+          "license": "Public domain (NASA / US Government)",
+          "credit": "Canadian Snowbirds",
+          "native_resolution": [
+            1280,
+            853
+          ],
+          "bytes_size": 184948,
+          "sha256": "883bd3ac4806fa35de85ac8b14698bc4ff3a49fd2ff295d9a8dee7f5de1c1cec",
+          "dhash_hex": "3bd36bb19ab19594",
+          "authenticity_score": 100.0,
+          "signature": {
+            "decoded_size": [
+              256,
+              171
+            ],
+            "foreground_coverage_frac": 0.2966,
+            "foreground_bbox": [
+              9,
+              15,
+              255,
+              156
+            ],
+            "edge_density_fine": 0.49657,
+            "edge_density_coarse": 0.63984,
+            "crease_ridge_energy_frac": 0.19572,
+            "corner_density": 0.3007,
+            "edge_orientation_hist_8": [
+              0.2998,
+              0.07125,
+              0.04565,
+              0.03973,
+              0.03412,
+              0.04021,
+              0.12238,
+              0.34687
+            ],
+            "eoh_entropy_bits": 2.4342,
+            "eoh_dominant_angle_deg": 157.5,
+            "spectral_band_low": 0.4914,
+            "spectral_band_mid": 0.22196,
+            "spectral_band_high": 0.28665,
+            "micro_hf_ratio": 0.40183,
+            "spectral_beta": 1.5205,
+            "mean_coherence": 0.80943,
+            "dominant_angle_deg": 166.54,
+            "oklab_L_median": 0.40343,
+            "oklab_L_iqr": 0.39585,
+            "oklab_chroma_median": 0.0179,
+            "oklab_chroma_p90": 0.04238,
+            "saturation_ratio_p90": 0.08178,
+            "oklab_a_median": -0.01232,
+            "oklab_b_median": -0.00169,
+            "p99_to_p50_luma_ratio": 12.898,
+            "highlight_kurtosis": -0.1816,
+            "shadow_depth_p05": 0.29473,
+            "shannon_entropy_bits": 4.9866,
+            "rms_local_contrast": 0.10002
+          }
+        },
+        {
+          "source": "nasa_images_api",
+          "source_id": "KSC-20180509-PH_SNB01_0002",
+          "title": "Canadian Snowbirds fly over KSC",
+          "source_url": "https://images-assets.nasa.gov/image/KSC-20180509-PH_SNB01_0002/KSC-20180509-PH_SNB01_0002~medium.jpg",
+          "info_url": "https://images.nasa.gov/details/KSC-20180509-PH_SNB01_0002",
+          "license": "Public domain (NASA / US Government)",
+          "credit": "Canadian Snowbirds",
+          "native_resolution": [
+            1280,
+            853
+          ],
+          "bytes_size": 162659,
+          "sha256": "465c04265cd31ac1919741f52c43b8a0f2a4ec0c83768eb3bb6627d61b06f945",
+          "dhash_hex": "6bc3bb7df0d797d6",
+          "authenticity_score": 100.0,
+          "signature": {
+            "decoded_size": [
+              256,
+              171
+            ],
+            "foreground_coverage_frac": 0.2966,
+            "foreground_bbox": [
+              0,
+              10,
+              254,
+              160
+            ],
+            "edge_density_fine": 0.55981,
+            "edge_density_coarse": 0.73319,
+            "crease_ridge_energy_frac": 0.20486,
+            "corner_density": 0.34083,
+            "edge_orientation_hist_8": [
+              0.3443,
+              0.11205,
+              0.04716,
+              0.05086,
+              0.14127,
+              0.12267,
+              0.06101,
+              0.12069
+            ],
+            "eoh_entropy_bits": 2.6943,
+            "eoh_dominant_angle_deg": 0.0,
+            "spectral_band_low": 0.4674,
+            "spectral_band_mid": 0.25546,
+            "spectral_band_high": 0.27714,
+            "micro_hf_ratio": 0.38339,
+            "spectral_beta": 1.816,
+            "mean_coherence": 0.69489,
+            "dominant_angle_deg": 160.69,
+            "oklab_L_median": 0.66036,
+            "oklab_L_iqr": 0.43003,
+            "oklab_chroma_median": 0.01987,
+            "oklab_chroma_p90": 0.04267,
+            "saturation_ratio_p90": 0.07099,
+            "oklab_a_median": -0.00793,
+            "oklab_b_median": -0.01376,
+            "p99_to_p50_luma_ratio": 3.2036,
+            "highlight_kurtosis": -1.4693,
+            "shadow_depth_p05": 0.33966,
+            "shannon_entropy_bits": 5.3738,
+            "rms_local_contrast": 0.10505
+          }
+        },
+        {
+          "source": "wikimedia_commons",
+          "source_id": "File:Concorde British Airways SDASM.jpg",
+          "title": "Concorde British Airways SDASM.jpg",
+          "source_url": "https://upload.wikimedia.org/wikipedia/commons/8/83/Concorde_British_Airways_SDASM.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+          "info_url": "https://commons.wikimedia.org/wiki/File:Concorde_British_Airways_SDASM.jpg",
+          "license": "No restrictions",
+          "credit": "https://www.flickr.com/photos/sdasmarchives/51700562289/",
+          "native_resolution": [
+            800,
+            536
+          ],
+          "bytes_size": 102758,
+          "sha256": "ca98d92b883ac17c30c94ca92d5ed8a5802d589b60e9a2a01d2576ea4f5a0f83",
+          "dhash_hex": "4c07171ff7736298",
+          "authenticity_score": 80.0,
+          "signature": {
+            "decoded_size": [
+              256,
+              172
+            ],
+            "foreground_coverage_frac": 0.14,
+            "foreground_bbox": [
+              26,
+              50,
+              216,
+              131
+            ],
+            "edge_density_fine": 0.30451,
+            "edge_density_coarse": 0.45733,
+            "crease_ridge_energy_frac": 0.29452,
+            "corner_density": 0.07511,
+            "edge_orientation_hist_8": [
+              0.66223,
+              0.03924,
+              0.02683,
+              0.01782,
+              0.03207,
+              0.01608,
+              0.05211,
+              0.15363
+            ],
+            "eoh_entropy_bits": 1.7129,
+            "eoh_dominant_angle_deg": 0.0,
+            "spectral_band_low": 0.75275,
+            "spectral_band_mid": 0.20391,
+            "spectral_band_high": 0.04334,
+            "micro_hf_ratio": 0.0453,
+            "spectral_beta": 3.1206,
+            "mean_coherence": 0.92446,
+            "dominant_angle_deg": 172.37,
+            "oklab_L_median": 0.80687,
+            "oklab_L_iqr": 0.2803,
+            "oklab_chroma_median": 0.02425,
+            "oklab_chroma_p90": 0.12153,
+            "saturation_ratio_p90": 0.38107,
+            "oklab_a_median": 0.01889,
+            "oklab_b_median": 0.01036,
+            "p99_to_p50_luma_ratio": 1.3615,
+            "highlight_kurtosis": -1.1591,
+            "shadow_depth_p05": 0.29147,
+            "shannon_entropy_bits": 4.706,
+            "rms_local_contrast": 0.0937
+          }
+        },
+        {
+          "source": "wikimedia_commons",
+          "source_id": "File:1984-10-01 West-Berlin Flughafen Berlin-Tegel Air France Concorde F-BVFA a.jpg",
+          "title": "1984-10-01 West-Berlin Flughafen Berlin-Tegel Air France Concorde F-BVFA a.jpg",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/1984-10-01_West-Berlin_Flughafen_Berlin-Tegel_Air_France_Concorde_F-BVFA_a.jpg/960px-1984-10-01_West-Berlin_Flughafen_Berlin-Tegel_Air_France_Concorde_F-BVFA_a.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "info_url": "https://commons.wikimedia.org/wiki/File:1984-10-01_West-Berlin_Flughafen_Berlin-Tegel_Air_France_Concorde_F-BVFA_a.jpg",
+          "license": "CC BY-SA 4.0",
+          "credit": "Own work",
+          "native_resolution": [
+            3301,
+            2156
+          ],
+          "bytes_size": 125756,
+          "sha256": "ff34a9229a27fdbb3a16dc110e4008012c73b48e7187b0fd173b490ddb073def",
+          "dhash_hex": "09cb776f6a0f1f53",
+          "authenticity_score": 72.0,
+          "signature": {
+            "decoded_size": [
+              256,
+              167
+            ],
+            "foreground_coverage_frac": 0.1831,
+            "foreground_bbox": [
+              23,
+              11,
+              254,
+              164
+            ],
+            "edge_density_fine": 0.16739,
+            "edge_density_coarse": 0.24419,
+            "crease_ridge_energy_frac": 0.40114,
+            "corner_density": 0.10848,
+            "edge_orientation_hist_8": [
+              0.08598,
+              0.15735,
+              0.04099,
+              0.0549,
+              0.09732,
+              0.15551,
+              0.2389,
+              0.16905
+            ],
+            "eoh_entropy_bits": 2.8145,
+            "eoh_dominant_angle_deg": 135.0,
+            "spectral_band_low": 0.54022,
+            "spectral_band_mid": 0.36725,
+            "spectral_band_high": 0.09253,
+            "micro_hf_ratio": 0.10197,
+            "spectral_beta": 2.7316,
+            "mean_coherence": 0.81023,
+            "dominant_angle_deg": 140.7,
+            "oklab_L_median": 0.91957,
+            "oklab_L_iqr": 0.03646,
+            "oklab_chroma_median": 0.0329,
+            "oklab_chroma_p90": 0.04578,
+            "saturation_ratio_p90": 0.08581,
+            "oklab_a_median": -0.01146,
+            "oklab_b_median": -0.03004,
+            "p99_to_p50_luma_ratio": 1.1752,
+            "highlight_kurtosis": 0.8046,
+            "shadow_depth_p05": 0.44752,
+            "shannon_entropy_bits": 3.6474,
+            "rms_local_contrast": 0.06821
+          }
+        }
+      ]
+    },
+    "a10": {
+      "aircraft_id": "a10",
+      "designation": "A-10C",
+      "name": "Fairchild Republic A-10C Thunderbolt II",
+      "photo_count": 4,
+      "meets_min_n3_quorum": true,
+      "tolerance_band_percentiles": [
+        20,
+        80
+      ],
+      "targets": {
+        "edge_density_fine": {
+          "median": 0.33648,
+          "p20": 0.20275,
+          "p80": 0.43375,
+          "iqr": 0.21297,
+          "mean": 0.31369,
+          "std": 0.12722,
+          "min": 0.13936,
+          "max": 0.44244
+        },
+        "edge_density_coarse": {
+          "median": 0.36906,
+          "p20": 0.26145,
+          "p80": 0.48146,
+          "iqr": 0.21333,
+          "mean": 0.37206,
+          "std": 0.11282,
+          "min": 0.25171,
+          "max": 0.49841
+        },
+        "crease_ridge_energy_frac": {
+          "median": 0.27314,
+          "p20": 0.24844,
+          "p80": 0.34284,
+          "iqr": 0.06848,
+          "mean": 0.30127,
+          "std": 0.076,
+          "min": 0.23036,
+          "max": 0.42844
+        },
+        "corner_density": {
+          "median": 0.04368,
+          "p20": 0.03179,
+          "p80": 0.05607,
+          "iqr": 0.02334,
+          "mean": 0.04399,
+          "std": 0.01256,
+          "min": 0.03027,
+          "max": 0.05836
+        },
+        "eoh_entropy_bits": {
+          "median": 1.5517,
+          "p20": 1.45258,
+          "p80": 1.65426,
+          "iqr": 0.1274,
+          "mean": 1.55385,
+          "std": 0.17637,
+          "min": 1.3066,
+          "max": 1.8054
+        },
+        "spectral_band_low": {
+          "median": 0.50094,
+          "p20": 0.28287,
+          "p80": 0.76374,
+          "iqr": 0.462,
+          "mean": 0.5289,
+          "std": 0.25028,
+          "min": 0.27871,
+          "max": 0.83502
+        },
+        "spectral_band_mid": {
+          "median": 0.25393,
+          "p20": 0.11911,
+          "p80": 0.41576,
+          "iqr": 0.28638,
+          "mean": 0.27081,
+          "std": 0.15364,
+          "min": 0.11884,
+          "max": 0.45655
+        },
+        "spectral_band_high": {
+          "median": 0.21461,
+          "p20": 0.11714,
+          "p80": 0.28916,
+          "iqr": 0.14511,
+          "mean": 0.20029,
+          "std": 0.10601,
+          "min": 0.04614,
+          "max": 0.32579
+        },
+        "micro_hf_ratio": {
+          "median": 0.27846,
+          "p20": 0.13746,
+          "p80": 0.40932,
+          "iqr": 0.23111,
+          "mean": 0.27213,
+          "std": 0.16433,
+          "min": 0.04837,
+          "max": 0.48321
+        },
+        "spectral_beta": {
+          "median": 1.76095,
+          "p20": 1.5688,
+          "p80": 2.07178,
+          "iqr": 0.43657,
+          "mean": 1.83513,
+          "std": 0.30434,
+          "min": 1.525,
+          "max": 2.2936
+        },
+        "mean_coherence": {
+          "median": 0.89535,
+          "p20": 0.88297,
+          "p80": 0.90453,
+          "iqr": 0.01553,
+          "mean": 0.89335,
+          "std": 0.01638,
+          "min": 0.86852,
+          "max": 0.91419
+        },
+        "oklab_L_median": {
+          "median": 0.63746,
+          "p20": 0.6196,
+          "p80": 0.68097,
+          "iqr": 0.04524,
+          "mean": 0.65349,
+          "std": 0.04775,
+          "min": 0.60657,
+          "max": 0.73247
+        },
+        "oklab_L_iqr": {
+          "median": 0.1015,
+          "p20": 0.08657,
+          "p80": 0.16347,
+          "iqr": 0.04945,
+          "mean": 0.1309,
+          "std": 0.07227,
+          "min": 0.06697,
+          "max": 0.25366
+        },
+        "oklab_chroma_median": {
+          "median": 0.01854,
+          "p20": 0.01667,
+          "p80": 0.02049,
+          "iqr": 0.00362,
+          "mean": 0.01859,
+          "std": 0.002,
+          "min": 0.01633,
+          "max": 0.02093
+        },
+        "oklab_chroma_p90": {
+          "median": 0.03682,
+          "p20": 0.03436,
+          "p80": 0.03785,
+          "iqr": 0.00275,
+          "mean": 0.03592,
+          "std": 0.0025,
+          "min": 0.03181,
+          "max": 0.03823
+        },
+        "saturation_ratio_p90": {
+          "median": 0.07137,
+          "p20": 0.06408,
+          "p80": 0.08432,
+          "iqr": 0.0179,
+          "mean": 0.07491,
+          "std": 0.01212,
+          "min": 0.06362,
+          "max": 0.09327
+        },
+        "oklab_a_median": {
+          "median": -0.00258,
+          "p20": -0.00295,
+          "p80": -0.00174,
+          "iqr": 0.001,
+          "mean": -0.00229,
+          "std": 0.00081,
+          "min": -0.00302,
+          "max": -0.00097
+        },
+        "oklab_b_median": {
+          "median": -0.0184,
+          "p20": -0.02012,
+          "p80": -0.01655,
+          "iqr": 0.00343,
+          "mean": -0.01832,
+          "std": 0.00185,
+          "min": -0.0203,
+          "max": -0.01616
+        },
+        "p99_to_p50_luma_ratio": {
+          "median": 1.85035,
+          "p20": 1.73956,
+          "p80": 2.13918,
+          "iqr": 0.25483,
+          "mean": 1.96162,
+          "std": 0.36354,
+          "min": 1.5835,
+          "max": 2.5623
+        },
+        "highlight_kurtosis": {
+          "median": 1.4508,
+          "p20": -0.3413,
+          "p80": 2.5257,
+          "iqr": 2.531,
+          "mean": 1.00255,
+          "std": 1.70385,
+          "min": -1.5512,
+          "max": 2.6598
+        },
+        "shadow_depth_p05": {
+          "median": 0.39335,
+          "p20": 0.33402,
+          "p80": 0.47714,
+          "iqr": 0.1291,
+          "mean": 0.40864,
+          "std": 0.08118,
+          "min": 0.32433,
+          "max": 0.52351
+        },
+        "shannon_entropy_bits": {
+          "median": 4.46835,
+          "p20": 4.19312,
+          "p80": 4.55906,
+          "iqr": 0.25103,
+          "mean": 4.35302,
+          "std": 0.31455,
+          "min": 3.8249,
+          "max": 4.6505
+        },
+        "rms_local_contrast": {
+          "median": 0.06803,
+          "p20": 0.05705,
+          "p80": 0.07886,
+          "iqr": 0.01924,
+          "mean": 0.06794,
+          "std": 0.01251,
+          "min": 0.05182,
+          "max": 0.08389
+        }
+      },
+      "edge_orientation_hist_8_target": {
+        "bin_centers_deg": [
+          0.0,
+          22.5,
+          45.0,
+          67.5,
+          90.0,
+          112.5,
+          135.0,
+          157.5
+        ],
+        "median": [
+          0.69397,
+          0.07425,
+          0.01911,
+          0.01437,
+          0.02588,
+          0.01402,
+          0.02268,
+          0.13572
+        ],
+        "p20": [
+          0.66216,
+          0.06141,
+          0.01806,
+          0.01313,
+          0.0228,
+          0.01179,
+          0.02102,
+          0.09965
+        ],
+        "p80": [
+          0.73456,
+          0.08328,
+          0.02206,
+          0.01586,
+          0.03083,
+          0.01648,
+          0.02739,
+          0.16189
+        ]
+      },
+      "source_photos": [
+        {
+          "source": "wikimedia_commons",
+          "source_id": "File:260728-N-MZ309-1097 - USAF A-10 Thunderbolt II Escorts USN Ohio-class SSBN.jpg",
+          "title": "260728-N-MZ309-1097 - USAF A-10 Thunderbolt II Escorts USN Ohio-class SSBN.jpg",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/260728-N-MZ309-1097_-_USAF_A-10_Thunderbolt_II_Escorts_USN_Ohio-class_SSBN.jpg/960px-260728-N-MZ309-1097_-_USAF_A-10_Thunderbolt_II_Escorts_USN_Ohio-class_SSBN.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "info_url": "https://commons.wikimedia.org/wiki/File:260728-N-MZ309-1097_-_USAF_A-10_Thunderbolt_II_Escorts_USN_Ohio-class_SSBN.jpg",
+          "license": "Public domain",
+          "credit": "https://www.dvidshub.net/image/9846545/usaf-10-thunderbolt-ii-escorts-usn-ohio-class-ssbn",
+          "native_resolution": [
+            3610,
+            2407
+          ],
+          "bytes_size": 99976,
+          "sha256": "32f2646c27d6cbb0dfa7c1216934a49f1a133379ec5ef7e5a080ab085c7d3732",
+          "dhash_hex": "02181101792556f8",
+          "authenticity_score": 100.0,
+          "signature": {
+            "decoded_size": [
+              256,
+              171
+            ],
+            "foreground_coverage_frac": 0.2587,
+            "foreground_bbox": [
+              0,
+              53,
+              255,
+              168
+            ],
+            "edge_density_fine": 0.42795,
+            "edge_density_coarse": 0.47016,
+            "crease_ridge_energy_frac": 0.2605,
+            "corner_density": 0.05836,
+            "edge_orientation_hist_8": [
+              0.69726,
+              0.06897,
+              0.01799,
+              0.01269,
+              0.02907,
+              0.01277,
+              0.01873,
+              0.14251
+            ],
+            "eoh_entropy_bits": 1.5499,
+            "eoh_dominant_angle_deg": 0.0,
+            "spectral_band_low": 0.27871,
+            "spectral_band_mid": 0.45655,
+            "spectral_band_high": 0.26474,
+            "micro_hf_ratio": 0.36006,
+            "spectral_beta": 1.9239,
+            "mean_coherence": 0.91419,
+            "dominant_angle_deg": 177.91,
+            "oklab_L_median": 0.62828,
+            "oklab_L_iqr": 0.09964,
+            "oklab_chroma_median": 0.02019,
+            "oklab_chroma_p90": 0.03606,
+            "saturation_ratio_p90": 0.07836,
+            "oklab_a_median": -0.0029,
+            "oklab_b_median": -0.02,
+            "p99_to_p50_luma_ratio": 1.8571,
+            "highlight_kurtosis": 2.6598,
+            "shadow_depth_p05": 0.34048,
+            "shannon_entropy_bits": 4.4386,
+            "rms_local_contrast": 0.08389
+          }
+        },
+        {
+          "source": "wikimedia_commons",
+          "source_id": "File:260728-N-MZ309-1099 - USAF A-10 Thunderbolt II Escorts USN Ohio-class SSBN.jpg",
+          "title": "260728-N-MZ309-1099 - USAF A-10 Thunderbolt II Escorts USN Ohio-class SSBN.jpg",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/260728-N-MZ309-1099_-_USAF_A-10_Thunderbolt_II_Escorts_USN_Ohio-class_SSBN.jpg/960px-260728-N-MZ309-1099_-_USAF_A-10_Thunderbolt_II_Escorts_USN_Ohio-class_SSBN.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "info_url": "https://commons.wikimedia.org/wiki/File:260728-N-MZ309-1099_-_USAF_A-10_Thunderbolt_II_Escorts_USN_Ohio-class_SSBN.jpg",
+          "license": "Public domain",
+          "credit": "https://www.dvidshub.net/image/9846547/usaf-10-thunderbolt-ii-escorts-usn-ohio-class-ssbn",
+          "native_resolution": [
+            5540,
+            3693
+          ],
+          "bytes_size": 108225,
+          "sha256": "104682dff2ccceb211c4918c4cb9cfb72771849f5f8bb6579ba8c9d3c8005e03",
+          "dhash_hex": "173f13072daa4a53",
+          "authenticity_score": 100.0,
+          "signature": {
+            "decoded_size": [
+              256,
+              171
+            ],
+            "foreground_coverage_frac": 0.2966,
+            "foreground_bbox": [
+              2,
+              15,
+              255,
+              167
+            ],
+            "edge_density_fine": 0.24501,
+            "edge_density_coarse": 0.25171,
+            "crease_ridge_energy_frac": 0.28578,
+            "corner_density": 0.03027,
+            "edge_orientation_hist_8": [
+              0.60952,
+              0.08758,
+              0.02465,
+              0.0155,
+              0.02251,
+              0.01543,
+              0.03385,
+              0.19096
+            ],
+            "eoh_entropy_bits": 1.8054,
+            "eoh_dominant_angle_deg": 0.0,
+            "spectral_band_low": 0.71622,
+            "spectral_band_mid": 0.11929,
+            "spectral_band_high": 0.16448,
+            "micro_hf_ratio": 0.19686,
+            "spectral_beta": 1.525,
+            "mean_coherence": 0.86852,
+            "dominant_angle_deg": 177.43,
+            "oklab_L_median": 0.73247,
+            "oklab_L_iqr": 0.25366,
+            "oklab_chroma_median": 0.01633,
+            "oklab_chroma_p90": 0.03181,
+            "saturation_ratio_p90": 0.06362,
+            "oklab_a_median": -0.00225,
+            "oklab_b_median": -0.01616,
+            "p99_to_p50_luma_ratio": 1.5835,
+            "highlight_kurtosis": -1.5512,
+            "shadow_depth_p05": 0.44622,
+            "shannon_entropy_bits": 4.6505,
+            "rms_local_contrast": 0.05182
+          }
+        },
+        {
+          "source": "wikimedia_commons",
+          "source_id": "File:260728-N-MZ309-1104 - USAF A-10 Thunderbolt II Escorts USN Ohio-class SSBN.jpg",
+          "title": "260728-N-MZ309-1104 - USAF A-10 Thunderbolt II Escorts USN Ohio-class SSBN.jpg",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/260728-N-MZ309-1104_-_USAF_A-10_Thunderbolt_II_Escorts_USN_Ohio-class_SSBN.jpg/960px-260728-N-MZ309-1104_-_USAF_A-10_Thunderbolt_II_Escorts_USN_Ohio-class_SSBN.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "info_url": "https://commons.wikimedia.org/wiki/File:260728-N-MZ309-1104_-_USAF_A-10_Thunderbolt_II_Escorts_USN_Ohio-class_SSBN.jpg",
+          "license": "Public domain",
+          "credit": "https://www.dvidshub.net/image/9846548/usaf-10-thunderbolt-ii-escorts-usn-ohio-class-ssbn",
+          "native_resolution": [
+            4289,
+            2859
+          ],
+          "bytes_size": 105976,
+          "sha256": "88051f1cb272ce8c29b01cd77d7573af20b427b7d841f1c08c3d0923f69261c7",
+          "dhash_hex": "bb541703cb2b5a1a",
+          "authenticity_score": 100.0,
+          "signature": {
+            "decoded_size": [
+              256,
+              171
+            ],
+            "foreground_coverage_frac": 0.2734,
+            "foreground_bbox": [
+              0,
+              39,
+              255,
+              168
+            ],
+            "edge_density_fine": 0.44244,
+            "edge_density_coarse": 0.49841,
+            "crease_ridge_energy_frac": 0.23036,
+            "corner_density": 0.05455,
+            "edge_orientation_hist_8": [
+              0.69891,
+              0.08041,
+              0.02034,
+              0.01342,
+              0.02299,
+              0.01031,
+              0.02309,
+              0.13053
+            ],
+            "eoh_entropy_bits": 1.5535,
+            "eoh_dominant_angle_deg": 0.0,
+            "spectral_band_low": 0.28565,
+            "spectral_band_mid": 0.38856,
+            "spectral_band_high": 0.32579,
+            "micro_hf_ratio": 0.48321,
+            "spectral_beta": 1.598,
+            "mean_coherence": 0.89809,
+            "dominant_angle_deg": 177.71,
+            "oklab_L_median": 0.60657,
+            "oklab_L_iqr": 0.10335,
+            "oklab_chroma_median": 0.02093,
+            "oklab_chroma_p90": 0.03823,
+            "saturation_ratio_p90": 0.09327,
+            "oklab_a_median": -0.00302,
+            "oklab_b_median": -0.0203,
+            "p99_to_p50_luma_ratio": 2.5623,
+            "highlight_kurtosis": 2.4363,
+            "shadow_depth_p05": 0.32433,
+            "shannon_entropy_bits": 4.4981,
+            "rms_local_contrast": 0.07551
+          }
+        },
+        {
+          "source": "wikimedia_commons",
+          "source_id": "File:260728-N-MZ309-1107 - USAF A-10 Thunderbolt II Escorts USN Ohio-class SSBN.jpg",
+          "title": "260728-N-MZ309-1107 - USAF A-10 Thunderbolt II Escorts USN Ohio-class SSBN.jpg",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/260728-N-MZ309-1107_-_USAF_A-10_Thunderbolt_II_Escorts_USN_Ohio-class_SSBN.jpg/960px-260728-N-MZ309-1107_-_USAF_A-10_Thunderbolt_II_Escorts_USN_Ohio-class_SSBN.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "info_url": "https://commons.wikimedia.org/wiki/File:260728-N-MZ309-1107_-_USAF_A-10_Thunderbolt_II_Escorts_USN_Ohio-class_SSBN.jpg",
+          "license": "Public domain",
+          "credit": "https://www.dvidshub.net/image/9846549/usaf-10-thunderbolt-ii-escorts-usn-ohio-class-ssbn",
+          "native_resolution": [
+            3598,
+            2399
+          ],
+          "bytes_size": 60968,
+          "sha256": "b4863914faf5470c8db7841fc75d8a407cf5315d32353d8a72c9ad046865f4d8",
+          "dhash_hex": "2f1a210325060993",
+          "authenticity_score": 100.0,
+          "signature": {
+            "decoded_size": [
+              256,
+              171
+            ],
+            "foreground_coverage_frac": 0.14,
+            "foreground_bbox": [
+              0,
+              15,
+              251,
+              153
+            ],
+            "edge_density_fine": 0.13936,
+            "edge_density_coarse": 0.26795,
+            "crease_ridge_energy_frac": 0.42844,
+            "corner_density": 0.0328,
+            "edge_orientation_hist_8": [
+              0.78804,
+              0.05007,
+              0.01811,
+              0.01639,
+              0.03348,
+              0.01806,
+              0.02254,
+              0.05332
+            ],
+            "eoh_entropy_bits": 1.3066,
+            "eoh_dominant_angle_deg": 0.0,
+            "spectral_band_low": 0.83502,
+            "spectral_band_mid": 0.11884,
+            "spectral_band_high": 0.04614,
+            "micro_hf_ratio": 0.04837,
+            "spectral_beta": 2.2936,
+            "mean_coherence": 0.89261,
+            "dominant_angle_deg": 179.84,
+            "oklab_L_median": 0.64664,
+            "oklab_L_iqr": 0.06697,
+            "oklab_chroma_median": 0.0169,
+            "oklab_chroma_p90": 0.03759,
+            "saturation_ratio_p90": 0.06438,
+            "oklab_a_median": -0.00097,
+            "oklab_b_median": -0.01681,
+            "p99_to_p50_luma_ratio": 1.8436,
+            "highlight_kurtosis": 0.4653,
+            "shadow_depth_p05": 0.52351,
+            "shannon_entropy_bits": 3.8249,
+            "rms_local_contrast": 0.06054
+          }
+        }
+      ]
+    },
+    "b1b": {
+      "aircraft_id": "b1b",
+      "designation": "B-1B",
+      "name": "Rockwell B-1B Lancer",
+      "photo_count": 4,
+      "meets_min_n3_quorum": true,
+      "tolerance_band_percentiles": [
+        20,
+        80
+      ],
+      "targets": {
+        "edge_density_fine": {
+          "median": 0.42523,
+          "p20": 0.36206,
+          "p80": 0.55686,
+          "iqr": 0.15461,
+          "mean": 0.46802,
+          "std": 0.13636,
+          "min": 0.33302,
+          "max": 0.6886
+        },
+        "edge_density_coarse": {
+          "median": 0.55545,
+          "p20": 0.5143,
+          "p80": 0.67967,
+          "iqr": 0.12172,
+          "mean": 0.60737,
+          "std": 0.13207,
+          "min": 0.4893,
+          "max": 0.82926
+        },
+        "crease_ridge_energy_frac": {
+          "median": 0.20155,
+          "p20": 0.17168,
+          "p80": 0.2465,
+          "iqr": 0.06525,
+          "mean": 0.21097,
+          "std": 0.04462,
+          "min": 0.16387,
+          "max": 0.27694
+        },
+        "corner_density": {
+          "median": 0.26787,
+          "p20": 0.20285,
+          "p80": 0.38799,
+          "iqr": 0.12447,
+          "mean": 0.30231,
+          "std": 0.15534,
+          "min": 0.12284,
+          "max": 0.55065
+        },
+        "eoh_entropy_bits": {
+          "median": 2.73785,
+          "p20": 2.5814,
+          "p80": 2.80066,
+          "iqr": 0.15987,
+          "mean": 2.67932,
+          "std": 0.17312,
+          "min": 2.3924,
+          "max": 2.8492
+        },
+        "spectral_band_low": {
+          "median": 0.48209,
+          "p20": 0.30228,
+          "p80": 0.6403,
+          "iqr": 0.31519,
+          "mean": 0.46859,
+          "std": 0.18118,
+          "min": 0.2404,
+          "max": 0.66976
+        },
+        "spectral_band_mid": {
+          "median": 0.33556,
+          "p20": 0.23427,
+          "p80": 0.45572,
+          "iqr": 0.18179,
+          "mean": 0.34736,
+          "std": 0.14097,
+          "min": 0.16911,
+          "max": 0.54921
+        },
+        "spectral_band_high": {
+          "median": 0.21032,
+          "p20": 0.14716,
+          "p80": 0.23146,
+          "iqr": 0.05275,
+          "mean": 0.18406,
+          "std": 0.07893,
+          "min": 0.05253,
+          "max": 0.26307
+        },
+        "micro_hf_ratio": {
+          "median": 0.26633,
+          "p20": 0.1819,
+          "p80": 0.30267,
+          "iqr": 0.07558,
+          "mean": 0.23627,
+          "std": 0.11077,
+          "min": 0.05544,
+          "max": 0.35699
+        },
+        "spectral_beta": {
+          "median": 2.0168,
+          "p20": 1.90984,
+          "p80": 2.40508,
+          "iqr": 0.36262,
+          "mean": 2.19263,
+          "std": 0.40611,
+          "min": 1.8556,
+          "max": 2.8813
+        },
+        "mean_coherence": {
+          "median": 0.73398,
+          "p20": 0.6176,
+          "p80": 0.82878,
+          "iqr": 0.19197,
+          "mean": 0.72049,
+          "std": 0.11726,
+          "min": 0.56299,
+          "max": 0.851
+        },
+        "oklab_L_median": {
+          "median": 0.50642,
+          "p20": 0.47862,
+          "p80": 0.54043,
+          "iqr": 0.0508,
+          "mean": 0.5103,
+          "std": 0.03935,
+          "min": 0.46124,
+          "max": 0.56713
+        },
+        "oklab_L_iqr": {
+          "median": 0.23096,
+          "p20": 0.15965,
+          "p80": 0.29016,
+          "iqr": 0.09504,
+          "mean": 0.22339,
+          "std": 0.09745,
+          "min": 0.0796,
+          "max": 0.35204
+        },
+        "oklab_chroma_median": {
+          "median": 0.02419,
+          "p20": 0.01759,
+          "p80": 0.03066,
+          "iqr": 0.01287,
+          "mean": 0.02411,
+          "std": 0.00661,
+          "min": 0.01709,
+          "max": 0.03095
+        },
+        "oklab_chroma_p90": {
+          "median": 0.04786,
+          "p20": 0.03577,
+          "p80": 0.06336,
+          "iqr": 0.02101,
+          "mean": 0.05,
+          "std": 0.0195,
+          "min": 0.02519,
+          "max": 0.07909
+        },
+        "saturation_ratio_p90": {
+          "median": 0.10097,
+          "p20": 0.07742,
+          "p80": 0.13137,
+          "iqr": 0.03811,
+          "mean": 0.10525,
+          "std": 0.04191,
+          "min": 0.05086,
+          "max": 0.1682
+        },
+        "oklab_a_median": {
+          "median": 0.00268,
+          "p20": -0.00896,
+          "p80": 0.01115,
+          "iqr": 0.01788,
+          "mean": 0.00069,
+          "std": 0.0116,
+          "min": -0.01582,
+          "max": 0.01323
+        },
+        "oklab_b_median": {
+          "median": -0.00859,
+          "p20": -0.01831,
+          "p80": 0.00835,
+          "iqr": 0.02013,
+          "mean": -0.00408,
+          "std": 0.01948,
+          "min": -0.02597,
+          "max": 0.02682
+        },
+        "p99_to_p50_luma_ratio": {
+          "median": 5.3689,
+          "p20": 2.87208,
+          "p80": 8.71348,
+          "iqr": 5.45755,
+          "mean": 5.89875,
+          "std": 3.15979,
+          "min": 2.7402,
+          "max": 10.117
+        },
+        "highlight_kurtosis": {
+          "median": 0.94865,
+          "p20": -0.07262,
+          "p80": 3.12312,
+          "iqr": 2.76125,
+          "mean": 1.6694,
+          "std": 2.02012,
+          "min": -0.0767,
+          "max": 4.857
+        },
+        "shadow_depth_p05": {
+          "median": 0.26819,
+          "p20": 0.22165,
+          "p80": 0.34572,
+          "iqr": 0.08986,
+          "mean": 0.28756,
+          "std": 0.09496,
+          "min": 0.17648,
+          "max": 0.43736
+        },
+        "shannon_entropy_bits": {
+          "median": 5.17885,
+          "p20": 4.72572,
+          "p80": 5.27282,
+          "iqr": 0.39072,
+          "mean": 4.95438,
+          "std": 0.47369,
+          "min": 4.1436,
+          "max": 5.3162
+        },
+        "rms_local_contrast": {
+          "median": 0.08113,
+          "p20": 0.06619,
+          "p80": 0.09896,
+          "iqr": 0.0247,
+          "mean": 0.08293,
+          "std": 0.0234,
+          "min": 0.05222,
+          "max": 0.11725
+        }
+      },
+      "edge_orientation_hist_8_target": {
+        "bin_centers_deg": [
+          0.0,
+          22.5,
+          45.0,
+          67.5,
+          90.0,
+          112.5,
+          135.0,
+          157.5
+        ],
+        "median": [
+          0.30989,
+          0.09951,
+          0.09613,
+          0.08579,
+          0.08445,
+          0.07799,
+          0.08112,
+          0.16513
+        ],
+        "p20": [
+          0.17624,
+          0.08969,
+          0.06283,
+          0.05756,
+          0.065,
+          0.05389,
+          0.07455,
+          0.10368
+        ],
+        "p80": [
+          0.39091,
+          0.19468,
+          0.12371,
+          0.10933,
+          0.09612,
+          0.10026,
+          0.08335,
+          0.20713
+        ]
+      },
+      "source_photos": [
+        {
+          "source": "nasa_images_api",
+          "source_id": "iss014e07480",
+          "title": "Earth Observations taken by the Expedition 14 crew",
+          "source_url": "https://images-assets.nasa.gov/image/iss014e07480/iss014e07480~medium.jpg",
+          "info_url": "https://images.nasa.gov/details/iss014e07480",
+          "license": "Public domain (NASA / US Government)",
+          "credit": "JSC",
+          "native_resolution": [
+            1280,
+            853
+          ],
+          "bytes_size": 138342,
+          "sha256": "c01353b86505c94747e1e3b37ff20e8fd81fca4beee1e9eb37f34e3d7484a720",
+          "dhash_hex": "36255dad86169265",
+          "authenticity_score": 96.0,
+          "signature": {
+            "decoded_size": [
+              256,
+              174
+            ],
+            "foreground_coverage_frac": 0.2277,
+            "foreground_bbox": [
+              2,
+              0,
+              255,
+              169
+            ],
+            "edge_density_fine": 0.38142,
+            "edge_density_coarse": 0.4893,
+            "crease_ridge_energy_frac": 0.17689,
+            "corner_density": 0.25619,
+            "edge_orientation_hist_8": [
+              0.08494,
+              0.33531,
+              0.12454,
+              0.09051,
+              0.07948,
+              0.12214,
+              0.08942,
+              0.07367
+            ],
+            "eoh_entropy_bits": 2.7683,
+            "eoh_dominant_angle_deg": 22.5,
+            "spectral_band_low": 0.62066,
+            "spectral_band_mid": 0.16911,
+            "spectral_band_high": 0.21024,
+            "micro_hf_ratio": 0.2662,
+            "spectral_beta": 1.946,
+            "mean_coherence": 0.56299,
+            "dominant_angle_deg": 30.15,
+            "oklab_L_median": 0.52263,
+            "oklab_L_iqr": 0.0796,
+            "oklab_chroma_median": 0.01709,
+            "oklab_chroma_p90": 0.02519,
+            "saturation_ratio_p90": 0.05086,
+            "oklab_a_median": 0.01323,
+            "oklab_b_median": -0.00397,
+            "p99_to_p50_luma_ratio": 2.96,
+            "highlight_kurtosis": 4.857,
+            "shadow_depth_p05": 0.43736,
+            "shannon_entropy_bits": 4.1436,
+            "rms_local_contrast": 0.05222
+          }
+        },
+        {
+          "source": "nasa_images_api",
+          "source_id": "ED06-0202-076",
+          "title": "Crowds thronged around NASA's modified 747 Shuttle Carrier Aircraft and an Air Force B-1B Lancer at the Edwards Air Force Base open house Oct. 28-29, 2006",
+          "source_url": "https://images-assets.nasa.gov/image/ED06-0202-076/ED06-0202-076~medium.jpg",
+          "info_url": "https://images.nasa.gov/details/ED06-0202-076",
+          "license": "Public domain (NASA / US Government)",
+          "credit": "NASA/Tony Landis",
+          "native_resolution": [
+            1280,
+            853
+          ],
+          "bytes_size": 228177,
+          "sha256": "7c90d96c5504869167878d6953da55c32cb859c5db423a4e14de23f3ff88996d",
+          "dhash_hex": "b49a6dfbb2c45bd9",
+          "authenticity_score": 82.0,
+          "signature": {
+            "decoded_size": [
+              256,
+              170
+            ],
+            "foreground_coverage_frac": 0.2965,
+            "foreground_bbox": [
+              0,
+              14,
+              255,
+              159
+            ],
+            "edge_density_fine": 0.6886,
+            "edge_density_coarse": 0.82926,
+            "crease_ridge_energy_frac": 0.16387,
+            "corner_density": 0.55065,
+            "edge_orientation_hist_8": [
+              0.36549,
+              0.09258,
+              0.06376,
+              0.07631,
+              0.1132,
+              0.08567,
+              0.0793,
+              0.12369
+            ],
+            "eoh_entropy_bits": 2.7074,
+            "eoh_dominant_angle_deg": 0.0,
+            "spectral_band_low": 0.34353,
+            "spectral_band_mid": 0.3934,
+            "spectral_band_high": 0.26307,
+            "micro_hf_ratio": 0.35699,
+            "spectral_beta": 1.8556,
+            "mean_coherence": 0.65401,
+            "dominant_angle_deg": 174.75,
+            "oklab_L_median": 0.46124,
+            "oklab_L_iqr": 0.35204,
+            "oklab_chroma_median": 0.01792,
+            "oklab_chroma_p90": 0.04283,
+            "saturation_ratio_p90": 0.10682,
+            "oklab_a_median": -0.00439,
+            "oklab_b_median": -0.01321,
+            "p99_to_p50_luma_ratio": 10.117,
+            "highlight_kurtosis": 1.9672,
+            "shadow_depth_p05": 0.25177,
+            "shannon_entropy_bits": 5.3162,
+            "rms_local_contrast": 0.11725
+          }
+        },
+        {
+          "source": "wikimedia_commons",
+          "source_id": "File:100224-F-6911G-001 (5059575763).jpg",
+          "title": "100224-F-6911G-001 (5059575763).jpg",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/100224-F-6911G-001_%285059575763%29.jpg/960px-100224-F-6911G-001_%285059575763%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "info_url": "https://commons.wikimedia.org/wiki/File:100224-F-6911G-001_(5059575763).jpg",
+          "license": "Public domain",
+          "credit": "100224-F-6911G-001.jpg",
+          "native_resolution": [
+            2100,
+            1397
+          ],
+          "bytes_size": 293457,
+          "sha256": "637518a0769fe7609c69deddef52571af8fc7d3246baf38c43d67b93218eae98",
+          "dhash_hex": "a4652b6f1fa72b13",
+          "authenticity_score": 100.0,
+          "signature": {
+            "decoded_size": [
+              256,
+              170
+            ],
+            "foreground_coverage_frac": 0.2965,
+            "foreground_bbox": [
+              0,
+              6,
+              255,
+              165
+            ],
+            "edge_density_fine": 0.46904,
+            "edge_density_coarse": 0.53096,
+            "crease_ridge_energy_frac": 0.2262,
+            "corner_density": 0.27955,
+            "edge_orientation_hist_8": [
+              0.2371,
+              0.08536,
+              0.12316,
+              0.13755,
+              0.08473,
+              0.06599,
+              0.06871,
+              0.19741
+            ],
+            "eoh_entropy_bits": 2.8492,
+            "eoh_dominant_angle_deg": 0.0,
+            "spectral_band_low": 0.2404,
+            "spectral_band_mid": 0.54921,
+            "spectral_band_high": 0.21039,
+            "micro_hf_ratio": 0.26646,
+            "spectral_beta": 2.0876,
+            "mean_coherence": 0.81396,
+            "dominant_angle_deg": 178.8,
+            "oklab_L_median": 0.56713,
+            "oklab_L_iqr": 0.21301,
+            "oklab_chroma_median": 0.03095,
+            "oklab_chroma_p90": 0.05288,
+            "saturation_ratio_p90": 0.09512,
+            "oklab_a_median": 0.00976,
+            "oklab_b_median": 0.02682,
+            "p99_to_p50_luma_ratio": 2.7402,
+            "highlight_kurtosis": -0.0699,
+            "shadow_depth_p05": 0.17648,
+            "shannon_entropy_bits": 5.1138,
+            "rms_local_contrast": 0.08676
+          }
+        },
+        {
+          "source": "wikimedia_commons",
+          "source_id": "File:100421-F-1830P-146 (5164016145).jpg",
+          "title": "100421-F-1830P-146 (5164016145).jpg",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/100421-F-1830P-146_%285164016145%29.jpg/960px-100421-F-1830P-146_%285164016145%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "info_url": "https://commons.wikimedia.org/wiki/File:100421-F-1830P-146_(5164016145).jpg",
+          "license": "Public domain",
+          "credit": "100421-F-1830P-146",
+          "native_resolution": [
+            2700,
+            1796
+          ],
+          "bytes_size": 105330,
+          "sha256": "f04a4be28ff46ccf7e48c72e397f84e4c72ab65aef9ad4ca4b24abc9823ca8d7",
+          "dhash_hex": "3f293d652998b1e9",
+          "authenticity_score": 100.0,
+          "signature": {
+            "decoded_size": [
+              256,
+              170
+            ],
+            "foreground_coverage_frac": 0.2965,
+            "foreground_bbox": [
+              1,
+              15,
+              255,
+              149
+            ],
+            "edge_density_fine": 0.33302,
+            "edge_density_coarse": 0.57994,
+            "crease_ridge_energy_frac": 0.27694,
+            "corner_density": 0.12284,
+            "edge_orientation_hist_8": [
+              0.42904,
+              0.10092,
+              0.06143,
+              0.02943,
+              0.04329,
+              0.03574,
+              0.07844,
+              0.22171
+            ],
+            "eoh_entropy_bits": 2.3924,
+            "eoh_dominant_angle_deg": 0.0,
+            "spectral_band_low": 0.66976,
+            "spectral_band_mid": 0.27771,
+            "spectral_band_high": 0.05253,
+            "micro_hf_ratio": 0.05544,
+            "spectral_beta": 2.8813,
+            "mean_coherence": 0.851,
+            "dominant_angle_deg": 175.38,
+            "oklab_L_median": 0.4902,
+            "oklab_L_iqr": 0.24891,
+            "oklab_chroma_median": 0.03046,
+            "oklab_chroma_p90": 0.07909,
+            "saturation_ratio_p90": 0.1682,
+            "oklab_a_median": -0.01582,
+            "oklab_b_median": -0.02597,
+            "p99_to_p50_luma_ratio": 7.7778,
+            "highlight_kurtosis": -0.0767,
+            "shadow_depth_p05": 0.28462,
+            "shannon_entropy_bits": 5.2439,
+            "rms_local_contrast": 0.0755
+          }
+        }
+      ]
+    },
+    "v22": {
+      "aircraft_id": "v22",
+      "designation": "V-22",
+      "name": "Bell-Boeing V-22 Osprey",
+      "photo_count": 4,
+      "meets_min_n3_quorum": true,
+      "tolerance_band_percentiles": [
+        20,
+        80
+      ],
+      "targets": {
+        "edge_density_fine": {
+          "median": 0.56498,
+          "p20": 0.53024,
+          "p80": 0.61727,
+          "iqr": 0.07176,
+          "mean": 0.57595,
+          "std": 0.05593,
+          "min": 0.51288,
+          "max": 0.66094
+        },
+        "edge_density_coarse": {
+          "median": 0.7249,
+          "p20": 0.71572,
+          "p80": 0.76432,
+          "iqr": 0.0349,
+          "mean": 0.74381,
+          "std": 0.04138,
+          "min": 0.71102,
+          "max": 0.81441
+        },
+        "crease_ridge_energy_frac": {
+          "median": 0.21433,
+          "p20": 0.20013,
+          "p80": 0.22882,
+          "iqr": 0.02816,
+          "mean": 0.21451,
+          "std": 0.01455,
+          "min": 0.19927,
+          "max": 0.23009
+        },
+        "corner_density": {
+          "median": 0.34581,
+          "p20": 0.31799,
+          "p80": 0.42824,
+          "iqr": 0.0761,
+          "mean": 0.37994,
+          "std": 0.09395,
+          "min": 0.29067,
+          "max": 0.53749
+        },
+        "eoh_entropy_bits": {
+          "median": 2.77545,
+          "p20": 2.6934,
+          "p80": 2.84758,
+          "iqr": 0.14005,
+          "mean": 2.76925,
+          "std": 0.08535,
+          "min": 2.6577,
+          "max": 2.8684
+        },
+        "spectral_band_low": {
+          "median": 0.32001,
+          "p20": 0.23053,
+          "p80": 0.46331,
+          "iqr": 0.21005,
+          "mean": 0.35364,
+          "std": 0.13392,
+          "min": 0.22542,
+          "max": 0.54913
+        },
+        "spectral_band_mid": {
+          "median": 0.39213,
+          "p20": 0.31229,
+          "p80": 0.47501,
+          "iqr": 0.15041,
+          "mean": 0.39403,
+          "std": 0.08791,
+          "min": 0.28996,
+          "max": 0.50192
+        },
+        "spectral_band_high": {
+          "median": 0.26969,
+          "p20": 0.2244,
+          "p80": 0.2872,
+          "iqr": 0.04148,
+          "mean": 0.25232,
+          "std": 0.0552,
+          "min": 0.16091,
+          "max": 0.309
+        },
+        "micro_hf_ratio": {
+          "median": 0.36931,
+          "p20": 0.29495,
+          "p80": 0.4038,
+          "iqr": 0.07221,
+          "mean": 0.34439,
+          "std": 0.09376,
+          "min": 0.19177,
+          "max": 0.44718
+        },
+        "spectral_beta": {
+          "median": 1.854,
+          "p20": 1.7952,
+          "p80": 2.0154,
+          "iqr": 0.14558,
+          "mean": 1.91813,
+          "std": 0.19442,
+          "min": 1.7229,
+          "max": 2.2416
+        },
+        "mean_coherence": {
+          "median": 0.80245,
+          "p20": 0.76595,
+          "p80": 0.82245,
+          "iqr": 0.04922,
+          "mean": 0.79214,
+          "std": 0.03456,
+          "min": 0.73903,
+          "max": 0.82463
+        },
+        "oklab_L_median": {
+          "median": 0.5981,
+          "p20": 0.49011,
+          "p80": 0.75544,
+          "iqr": 0.2431,
+          "mean": 0.62894,
+          "std": 0.14813,
+          "min": 0.48268,
+          "max": 0.83689
+        },
+        "oklab_L_iqr": {
+          "median": 0.33693,
+          "p20": 0.28432,
+          "p80": 0.38757,
+          "iqr": 0.0838,
+          "mean": 0.3357,
+          "std": 0.06655,
+          "min": 0.24396,
+          "max": 0.425
+        },
+        "oklab_chroma_median": {
+          "median": 0.02029,
+          "p20": 0.01859,
+          "p80": 0.05017,
+          "iqr": 0.01995,
+          "mean": 0.03791,
+          "std": 0.03274,
+          "min": 0.0165,
+          "max": 0.09455
+        },
+        "oklab_chroma_p90": {
+          "median": 0.05317,
+          "p20": 0.05117,
+          "p80": 0.08673,
+          "iqr": 0.02285,
+          "mean": 0.0729,
+          "std": 0.03637,
+          "min": 0.04943,
+          "max": 0.13583
+        },
+        "saturation_ratio_p90": {
+          "median": 0.16736,
+          "p20": 0.15251,
+          "p80": 0.23871,
+          "iqr": 0.06371,
+          "mean": 0.20267,
+          "std": 0.07219,
+          "min": 0.14991,
+          "max": 0.32606
+        },
+        "oklab_a_median": {
+          "median": -0.00436,
+          "p20": -0.01485,
+          "p80": -0.00119,
+          "iqr": 0.01,
+          "mean": -0.00894,
+          "std": 0.01109,
+          "min": -0.02767,
+          "max": 0.00064
+        },
+        "oklab_b_median": {
+          "median": -0.00068,
+          "p20": -0.00281,
+          "p80": 0.02165,
+          "iqr": 0.0167,
+          "mean": 0.01195,
+          "std": 0.02339,
+          "min": -0.00321,
+          "max": 0.05235
+        },
+        "p99_to_p50_luma_ratio": {
+          "median": 4.4424,
+          "p20": 2.3695,
+          "p80": 6.87762,
+          "iqr": 4.0388,
+          "mean": 4.66885,
+          "std": 2.54433,
+          "min": 1.7026,
+          "max": 8.088
+        },
+        "highlight_kurtosis": {
+          "median": -0.8081,
+          "p20": -1.39592,
+          "p80": 0.02636,
+          "iqr": 1.2613,
+          "mean": -0.65395,
+          "std": 0.82502,
+          "min": -1.5329,
+          "max": 0.5333
+        },
+        "shadow_depth_p05": {
+          "median": 0.16603,
+          "p20": 0.11486,
+          "p80": 0.21978,
+          "iqr": 0.08012,
+          "mean": 0.16764,
+          "std": 0.07347,
+          "min": 0.0672,
+          "max": 0.2713
+        },
+        "shannon_entropy_bits": {
+          "median": 5.33915,
+          "p20": 5.24692,
+          "p80": 5.41326,
+          "iqr": 0.12237,
+          "mean": 5.32782,
+          "std": 0.12275,
+          "min": 5.1454,
+          "max": 5.4876
+        },
+        "rms_local_contrast": {
+          "median": 0.14225,
+          "p20": 0.12296,
+          "p80": 0.15755,
+          "iqr": 0.02923,
+          "mean": 0.13976,
+          "std": 0.02122,
+          "min": 0.10925,
+          "max": 0.1653
+        }
+      },
+      "edge_orientation_hist_8_target": {
+        "bin_centers_deg": [
+          0.0,
+          22.5,
+          45.0,
+          67.5,
+          90.0,
+          112.5,
+          135.0,
+          157.5
+        ],
+        "median": [
+          0.29319,
+          0.11535,
+          0.07529,
+          0.12093,
+          0.11197,
+          0.08535,
+          0.08355,
+          0.11436
+        ],
+        "p20": [
+          0.20947,
+          0.08956,
+          0.0583,
+          0.07035,
+          0.0752,
+          0.05703,
+          0.07027,
+          0.09056
+        ],
+        "p80": [
+          0.32121,
+          0.14044,
+          0.08892,
+          0.1618,
+          0.16137,
+          0.09624,
+          0.15487,
+          0.11759
+        ]
+      },
+      "source_photos": [
+        {
+          "source": "nasa_images_api",
+          "source_id": "ARC-1989-AC89-0246-10",
+          "title": "ARC-1989-AC89-0246-10",
+          "source_url": "https://images-assets.nasa.gov/image/ARC-1989-AC89-0246-10/ARC-1989-AC89-0246-10~medium.jpg",
+          "info_url": "https://images.nasa.gov/details/ARC-1989-AC89-0246-10",
+          "license": "Public domain (NASA / US Government)",
+          "credit": "Photo Courtesy of Bell Helicopter",
+          "native_resolution": [
+            1280,
+            853
+          ],
+          "bytes_size": 191692,
+          "sha256": "711fb6cf7506d706879298c17d05368a8375e21b1a13ab4605aa838d242b5de8",
+          "dhash_hex": "b7ce758722c4055a",
+          "authenticity_score": 100.0,
+          "signature": {
+            "decoded_size": [
+              256,
+              199
+            ],
+            "foreground_coverage_frac": 0.2976,
+            "foreground_bbox": [
+              0,
+              13,
+              255,
+              189
+            ],
+            "edge_density_fine": 0.54182,
+            "edge_density_coarse": 0.71102,
+            "crease_ridge_energy_frac": 0.2007,
+            "corner_density": 0.33621,
+            "edge_orientation_hist_8": [
+              0.362,
+              0.18322,
+              0.07025,
+              0.07681,
+              0.07242,
+              0.06191,
+              0.06285,
+              0.11053
+            ],
+            "eoh_entropy_bits": 2.6577,
+            "eoh_dominant_angle_deg": 0.0,
+            "spectral_band_low": 0.23393,
+            "spectral_band_mid": 0.45707,
+            "spectral_band_high": 0.309,
+            "micro_hf_ratio": 0.44718,
+            "spectral_beta": 1.7229,
+            "mean_coherence": 0.73903,
+            "dominant_angle_deg": 6.55,
+            "oklab_L_median": 0.49507,
+            "oklab_L_iqr": 0.31123,
+            "oklab_chroma_median": 0.02058,
+            "oklab_chroma_p90": 0.04943,
+            "saturation_ratio_p90": 0.14991,
+            "oklab_a_median": -0.00631,
+            "oklab_b_median": 0.00119,
+            "p99_to_p50_luma_ratio": 6.0707,
+            "highlight_kurtosis": -0.3116,
+            "shadow_depth_p05": 0.2713,
+            "shannon_entropy_bits": 5.3146,
+            "rms_local_contrast": 0.10925
+          }
+        },
+        {
+          "source": "nasa_images_api",
+          "source_id": "ARC-1989-AC89-0246-7",
+          "title": "ARC-1989-AC89-0246-7",
+          "source_url": "https://images-assets.nasa.gov/image/ARC-1989-AC89-0246-7/ARC-1989-AC89-0246-7~medium.jpg",
+          "info_url": "https://images.nasa.gov/details/ARC-1989-AC89-0246-7",
+          "license": "Public domain (NASA / US Government)",
+          "credit": "Photo Courtesy of Bell Helicopter",
+          "native_resolution": [
+            1280,
+            853
+          ],
+          "bytes_size": 122649,
+          "sha256": "30c5fbd7a9289d9291c5afc2dd31d562def54653427ad4957a569a0d1db98bba",
+          "dhash_hex": "defe4eb1f6cae0a6",
+          "authenticity_score": 100.0,
+          "signature": {
+            "decoded_size": [
+              256,
+              198
+            ],
+            "foreground_coverage_frac": 0.1552,
+            "foreground_bbox": [
+              13,
+              2,
+              248,
+              170
+            ],
+            "edge_density_fine": 0.58815,
+            "edge_density_coarse": 0.81441,
+            "crease_ridge_energy_frac": 0.19927,
+            "corner_density": 0.35541,
+            "edge_orientation_hist_8": [
+              0.29401,
+              0.09752,
+              0.04605,
+              0.14277,
+              0.21404,
+              0.0497,
+              0.07521,
+              0.08071
+            ],
+            "eoh_entropy_bits": 2.7172,
+            "eoh_dominant_angle_deg": 0.0,
+            "spectral_band_low": 0.22542,
+            "spectral_band_mid": 0.50192,
+            "spectral_band_high": 0.27266,
+            "micro_hf_ratio": 0.37488,
+            "spectral_beta": 1.8646,
+            "mean_coherence": 0.82099,
+            "dominant_angle_deg": 63.9,
+            "oklab_L_median": 0.83689,
+            "oklab_L_iqr": 0.425,
+            "oklab_chroma_median": 0.0165,
+            "oklab_chroma_p90": 0.05233,
+            "saturation_ratio_p90": 0.15425,
+            "oklab_a_median": 0.00064,
+            "oklab_b_median": -0.00321,
+            "p99_to_p50_luma_ratio": 1.7026,
+            "highlight_kurtosis": -1.5329,
+            "shadow_depth_p05": 0.14664,
+            "shannon_entropy_bits": 5.3637,
+            "rms_local_contrast": 0.1653
+          }
+        },
+        {
+          "source": "nasa_images_api",
+          "source_id": "ARC-1989-AC89-0246-8",
+          "title": "ARC-1989-AC89-0246-8",
+          "source_url": "https://images-assets.nasa.gov/image/ARC-1989-AC89-0246-8/ARC-1989-AC89-0246-8~medium.jpg",
+          "info_url": "https://images.nasa.gov/details/ARC-1989-AC89-0246-8",
+          "license": "Public domain (NASA / US Government)",
+          "credit": "Photo Courtesy of Bell Helicopter",
+          "native_resolution": [
+            1280,
+            853
+          ],
+          "bytes_size": 161375,
+          "sha256": "e4fe58e9eb9d80f5018592672d8c4731b13edbc644a2e077c3d4c858403ba683",
+          "dhash_hex": "ce6cecddb3516d71",
+          "authenticity_score": 100.0,
+          "signature": {
+            "decoded_size": [
+              256,
+              198
+            ],
+            "foreground_coverage_frac": 0.232,
+            "foreground_bbox": [
+              0,
+              16,
+              255,
+              190
+            ],
+            "edge_density_fine": 0.51288,
+            "edge_density_coarse": 0.73093,
+            "crease_ridge_energy_frac": 0.22797,
+            "corner_density": 0.29067,
+            "edge_orientation_hist_8": [
+              0.16614,
+              0.07761,
+              0.11693,
+              0.06066,
+              0.07705,
+              0.101,
+              0.27244,
+              0.12817
+            ],
+            "eoh_entropy_bits": 2.8337,
+            "eoh_dominant_angle_deg": 135.0,
+            "spectral_band_low": 0.4061,
+            "spectral_band_mid": 0.32718,
+            "spectral_band_high": 0.26672,
+            "micro_hf_ratio": 0.36374,
+            "spectral_beta": 1.8434,
+            "mean_coherence": 0.7839,
+            "dominant_angle_deg": 141.11,
+            "oklab_L_median": 0.70114,
+            "oklab_L_iqr": 0.36262,
+            "oklab_chroma_median": 0.01999,
+            "oklab_chroma_p90": 0.054,
+            "saturation_ratio_p90": 0.18048,
+            "oklab_a_median": -0.00241,
+            "oklab_b_median": -0.00255,
+            "p99_to_p50_luma_ratio": 2.8141,
+            "highlight_kurtosis": -1.3046,
+            "shadow_depth_p05": 0.0672,
+            "shannon_entropy_bits": 5.1454,
+            "rms_local_contrast": 0.15239
+          }
+        },
+        {
+          "source": "nasa_images_api",
+          "source_id": "ARC-2012-ACD12-0020-005",
+          "title": "ARC-2012-ACD12-0020-005",
+          "source_url": "https://images-assets.nasa.gov/image/ARC-2012-ACD12-0020-005/ARC-2012-ACD12-0020-005~small.jpg",
+          "info_url": "https://images.nasa.gov/details/ARC-2012-ACD12-0020-005",
+          "license": "Public domain (NASA / US Government)",
+          "credit": "ARC",
+          "native_resolution": [
+            1280,
+            853
+          ],
+          "bytes_size": 26969,
+          "sha256": "c20f0349e295296c1cb2272d628c025a54e06e14c596c3e4ac3a51610c1f431b",
+          "dhash_hex": "aa3533b53175735a",
+          "authenticity_score": 100.0,
+          "signature": {
+            "decoded_size": [
+              256,
+              94
+            ],
+            "foreground_coverage_frac": 0.2949,
+            "foreground_bbox": [
+              2,
+              9,
+              233,
+              85
+            ],
+            "edge_density_fine": 0.66094,
+            "edge_density_coarse": 0.71886,
+            "crease_ridge_energy_frac": 0.23009,
+            "corner_density": 0.53749,
+            "edge_orientation_hist_8": [
+              0.23835,
+              0.11192,
+              0.06646,
+              0.19034,
+              0.12626,
+              0.09306,
+              0.07649,
+              0.09712
+            ],
+            "eoh_entropy_bits": 2.8684,
+            "eoh_dominant_angle_deg": 0.0,
+            "spectral_band_low": 0.54913,
+            "spectral_band_mid": 0.28996,
+            "spectral_band_high": 0.16091,
+            "micro_hf_ratio": 0.19177,
+            "spectral_beta": 2.2416,
+            "mean_coherence": 0.82463,
+            "dominant_angle_deg": 57.77,
+            "oklab_L_median": 0.48268,
+            "oklab_L_iqr": 0.24396,
+            "oklab_chroma_median": 0.09455,
+            "oklab_chroma_p90": 0.13583,
+            "saturation_ratio_p90": 0.32606,
+            "oklab_a_median": -0.02767,
+            "oklab_b_median": 0.05235,
+            "p99_to_p50_luma_ratio": 8.088,
+            "highlight_kurtosis": 0.5333,
+            "shadow_depth_p05": 0.18543,
+            "shannon_entropy_bits": 5.4876,
+            "rms_local_contrast": 0.1321
+          }
+        }
+      ]
+    }
+  }
+}

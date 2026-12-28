@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "ecosystem_knowledge_inventory": {
     "curated_arxiv_and_standards_entries": 42,
-    "local_benchmarks_indexed": 22,
+    "local_benchmarks_indexed": 28,
     "sibling_rendering_lexicon_detected": true,
     "sibling_rendering_lexicon_terms": 2918,
     "sibling_shader_math_bible_detected": true,

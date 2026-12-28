@@ -1,13 +1,13 @@
 {
   "capstone": "04_embedding_region_recolor_vton_and_face_studio",
   "status": "PASS",
-  "runtime_sec": 2.34,
+  "runtime_sec": 1.97,
   "embedding_transformations": {
     "engine": "Teleion Semantic Embedding Region Selection & Transformation Engine",
     "plate_resolution": "96x96",
     "embedding_dim": 8,
     "region_count": 7,
-    "runtime_seconds": 0.6523,
+    "runtime_seconds": 0.6589,
     "region_selection_metrics": {
       "face_skin": {
         "coverage_pct": 9.63,
@@ -67815,7 +67815,7 @@
     "plate_size": 64,
     "seed": 42,
     "aces_filmic_odt": false,
-    "runtime_ms_double_run": 445.8,
+    "runtime_ms_double_run": 367.37,
     "deterministic_sha256_match": true,
     "stage_sha256_matches": {
       "selector_sha256": true,

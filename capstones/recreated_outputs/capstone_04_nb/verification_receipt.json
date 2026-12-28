@@ -1,7 +1,7 @@
 {
   "capstone": "04_embedding_region_recolor_vton_and_face_studio",
   "status": "PASS",
-  "runtime_sec": 2.34,
+  "runtime_sec": 1.97,
   "transformations_verified": 6,
   "quality_gates_passed": 9,
   "comfyui_workflows_verified": 4,

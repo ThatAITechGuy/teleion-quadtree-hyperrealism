@@ -1,0 +1,90 @@
+{
+  "engine": "Blender 5.3.1 Cycles Apple Metal GPU + OIDN + AgX",
+  "renders": {
+    "f15c": {
+      "file": "media/images/39_cycles_metal_f15c_eagle.png",
+      "sec": 38.42,
+      "bytes": 1327570,
+      "device": "METAL (Apple M2 (GPU - 8 cores))"
+    },
+    "p51d": {
+      "file": "media/images/40_cycles_metal_p51d_mustang.png",
+      "sec": 41.31,
+      "bytes": 1320829,
+      "device": "METAL (Apple M2 (GPU - 8 cores))"
+    },
+    "concorde": {
+      "file": "media/images/41_cycles_metal_concorde.png",
+      "sec": 28.5,
+      "bytes": 1352547,
+      "device": "METAL (Apple M2 (GPU - 8 cores))"
+    },
+    "a10": {
+      "file": "media/images/42_cycles_metal_a10_warthog.png",
+      "sec": 26.17,
+      "bytes": 1334975,
+      "device": "METAL (Apple M2 (GPU - 8 cores))"
+    },
+    "b1b": {
+      "file": "media/images/43_cycles_metal_b1b_lancer.png",
+      "sec": 107.15,
+      "bytes": 1398290,
+      "device": "METAL (Apple M2 (GPU - 8 cores))"
+    },
+    "v22": {
+      "file": "media/images/44_cycles_metal_v22_osprey.png",
+      "sec": 33.02,
+      "bytes": 1403504,
+      "device": "METAL (Apple M2 (GPU - 8 cores))"
+    },
+    "formation_3ship": {
+      "file": "media/images/45_cycles_metal_3ship_heritage_formation.png",
+      "sec": 52.85,
+      "bytes": 1287110,
+      "device": "METAL (Apple M2 (GPU - 8 cores))"
+    },
+    "nasa_jwst": {
+      "file": "media/images/46_cycles_metal_nasa_jwst.png",
+      "sec": 102.65,
+      "bytes": 1323198,
+      "device": "METAL (Apple M2 (GPU - 8 cores))"
+    },
+    "nasa_apollo_lm": {
+      "file": "media/images/47_cycles_metal_nasa_apollo_lm.png",
+      "sec": 80.67,
+      "bytes": 1573165,
+      "device": "METAL (Apple M2 (GPU - 8 cores))"
+    },
+    "nasa_perseverance": {
+      "file": "media/images/48_cycles_metal_nasa_perseverance.png",
+      "sec": 59.41,
+      "bytes": 1599717,
+      "device": "METAL (Apple M2 (GPU - 8 cores))"
+    },
+    "khronos_supercar": {
+      "file": "media/images/49_cycles_metal_khronos_supercar.png",
+      "sec": 59.53,
+      "bytes": 1590927,
+      "device": "METAL (Apple M2 (GPU - 8 cores))"
+    },
+    "khronos_chronograph": {
+      "file": "media/images/50_cycles_metal_khronos_chronograph.png",
+      "sec": 54.9,
+      "bytes": 1204793,
+      "device": "METAL (Apple M2 (GPU - 8 cores))"
+    },
+    "khronos_dragon_dispersion": {
+      "file": "media/images/51_cycles_metal_khronos_dragon_dispersion.png",
+      "sec": 149.95,
+      "bytes": 1495809,
+      "device": "METAL (Apple M2 (GPU - 8 cores))"
+    }
+  },
+  "film": {
+    "file": "media/videos/native_03_expanded_fleet_and_nasa_cycles_metal.mp4",
+    "frames": 96,
+    "sec": 1343.73,
+    "sec_per_frame": 13.997,
+    "bytes": 1096930
+  }
+}

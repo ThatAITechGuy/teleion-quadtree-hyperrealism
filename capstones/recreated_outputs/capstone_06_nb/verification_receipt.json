@@ -1,7 +1,7 @@
 {
   "capstone": "06_vision_fidelity_threejs_hdr_and_aerospace_3d",
   "status": "PASS",
-  "runtime_sec": 0.485,
+  "runtime_sec": 0.575,
   "vision_dists_initial": 0.5867,
   "vision_dists_final": 0.0084,
   "vision_dists_reduction_pct": 98.56,

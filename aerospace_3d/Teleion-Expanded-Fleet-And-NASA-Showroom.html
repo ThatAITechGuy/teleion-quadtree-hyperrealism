@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teleion Expanded 11-Jet Real-CAD &amp; NASA Spacecraft 3D Showroom (Zero CDN · Offline WebGL2)</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #05080f; --panel: rgba(9, 14, 24, 0.86); --border: rgba(148, 163, 184, 0.24);
+    --accent: #38bdf8; --gold: #f59e0b; --green: #22c55e; --violet: #a78bfa;
+    --text: #f8fafc; --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif; }
+  #viewport { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .num { font-variant-numeric: tabular-nums; }
+  .topbar {
+    position: fixed; top: 12px; left: 12px; right: 12px; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: var(--panel); backdrop-filter: blur(12px); border: 1px solid var(--border);
+    border-radius: 12px; padding: 8px 14px;
+  }
+  .brand { font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: linear-gradient(135deg, var(--gold), var(--accent)); box-shadow: 0 0 10px rgba(56,189,248,0.8); }
+  .nav { display: flex; gap: 7px; flex-wrap: wrap; }
+  a.btn, button.btn {
+    background: rgba(15, 23, 42, 0.92); color: #e2e8f0; border: 1px solid var(--border);
+    border-radius: 7px; padding: 5px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    text-decoration: none; transition: 140ms ease;
+  }
+  a.btn:hover, button.btn:hover { background: #1e293b; border-color: rgba(148,163,184,0.52); }
+  button.btn.active { background: rgba(56,189,248,0.24); border-color: var(--accent); color: #f0f9ff; }
+  button.btn.active-gold { background: rgba(245,158,11,0.24); border-color: var(--gold); color: #fef3c7; }
+  button.btn.active-violet { background: rgba(167,139,250,0.26); border-color: var(--violet); color: #f5f3ff; }
+
+  .sidebar {
+    position: fixed; top: 64px; left: 12px; width: 292px; max-height: calc(100vh - 80px); overflow-y: auto;
+    z-index: 15; background: var(--panel); backdrop-filter: blur(12px); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .sec-title { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .grid-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .hud {
+    position: fixed; right: 12px; bottom: 12px; z-index: 15; width: 310px;
+    background: var(--panel); backdrop-filter: blur(12px); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 14px; font-size: 12px;
+  }
+  .hud h2 { font-size: 14.5px; font-weight: 800; margin-bottom: 3px; }
+  .hud .sub { font-size: 11px; color: #93c5fd; margin-bottom: 8px; }
+  .kv { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid rgba(148,163,184,0.12); font-size: 11.5px; }
+  .kv:last-child { border-bottom: none; }
+  .kv span:first-child { color: var(--muted); }
+  .kv span:last-child { font-weight: 700; color: #f8fafc; }
+  .loading-pill {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 30;
+    background: rgba(5, 8, 15, 0.90); border: 1px solid var(--accent); border-radius: 10px;
+    padding: 10px 18px; font-size: 13px; font-weight: 700; color: #bae6fd; display: none;
+  }
+</style>
+</head>
+<body>
+<canvas id="viewport"></canvas>
+<div class="loading-pill" id="loadingPill">Loading Real-CAD .glb...</div>
+
+<div class="topbar">
+  <div class="brand"><span class="dot"></span>Teleion Expanded 11-Jet Real-CAD &amp; NASA Spacecraft 3D Showroom</div>
+  <div class="nav">
+    <a class="btn" href="../index.html">Master Hub</a>
+    <a class="btn" href="../Native-MultiEngine-Showdown.html">7-Engine Native Showdown</a>
+    <a class="btn" href="./Teleion-10X-Forza-Cinema-Studio.html">10X Flush Cinema</a>
+    <a class="btn" href="./Teleion-Mach3-Flight-Game.html">Mach-3 Flight Game</a>
+  </div>
+</div>
+
+<aside class="sidebar">
+  <div>
+    <div class="sec-title">NEW Real-CAD Aircraft (6 Added)</div>
+    <div class="grid-btns" id="newJets">
+      <button class="btn active-gold" data-model="p51d">P-51D Mustang</button>
+      <button class="btn" data-model="concorde">Concorde</button>
+      <button class="btn" data-model="f15c">F-15C Eagle</button>
+      <button class="btn" data-model="a10">A-10C Warthog</button>
+      <button class="btn" data-model="b1b">B-1B Lancer</button>
+      <button class="btn" data-model="v22">V-22 Osprey</button>
+    </div>
+  </div>
+  <div>
+    <div class="sec-title">Original Stealth &amp; Supersonic Fleet (5)</div>
+    <div class="grid-btns" id="origJets">
+      <button class="btn" data-model="sr71">SR-71A Blackbird</button>
+      <button class="btn" data-model="f22">F-22A Raptor</button>
+      <button class="btn" data-model="f35">F-35B Lightning</button>
+      <button class="btn" data-model="b2">B-2A Spirit</button>
+      <button class="btn" data-model="f14">F-14D Tomcat</button>
+    </div>
+  </div>
+  <div>
+    <div class="sec-title">Official NASA 3D Resources (Public Domain)</div>
+    <div class="grid-btns" id="nasaModels">
+      <button class="btn" data-model="jwst">NASA JWST</button>
+      <button class="btn" data-model="apollo_lm">Apollo Lunar Mod</button>
+    </div>
+  </div>
+  <div>
+    <div class="sec-title">Environment &amp; Real CC0 32-Bit HDRI</div>
+    <div class="grid-btns" id="envBtns">
+      <button class="btn active" data-env="puresky">Golden PureSky</button>
+      <button class="btn" data-env="studio">Studio Cyclorama</button>
+      <button class="btn" data-env="space">Deep Space Orbit</button>
+    </div>
+  </div>
+  <div>
+    <div class="sec-title">Flush Surface Material Override</div>
+    <div class="grid-btns" id="matBtns">
+      <button class="btn active" data-mat="authentic">Authentic Spec</button>
+      <button class="btn" data-mat="alclad">Bare Aluminum</button>
+      <button class="btn" data-mat="stealth">Have Glass RAM</button>
+      <button class="btn" data-mat="wet">Rain Clearcoat</button>
+    </div>
+  </div>
+  <div>
+    <div class="sec-title">Camera &amp; Motion</div>
+    <div class="grid-btns">
+      <button class="btn" id="camHero">Hero 3/4</button>
+      <button class="btn" id="camSide">Side Profile</button>
+      <button class="btn" id="camTop">Dorsal Planform</button>
+      <button class="btn active" id="toggleOrbit">Auto-Orbit: ON</button>
+    </div>
+  </div>
+</aside>
+
+<section class="hud">
+  <h2 id="hudName">North American P-51D-25NA Mustang</h2>
+  <div class="sub" id="hudSub">WW2 Bare Polished Alclad 2024-T3 Aluminum · Flush CAD</div>
+  <div class="kv"><span>Geometry</span><span class="num" id="hudTris">—</span></div>
+  <div class="kv"><span>Real Dimensions</span><span class="num" id="hudDims">—</span></div>
+  <div class="kv"><span>Material Regime</span><span id="hudMat">—</span></div>
+  <div class="kv"><span>Source / License</span><span id="hudSrc">—</span></div>
+  <div class="kv"><span>Skin Policy</span><span>100% Flush (0 Raised Rivets)</span></div>
+</section>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "../vendor/three.module.min.js"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from '../vendor/OrbitControls.js';
+import { GLTFLoader } from '../vendor/GLTFLoader.js';
+import { RGBELoader } from '../vendor/RGBELoader.js';
+
+const CATALOG = {
+  p51d:      { name: 'North American P-51D-25NA Mustang', sub: 'Bare Polished Alclad 2024-T3 Aluminum · Warbird', glb: './models/p51d_real_cad.glb', dims: '9.83m L × 11.28m W', matDesc: 'Brushed Bare Aluminum (M 0.94 / R 0.20)', src: 'FlightGear GPL-2.0', color: 0xd1d7df, metal: 0.94, rough: 0.20, coat: 0.30, env: 'puresky', preserveNative: false },
+  concorde:  { name: 'Aerospatiale/BAC Concorde', sub: 'Mach-2.04 Ogival Delta Supersonic Airliner', glb: './models/concorde_real_cad.glb', dims: '61.66m L × 25.60m W', matDesc: 'Thermal Ceramic White Clearcoat (Coat 0.85)', src: 'FlightGear GPL-2.0', color: 0xe9ecf0, metal: 0.14, rough: 0.18, coat: 0.85, env: 'puresky', preserveNative: false },
+  f15c:      { name: 'McDonnell Douglas F-15C Eagle', sub: 'Mod Eagle Twin-Tail Air Superiority Fighter', glb: './models/f15c_real_cad.glb', dims: '19.43m L × 13.05m W', matDesc: 'Mod Eagle Satin Metallic Gray (M 0.44)', src: 'FlightGear GPL-2.0', color: 0x6f7c8a, metal: 0.44, rough: 0.38, coat: 0.22, env: 'puresky', preserveNative: false },
+  a10:       { name: 'Fairchild Republic A-10C Thunderbolt II', sub: 'Close Air Support · GAU-8 30mm & Twin TF34s', glb: './models/a10_real_cad.glb', dims: '16.26m L × 17.53m W', matDesc: 'Weathered Tactical Ghost Gray (R 0.54)', src: 'FlightGear GPL-2.0', color: 0x6c737a, metal: 0.26, rough: 0.54, coat: 0.08, env: 'puresky', preserveNative: false },
+  b1b:       { name: 'Rockwell B-1B Lancer ("The Bone")', sub: 'Supersonic Variable-Sweep Strategic Bomber', glb: './models/b1b_real_cad.glb', dims: '44.50m L × 24.10m W', matDesc: 'Gunship Charcoal Stealth RAM (M 0.42)', src: 'FlightGear GPL-2.0', color: 0x353a40, metal: 0.42, rough: 0.40, coat: 0.16, env: 'puresky', preserveNative: false },
+  v22:       { name: 'Bell-Boeing V-22 Osprey', sub: 'Tiltrotor VTOL Multi-Mission Aircraft', glb: './models/v22_real_cad.glb', dims: '17.50m L × 25.80m W', matDesc: 'USMC Tactical Slate Composite (R 0.52)', src: 'FlightGear GPL-2.0', color: 0x565d66, metal: 0.24, rough: 0.52, coat: 0.10, env: 'puresky', preserveNative: false },
+  sr71:      { name: 'Lockheed SR-71A Blackbird', sub: 'Mach 3.2 Corrugated Beta-Titanium Recon', glb: './models/sr71_real_cad.glb', dims: '32.74m L × 16.94m W', matDesc: 'Charcoal Beta-Titanium (M 0.62 / R 0.38)', src: 'FlightGear GPL-2.0', color: 0x1d2128, metal: 0.62, rough: 0.38, coat: 0.18, env: 'puresky', preserveNative: false },
+  f22:       { name: 'Lockheed Martin F-22A Raptor', sub: '5th-Gen Have Glass V Metallic Stealth', glb: './models/f22_real_cad.glb', dims: '18.92m L × 13.56m W', matDesc: 'Have Glass V Metallic Pewter (M 0.50)', src: 'FlightGear GPL-2.0', color: 0x58626e, metal: 0.50, rough: 0.38, coat: 0.24, env: 'puresky', preserveNative: false },
+  f35:       { name: 'Lockheed Martin F-35B Lightning II', sub: 'STOVL 5th-Gen Stealth Multirole Fighter', glb: './models/f35_real_cad.glb', dims: '15.67m L × 10.67m W', matDesc: 'Dark Stealth Composite RAM (M 0.42)', src: 'FlightGear GPL-3.0', color: 0x454c56, metal: 0.42, rough: 0.44, coat: 0.18, env: 'puresky', preserveNative: false },
+  b2:        { name: 'Northrop Grumman B-2A Spirit', sub: 'Low-Observable Flying Wing Strategic Bomber', glb: './models/b2_real_cad.glb', dims: '21.03m L × 52.43m W', matDesc: 'Radar-Absorbent Charcoal Composite', src: 'FlightGear GPL-2.0', color: 0x2c3138, metal: 0.32, rough: 0.48, coat: 0.14, env: 'puresky', preserveNative: false },
+  f14:       { name: 'Grumman F-14B/D Super Tomcat', sub: 'Carrier-Based Variable-Sweep Fleet Defender', glb: './models/f14_real_cad.glb', dims: '19.10m L × 19.55m W', matDesc: 'USN Low-Vis Tactical Gull Gray', src: 'FlightGear GPL-2.0', color: 0x737d87, metal: 0.36, rough: 0.44, coat: 0.16, env: 'puresky', preserveNative: false },
+  jwst:      { name: 'NASA James Webb Space Telescope (JWST)', sub: '18 Gold Beryllium Hex Mirrors & 5-Layer Kapton Shield', glb: './models/nasa_jwst.glb', dims: '21.2m × 14.2m Sunshield', matDesc: 'Official NASA Textured PBR (Gold + Kapton)', src: 'NASA 3D Resources (PD)', color: 0xd4af37, metal: 0.90, rough: 0.18, coat: 0.25, env: 'space', preserveNative: true },
+  apollo_lm: { name: 'NASA Apollo Lunar Module (LM)', sub: 'Gold Kapton Thermal Foil Descent & Ascent Stages', glb: './models/nasa_apollo_lm.glb', dims: '7.04m H × 9.40m Gear Span', matDesc: 'Official NASA Textured PBR (Kapton Foil)', src: 'NASA 3D Resources (PD)', color: 0xd4af37, metal: 0.85, rough: 0.28, coat: 0.15, env: 'space', preserveNative: true },
+};
+
+const canvas = document.getElementById('viewport');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.05, 4000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.75;
+
+const keyLight = new THREE.DirectionalLight(0xfff4e0, 2.8);
+keyLight.position.set(28, 34, -24);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+scene.add(keyLight);
+
+const rimLight = new THREE.DirectionalLight(0x7dd3fc, 0.95);
+rimLight.position.set(-26, 12, 28);
+scene.add(rimLight);
+scene.add(new THREE.HemisphereLight(0xbcd8f5, 0x1e2533, 0.55));
+
+// Subtle glossy ground disc (hidden in space mode)
+const groundGeo = new THREE.CircleGeometry(140, 96);
+groundGeo.rotateX(-Math.PI / 2);
+const groundMat = new THREE.MeshPhysicalMaterial({ color: 0x0b0f18, roughness: 0.24, metalness: 0.15, clearcoat: 0.6, clearcoatRoughness: 0.14 });
+const groundMesh = new THREE.Mesh(groundGeo, groundMat);
+groundMesh.receiveShadow = true;
+scene.add(groundMesh);
+
+// Deep space starfield points
+const starPos = new Float32Array(2600 * 3);
+for (let i = 0; i < 2600; i++) {
+  const th = Math.random() * Math.PI * 2;
+  const ph = Math.acos(2 * Math.random() - 1);
+  const r = 420 + Math.random() * 240;
+  starPos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+  starPos[i * 3 + 1] = r * Math.cos(ph);
+  starPos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+}
+const starGeo = new THREE.BufferGeometry();
+starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+const starPoints = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xe2ecff, size: 1.4, sizeAttenuation: true }));
+starPoints.visible = false;
+scene.add(starPoints);
+
+// Procedural flush hairline panel seam + micro-grain bump texture (0mm protrusion)
+function makeFlushSeamTexture() {
+  const s = 512;
+  const c = document.createElement('canvas');
+  c.width = s; c.height = s;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#808080';
+  ctx.fillRect(0, 0, s, s);
+  // Subtle micro brushed grain
+  for (let y = 0; y < s; y += 2) {
+    const v = 122 + Math.floor(Math.sin(y * 1.7) * 6 + (Math.random() - 0.5) * 10);
+    ctx.fillStyle = `rgb(${v},${v},${v})`;
+    ctx.fillRect(0, y, s, 2);
+  }
+  // Crisp rectilinear flush panel borders
+  ctx.strokeStyle = '#484848';
+  ctx.lineWidth = 1.4;
+  for (let x = 0; x < s; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, s); ctx.stroke(); }
+  for (let y = 0; y < s; y += 128) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(s, y); ctx.stroke(); }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(8, 8);
+  return tex;
+}
+const flushBumpTex = makeFlushSeamTexture();
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+const rgbe = new RGBELoader();
+const envCache = {};
+let currentEnv = 'puresky';
+
+async function loadEnv(name) {
+  currentEnv = name;
+  document.querySelectorAll('#envBtns button').forEach(b => b.classList.toggle('active', b.dataset.env === name));
+  if (name === 'space') {
+    scene.background = new THREE.Color(0x02040a);
+    starPoints.visible = true;
+    groundMesh.visible = false;
+    keyLight.intensity = 3.8;
+    if (envCache.studio) scene.environment = envCache.studio;
+    return;
+  }
+  starPoints.visible = false;
+  groundMesh.visible = true;
+  keyLight.intensity = name === 'studio' ? 2.2 : 2.9;
+  const hdrPath = name === 'studio' ? '../media/hdri/cyclorama_hard_light_1k.hdr' : '../media/hdri/kloppenheim_06_puresky_1k.hdr';
+  if (!envCache[name]) {
+    const tex = await rgbe.loadAsync(hdrPath);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    envCache[name] = pmrem.fromEquirectangular(tex).texture;
+    envCache[name + '_bg'] = tex;
+  }
+  scene.environment = envCache[name];
+  scene.background = envCache[name + '_bg'];
+}
+
+const loader = new GLTFLoader();
+const modelCache = {};
+let activeGroup = null;
+let activeId = 'p51d';
+let activeRadius = 8.0;
+let activeCenter = new THREE.Vector3();
+let activeMatMode = 'authentic';
+let activeTris = 0;
+
+function applyMaterialMode(group, cfg, mode) {
+  if (cfg.preserveNative && mode === 'authentic') return;
+  let col = cfg.color, met = cfg.metal, rgh = cfg.rough, coat = cfg.coat;
+  if (mode === 'alclad')  { col = 0xd8dee6; met = 0.96; rgh = 0.16; coat = 0.35; }
+  if (mode === 'stealth') { col = 0x3b424c; met = 0.48; rgh = 0.42; coat = 0.20; }
+  if (mode === 'wet')     { rgh = Math.max(0.08, rgh * 0.48); coat = 0.95; }
+
+  const skinMat = new THREE.MeshPhysicalMaterial({
+    color: col, metalness: met, roughness: rgh, clearcoat: coat, clearcoatRoughness: 0.08,
+    bumpMap: flushBumpTex, bumpScale: 0.012, envMapIntensity: 1.15
+  });
+  // GPU dFdx/dFdy LEADR specular anti-aliasing (Three.js r180+ #include <normal_fragment_maps> per AP-R10)
+  skinMat.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <normal_fragment_maps>',
+      `#include <normal_fragment_maps>
+       vec3 dNdx = dFdx(normal); vec3 dNdy = dFdy(normal);
+       float leadrVar = clamp(dot(dNdx, dNdx) + dot(dNdy, dNdy), 0.0, 0.25);
+       roughnessFactor = clamp(sqrt(roughnessFactor * roughnessFactor + leadrVar * 0.35), 0.05, 0.96);`
+    );
+  };
+  const glassMat = new THREE.MeshPhysicalMaterial({
+    color: 0x9ab8cc, metalness: 0.05, roughness: 0.04, transmission: 0.86, ior: 1.52, transparent: true, opacity: 0.72, clearcoat: 0.9
+  });
+  const nozzleMat = new THREE.MeshPhysicalMaterial({ color: 0x32363e, metalness: 0.92, roughness: 0.28, bumpMap: flushBumpTex, bumpScale: 0.015 });
+
+  group.traverse((obj) => {
+    if (!obj.isMesh) return;
+    const mn = ((obj.material && obj.material.name) || obj.name || '').toLowerCase();
+    if (mn.includes('glass') || mn.includes('canopy')) obj.material = glassMat;
+    else if (mn.includes('nozzle') || mn.includes('exhaust')) obj.material = nozzleMat;
+    else obj.material = skinMat;
+  });
+}
+
+function setCameraPreset(preset) {
+  const r = activeRadius;
+  const c = activeCenter;
+  if (preset === 'side') camera.position.set(c.x + r * 2.25, c.y + r * 0.18, c.z);
+  else if (preset === 'top') camera.position.set(c.x + 0.01, c.y + r * 2.45, c.z + r * 0.35);
+  else camera.position.set(c.x + r * 1.48, c.y + r * 0.56, c.z - r * 1.52);
+  controls.target.copy(c);
+  controls.update();
+}
+
+async function selectModel(id, autoEnv = true) {
+  const cfg = CATALOG[id];
+  if (!cfg) return;
+  activeId = id;
+  document.getElementById('loadingPill').style.display = 'block';
+  document.querySelectorAll('[data-model]').forEach(b => {
+    b.classList.remove('active', 'active-gold', 'active-violet');
+    if (b.dataset.model === id) b.classList.add(id === 'jwst' || id === 'apollo_lm' ? 'active-violet' : 'active-gold');
+  });
+
+  if (autoEnv && cfg.env !== currentEnv) await loadEnv(cfg.env);
+
+  if (activeGroup) scene.remove(activeGroup);
+  if (!modelCache[id]) {
+    const gltf = await loader.loadAsync(cfg.glb);
+    const grp = gltf.scene;
+    grp.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    modelCache[id] = grp;
+  }
+  activeGroup = modelCache[id].clone(true);
+  applyMaterialMode(activeGroup, cfg, activeMatMode);
+  scene.add(activeGroup);
+
+  const box = new THREE.Box3().setFromObject(activeGroup);
+  const sz = box.getSize(new THREE.Vector3());
+  const ctr = box.getCenter(new THREE.Vector3());
+  activeCenter.copy(ctr);
+  activeRadius = Math.max(sz.length() * 0.5, 1.0);
+  groundMesh.position.y = box.min.y - 0.12;
+
+  let tris = 0;
+  activeGroup.traverse((o) => {
+    if (o.isMesh && o.geometry) {
+      tris += o.geometry.index ? o.geometry.index.count / 3 : (o.geometry.attributes.position ? o.geometry.attributes.position.count / 3 : 0);
+    }
+  });
+  activeTris = Math.round(tris);
+  document.getElementById('hudName').textContent = cfg.name;
+  document.getElementById('hudSub').textContent = cfg.sub;
+  document.getElementById('hudTris').textContent = activeTris.toLocaleString() + ' tris';
+  document.getElementById('hudDims').textContent = cfg.dims;
+  document.getElementById('hudMat').textContent = cfg.matDesc;
+  document.getElementById('hudSrc').textContent = cfg.src;
+
+  setCameraPreset('hero');
+  document.getElementById('loadingPill').style.display = 'none';
+}
+
+document.querySelectorAll('[data-model]').forEach(b => b.addEventListener('click', () => selectModel(b.dataset.model, true)));
+document.querySelectorAll('#envBtns button').forEach(b => b.addEventListener('click', () => loadEnv(b.dataset.env)));
+document.querySelectorAll('#matBtns button').forEach(b => b.addEventListener('click', () => {
+  activeMatMode = b.dataset.mat;
+  document.querySelectorAll('#matBtns button').forEach(x => x.classList.toggle('active', x === b));
+  selectModel(activeId, false);
+}));
+document.getElementById('camHero').addEventListener('click', () => setCameraPreset('hero'));
+document.getElementById('camSide').addEventListener('click', () => setCameraPreset('side'));
+document.getElementById('camTop').addEventListener('click', () => setCameraPreset('top'));
+document.getElementById('toggleOrbit').addEventListener('click', (e) => {
+  controls.autoRotate = !controls.autoRotate;
+  e.target.textContent = 'Auto-Orbit: ' + (controls.autoRotate ? 'ON' : 'OFF');
+  e.target.classList.toggle('active', controls.autoRotate);
+});
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+let ready = false;
+window.__TELEION_EXPANDED_SHOWROOM__ = {
+  selectModel, loadEnv, setCameraPreset,
+  getState: () => ({ ready, activeId, activeTris, modelCount: Object.keys(CATALOG).length, currentEnv })
+};
+
+(async () => {
+  await loadEnv('puresky');
+  await selectModel('p51d', true);
+  ready = true;
+})();
+
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>

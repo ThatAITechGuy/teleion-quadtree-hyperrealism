@@ -2,11 +2,11 @@
   "schema_version": "1.0.0",
   "name": "Multi-View Orthographic Silhouette Critic, Differentiable Inverse-GGX PBR Optimizer & Cross-Asset Wear Transfer Engine",
   "runtime_seconds": {
-    "module1_silhouette_critic_s": 0.501,
-    "module2_inverse_ggx_optimizer_s": 0.439,
-    "module3_cross_asset_wear_s": 0.015,
-    "png_proof_plate_render_s": 0.208,
-    "total_s": 1.163
+    "module1_silhouette_critic_s": 0.426,
+    "module2_inverse_ggx_optimizer_s": 0.599,
+    "module3_cross_asset_wear_s": 0.028,
+    "png_proof_plate_render_s": 0.285,
+    "total_s": 1.337
   },
   "module1_multiview_silhouette_critic": {
     "grid_resolution": [

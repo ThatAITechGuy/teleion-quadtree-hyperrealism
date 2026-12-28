@@ -1,0 +1,41 @@
+{
+  "mean_expanded_fleet_score": 71.13,
+  "aircraft_scores": {
+    "f15c": {
+      "image": "media/images/39_cycles_metal_f15c_eagle.png",
+      "nasa_real_photo_score": 70.87,
+      "grade": null,
+      "photos_referenced": 0
+    },
+    "p51d": {
+      "image": "media/images/40_cycles_metal_p51d_mustang.png",
+      "nasa_real_photo_score": 67.87,
+      "grade": null,
+      "photos_referenced": 0
+    },
+    "concorde": {
+      "image": "media/images/41_cycles_metal_concorde.png",
+      "nasa_real_photo_score": 81.72,
+      "grade": null,
+      "photos_referenced": 0
+    },
+    "a10": {
+      "image": "media/images/42_cycles_metal_a10_warthog.png",
+      "nasa_real_photo_score": 63.76,
+      "grade": null,
+      "photos_referenced": 0
+    },
+    "b1b": {
+      "image": "media/images/43_cycles_metal_b1b_lancer.png",
+      "nasa_real_photo_score": 71.38,
+      "grade": null,
+      "photos_referenced": 0
+    },
+    "v22": {
+      "image": "media/images/44_cycles_metal_v22_osprey.png",
+      "nasa_real_photo_score": 71.16,
+      "grade": null,
+      "photos_referenced": 0
+    }
+  }
+}

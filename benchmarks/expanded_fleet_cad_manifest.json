@@ -1,0 +1,230 @@
+{
+  "new_aircraft": {
+    "f15c": {
+      "aircraft_id": "f15c",
+      "name": "McDonnell Douglas F-15C Eagle",
+      "glb": "aerospace_3d/models/f15c_real_cad.glb",
+      "glb_bytes": 1447428,
+      "glb_mib": 1.38,
+      "triangles": 25303,
+      "vertices": 32275,
+      "buckets": [
+        "f15c_airframe_skin",
+        "f15c_nozzle_metal",
+        "f15c_interior_dark",
+        "f15c_canopy_glass"
+      ],
+      "metrics": {
+        "length_m": 19.43,
+        "wingspan_m": 12.547,
+        "height_m": 4.982,
+        "z_min": -9.715,
+        "z_max": 9.715,
+        "x_min": -6.273432152837563,
+        "x_max": 6.273432152837563,
+        "y_min": -2.490961880737083,
+        "y_max": 2.490961880737083,
+        "length_err_pct": 0.0,
+        "wingspan_err_pct": 3.855,
+        "height_err_pct": 11.511
+      },
+      "source_repo": "https://github.com/FGMEMBERS/F-15",
+      "license": "GPL-2.0"
+    },
+    "p51d": {
+      "aircraft_id": "p51d",
+      "name": "North American P-51D-25NA Mustang",
+      "glb": "aerospace_3d/models/p51d_real_cad.glb",
+      "glb_bytes": 1125424,
+      "glb_mib": 1.073,
+      "triangles": 23047,
+      "vertices": 24590,
+      "buckets": [
+        "p51d_airframe_skin",
+        "p51d_nozzle_metal",
+        "p51d_canopy_glass"
+      ],
+      "metrics": {
+        "length_m": 9.83,
+        "wingspan_m": 12.034,
+        "height_m": 6.959,
+        "z_min": -4.915,
+        "z_max": 4.915,
+        "x_min": -6.016785852919579,
+        "x_max": 6.016785852919579,
+        "y_min": -3.4793726624679326,
+        "y_max": 3.4793726624679326,
+        "length_err_pct": 0.0,
+        "wingspan_err_pct": 6.681,
+        "height_err_pct": 70.557
+      },
+      "source_repo": "https://github.com/FGMEMBERS/p51d",
+      "license": "GPL-2.0"
+    },
+    "concorde": {
+      "aircraft_id": "concorde",
+      "name": "Aerospatiale/BAC Concorde",
+      "glb": "aerospace_3d/models/concorde_real_cad.glb",
+      "glb_bytes": 1520368,
+      "glb_mib": 1.45,
+      "triangles": 41647,
+      "vertices": 31700,
+      "buckets": [
+        "concorde_airframe_skin",
+        "concorde_nozzle_metal"
+      ],
+      "metrics": {
+        "length_m": 61.66,
+        "wingspan_m": 24.599,
+        "height_m": 9.49,
+        "z_min": -30.83,
+        "z_max": 30.83,
+        "x_min": -12.29936159610207,
+        "x_max": 12.29936159610207,
+        "y_min": -4.7450249965678335,
+        "y_max": 4.7450249965678335,
+        "length_err_pct": 0.0,
+        "wingspan_err_pct": 3.911,
+        "height_err_pct": 22.149
+      },
+      "source_repo": "https://github.com/FGMEMBERS/Concorde",
+      "license": "GPL-2.0"
+    },
+    "a10": {
+      "aircraft_id": "a10",
+      "name": "Fairchild Republic A-10C Thunderbolt II",
+      "glb": "aerospace_3d/models/a10_real_cad.glb",
+      "glb_bytes": 874116,
+      "glb_mib": 0.834,
+      "triangles": 12749,
+      "vertices": 19826,
+      "buckets": [
+        "a10_airframe_skin",
+        "a10_nozzle_metal",
+        "a10_interior_dark",
+        "a10_canopy_glass"
+      ],
+      "metrics": {
+        "length_m": 16.26,
+        "wingspan_m": 17.849,
+        "height_m": 3.432,
+        "z_min": -8.13,
+        "z_max": 8.13,
+        "x_min": -8.92425252830953,
+        "x_max": 8.92425252830953,
+        "y_min": -1.715862617837015,
+        "y_max": 1.715862617837015,
+        "length_err_pct": 0.0,
+        "wingspan_err_pct": 1.817,
+        "height_err_pct": 23.228
+      },
+      "source_repo": "https://github.com/FGMEMBERS/A-10",
+      "license": "GPL-2.0"
+    },
+    "b1b": {
+      "aircraft_id": "b1b",
+      "name": "Rockwell B-1B Lancer",
+      "glb": "aerospace_3d/models/b1b_real_cad.glb",
+      "glb_bytes": 1448992,
+      "glb_mib": 1.382,
+      "triangles": 36862,
+      "vertices": 30607,
+      "buckets": [
+        "b1b_airframe_skin",
+        "b1b_interior_dark",
+        "b1b_canopy_glass"
+      ],
+      "metrics": {
+        "length_m": 44.5,
+        "wingspan_m": 22.695,
+        "height_m": 10.17,
+        "z_min": -22.25,
+        "z_max": 22.25,
+        "x_min": -11.347411836543376,
+        "x_max": 11.347411836543376,
+        "y_min": -5.085054942402073,
+        "y_max": 5.085054942402073,
+        "length_err_pct": 0.0,
+        "wingspan_err_pct": 5.831,
+        "height_err_pct": 2.21
+      },
+      "source_repo": "https://github.com/FGMEMBERS/B-1B",
+      "license": "GPL-2.0"
+    },
+    "v22": {
+      "aircraft_id": "v22",
+      "name": "Bell-Boeing V-22 Osprey",
+      "glb": "aerospace_3d/models/v22_real_cad.glb",
+      "glb_bytes": 1376940,
+      "glb_mib": 1.313,
+      "triangles": 24986,
+      "vertices": 30561,
+      "buckets": [
+        "v22_airframe_skin",
+        "v22_nozzle_metal",
+        "v22_interior_dark",
+        "v22_canopy_glass"
+      ],
+      "metrics": {
+        "length_m": 17.5,
+        "wingspan_m": 14.513,
+        "height_m": 5.689,
+        "z_min": -8.75,
+        "z_max": 8.75,
+        "x_min": -7.256508329911199,
+        "x_max": 7.256508329911199,
+        "y_min": -2.844568542279336,
+        "y_max": 2.844568542279336,
+        "length_err_pct": 0.0,
+        "wingspan_err_pct": 43.748,
+        "height_err_pct": 15.466
+      },
+      "source_repo": "https://github.com/FGMEMBERS/V-22",
+      "license": "GPL-2.0"
+    }
+  },
+  "nasa_spacecraft": {
+    "jwst": {
+      "name": "NASA James Webb Space Telescope (JWST)",
+      "glb": "aerospace_3d/models/nasa_jwst.glb",
+      "glb_bytes": 1004248,
+      "glb_mib": 0.958,
+      "source_repo": "https://github.com/nasa/NASA-3D-Resources",
+      "license": "Public Domain (NASA)"
+    },
+    "apollo_lm": {
+      "name": "NASA Apollo Lunar Module (LM)",
+      "glb": "aerospace_3d/models/nasa_apollo_lm.glb",
+      "glb_bytes": 716840,
+      "glb_mib": 0.684,
+      "source_repo": "https://github.com/nasa/NASA-3D-Resources",
+      "license": "Public Domain (NASA)"
+    }
+  },
+  "khronos_pbr_heroes": {
+    "perseverance": {
+      "name": "NASA Mars 2020 Perseverance Rover",
+      "source_mib": 4.756,
+      "rendered_offline_cycles_metal": true,
+      "license": "Public Domain (NASA)"
+    },
+    "car_concept": {
+      "name": "Khronos Supercar Clearcoat Concept",
+      "source_mib": 11.233,
+      "rendered_offline_cycles_metal": true,
+      "license": "CC-BY 4.0 (Khronos Group)"
+    },
+    "chronograph_watch": {
+      "name": "Khronos Mechanical Chronograph Watch",
+      "source_mib": 7.101,
+      "rendered_offline_cycles_metal": true,
+      "license": "CC-BY 4.0 (Khronos Group)"
+    },
+    "dragon_dispersion": {
+      "name": "Khronos Chromatic Dispersion Crystal Dragon",
+      "source_mib": 6.105,
+      "rendered_offline_cycles_metal": true,
+      "license": "CC-BY 4.0 (Khronos Group)"
+    }
+  }
+}
