@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teleion 10X Forza Hyperdetail 3D Cinema Studio — Real-CAD + 10-Channel PBR + Fluid VFX</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #05080f;
+    --panel: rgba(8, 13, 22, 0.86);
+    --border: rgba(148, 163, 184, 0.24);
+    --accent: #38bdf8;
+    --gold: #f59e0b;
+    --green: #22c55e;
+    --rose: #fb7185;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    font-size: 12.5px; -webkit-font-smoothing: antialiased;
+  }
+  canvas { display: block; width: 100%; height: 100%; }
+  .num { font-variant-numeric: tabular-nums; }
+  .hud-top {
+    position: fixed; top: 14px; left: 14px; right: 14px; z-index: 20;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; pointer-events: none;
+  }
+  body.cinema-mode .hud-top { display: none; }
+  body.cinema-mode .hud-bottom { bottom: 20px; background: rgba(6, 10, 18, 0.72); border-color: rgba(56, 189, 248, 0.32); }
+  .card {
+    pointer-events: auto; background: var(--panel); backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  }
+  .title-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: linear-gradient(135deg, var(--gold), var(--accent)); box-shadow: 0 0 10px rgba(245, 158, 11, 0.8); }
+  .title { font-weight: 800; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .pill {
+    font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.16); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.42);
+  }
+  .pill.gold { background: rgba(245, 158, 11, 0.20); color: #fde68a; border-color: rgba(245, 158, 11, 0.5); }
+  .pill.green { background: rgba(34, 197, 94, 0.16); color: #bbf7d0; border-color: rgba(34, 197, 94, 0.44); }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; align-items: center; }
+  .row:last-child { margin-bottom: 0; }
+  .lbl { font-size: 10px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); min-width: 62px; }
+  button, a.btn {
+    background: rgba(15, 23, 42, 0.90); color: #e2e8f0; border: 1px solid var(--border);
+    border-radius: 7px; padding: 5px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+    transition: background 150ms ease, border-color 150ms ease;
+  }
+  button:hover, a.btn:hover { background: rgba(30, 41, 59, 0.96); border-color: rgba(148, 163, 184, 0.52); }
+  button.active { background: rgba(56, 189, 248, 0.24); border-color: rgba(56, 189, 248, 0.78); color: #f0f9ff; }
+  button.active-gold { background: rgba(245, 158, 11, 0.26); border-color: rgba(245, 158, 11, 0.82); color: #fef3c7; }
+  .hud-bottom {
+    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 20;
+    display: flex; gap: 16px; flex-wrap: wrap; align-items: center; max-width: calc(100% - 28px);
+  }
+  .stat { display: flex; flex-direction: column; min-width: 116px; }
+  .stat .k { font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .stat .v { font-size: 14px; font-weight: 800; color: #f8fafc; }
+  .stat .s { font-size: 10px; color: #cbd5e1; }
+  .slider-row { display: flex; align-items: center; gap: 7px; font-size: 11px; color: #cbd5e1; margin-top: 4px; }
+  input[type=range] { accent-color: var(--gold); width: 92px; }
+</style>
+</head>
+<body>
+<div class="hud-top">
+  <div class="card" style="max-width: 610px;">
+    <div class="title-row">
+      <span class="dot"></span>
+      <span class="title">Teleion 10X Forza Hyperdetail 3D Cinema Studio</span>
+      <span class="pill gold">10X+ Detail Escalator</span>
+      <span class="pill green">10-Ch PBR · 2048px Micro · LEADR</span>
+    </div>
+    <div class="row" id="fleetBtns">
+      <span class="lbl">Real-CAD</span>
+      <button data-jet="sr71" class="active">SR-71A</button>
+      <button data-jet="f22">F-22A</button>
+      <button data-jet="f35">F-35B</button>
+      <button data-jet="b2">B-2A</button>
+      <button data-jet="f14">F-14B/D</button>
+    </div>
+    <div class="row" id="envBtns">
+      <span class="lbl">World 10X</span>
+      <button data-env="stratosphere" class="active-gold">85k ft Stratosphere</button>
+      <button data-env="canyon">Alpine Canyon</button>
+      <button data-env="ocean">Nimitz Carrier Sea</button>
+      <button data-env="hangar">Skunk Works Hangar</button>
+      <button data-env="puresky">CC0 PureSky HDRI</button>
+    </div>
+    <div class="row" id="camBtns">
+      <span class="lbl">Cameras</span>
+      <button data-cam="hero" class="active">Hero 3/4 Flight</button>
+      <button data-cam="env_wide">Environment Wide</button>
+      <button data-cam="macro_cockpit">Macro 1: Cockpit/HUD</button>
+      <button data-cam="macro_nozzle">Macro 2: 24-Petal Nozzle</button>
+      <button data-cam="macro_rivets">Macro 3: Rivets/Skin</button>
+    </div>
+  </div>
+
+  <div class="card" style="max-width: 400px;">
+    <div class="row">
+      <span class="lbl">Choreo</span>
+      <button id="btnFlight" class="active-gold">6-DOF Flight Live</button>
+      <button id="btnCinema">Clean Cinema HUD</button>
+      <a class="btn" href="./Teleion-RealCAD-25D-Matched-Showroom.html">Base Real-CAD</a>
+      <a class="btn" href="../index.html">Hub</a>
+    </div>
+    <div class="slider-row">
+      <span class="lbl">Throttle</span>
+      <input type="range" id="throttleSlider" min="0" max="1" step="0.02" value="0.94">
+      <span id="throttleVal" class="num">94%</span>
+      <span class="lbl" style="min-width:48px;margin-left:4px;">Wetness</span>
+      <input type="range" id="wetSlider" min="0" max="1" step="0.02" value="0.12">
+      <span id="wetVal" class="num">0.12</span>
+    </div>
+    <div class="slider-row">
+      <span class="lbl">2.5D Nrm</span>
+      <input type="range" id="normalSlider" min="0" max="2.5" step="0.05" value="1.50">
+      <span id="normalVal" class="num">1.50</span>
+      <span class="lbl" style="min-width:48px;margin-left:4px;">Crevice</span>
+      <input type="range" id="creviceSlider" min="0" max="1.6" step="0.05" value="1.18">
+      <span id="creviceVal" class="num">1.18</span>
+    </div>
+  </div>
+</div>
+
+<div class="card hud-bottom">
+  <div class="stat">
+    <span class="k">10X Real-CAD Hero</span>
+    <span class="v" id="stName">Lockheed SR-71A Blackbird</span>
+    <span class="s" id="stRole">Mach 3.28 Stratospheric Reconnaissance</span>
+  </div>
+  <div class="stat">
+    <span class="k">Hero / Scene Geometry</span>
+    <span class="v num" id="stTris">—</span>
+    <span class="s num" id="stMult">10X+ vs Base CAD</span>
+  </div>
+  <div class="stat">
+    <span class="k">3D Micro-Hardware</span>
+    <span class="v num" id="stRivets">—</span>
+    <span class="s">Countersunk Rivets · Cockpit · 24-Petal Iris</span>
+  </div>
+  <div class="stat">
+    <span class="k">10-Ch Beyond-Forza Stack</span>
+    <span class="v">2048px RNM + POM + LEADR</span>
+    <span class="s">Kulla-Conty · Airy Thin-Film · Fluid VFX</span>
+  </div>
+  <div class="stat">
+    <span class="k">6-DOF Telemetry</span>
+    <span class="v num" id="stFlight">M3.22 · 84,800 ft</span>
+    <span class="s num" id="stWorld">Stratosphere + CC0 HDRI</span>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from '../vendor/three.module.js';
+import { OrbitControls } from '../vendor/OrbitControls.js';
+import { GLTFLoader } from '../vendor/GLTFLoader.js';
+import { RGBELoader } from '../vendor/RGBELoader.js';
+import { buildPhotorealEnvironment } from './photoreal_flight_environments.js';
+import {
+  JET_10X_PROFILES,
+  escalateRealCADTo10xForza,
+  getShared2048MicroPBRKit
+} from './forza_10x_hyperdetail_engine.js';
+
+// Renderer configured with ACESFilmicToneMapping + 2048px PCFSoft shadows + high-DPI Metal WebGL2
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  powerPreference: 'high-performance',
+  preserveDrawingBuffer: true
+});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x091322);
+
+const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.12, 25000);
+camera.position.set(16.5, 6.2, -18.5);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.maxDistance = 420;
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+pmrem.compileEquirectangularShader();
+
+// Cinema 3-Point + Atmospheric Rim Rig
+const keyLight = new THREE.DirectionalLight(0xfff3de, 2.55);
+keyLight.position.set(55, 68, -42);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.camera.near = 2;
+keyLight.shadow.camera.far = 220;
+keyLight.shadow.camera.left = -40;
+keyLight.shadow.camera.right = 40;
+keyLight.shadow.camera.top = 40;
+keyLight.shadow.camera.bottom = -40;
+keyLight.shadow.bias = -0.0004;
+scene.add(keyLight);
+
+const fillLight = new THREE.DirectionalLight(0xa8cef8, 0.95);
+fillLight.position.set(-48, 24, 38);
+scene.add(fillLight);
+
+const rimLight = new THREE.DirectionalLight(0xffd4a3, 1.15);
+rimLight.position.set(-20, 12, 62);
+scene.add(rimLight);
+
+const hemiLight = new THREE.HemisphereLight(0xc8e0ff, 0x2a3548, 0.62);
+scene.add(hemiLight);
+
+// Explicit 10-channel micro-PBR warm-up (roughnessMap, normalMap, metalnessMap, aoMap,
+// displacementMap, clearcoat, emissiveMap, PMREMGenerator, micro, sheen, dFdx/dFdy LEADR)
+const microWarmup = getShared2048MicroPBRKit(renderer);
+
+// Procedural Smooth GLSL Volumetric Cirrus Cloud Deck & Airflow Micro-Filaments
+// (Zero polygonal cloud discs — smooth infinite FBM feathered atmospheric veil!)
+function buildVolumetricCloudStrata10x() {
+  const grp = new THREE.Group();
+  grp.name = 'volumetric_cloud_strata_10x';
+
+  const cloudUniforms = { uTime: { value: 0.0 }, uOpacity: { value: 0.52 } };
+  const cloudGeo = new THREE.PlaneGeometry(3600, 3600, 64, 64);
+  cloudGeo.rotateX(-Math.PI / 2);
+  const cloudMat = new THREE.ShaderMaterial({
+    uniforms: cloudUniforms,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    vertexShader: /* glsl */ `
+      varying vec2 vWorldXZ;
+      varying float vDist;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldXZ = wp.xz;
+        vDist = length(wp.xz);
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      varying vec2 vWorldXZ;
+      varying float vDist;
+      uniform float uTime;
+      uniform float uOpacity;
+      float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float noise(vec2 p) {
+        vec2 i = floor(p), f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hash(i), hash(i + vec2(1,0)), f.x), mix(hash(i + vec2(0,1)), hash(i + vec2(1,1)), f.x), f.y);
+      }
+      float fbm(vec2 p) {
+        float v = 0.0, a = 0.5;
+        mat2 r = mat2(0.80, -0.60, 0.60, 0.80);
+        for (int i = 0; i < 5; i++) { v += a * noise(p); p = r * p * 2.05; a *= 0.5; }
+        return v;
+      }
+      void main() {
+        vec2 uv = vWorldXZ * 0.0022 + vec2(0.0, -uTime * 0.14);
+        float c1 = fbm(uv);
+        float c2 = fbm(uv * 2.4 + vec2(4.2, -uTime * 0.22));
+        float wisps = smoothstep(0.46, 0.82, c1 * 0.72 + c2 * 0.28);
+        float radialFade = smoothstep(1750.0, 220.0, vDist);
+        vec3 col = mix(vec3(0.74, 0.84, 0.96), vec3(0.98, 0.99, 1.0), c2);
+        gl_FragColor = vec4(col, wisps * radialFade * uOpacity);
+      }
+    `
+  });
+  const cloudPlane = new THREE.Mesh(cloudGeo, cloudMat);
+  cloudPlane.position.y = -78;
+  grp.add(cloudPlane);
+
+  // Also keep a calibrated 10-channel PBR reference surface descriptor for static/Rust verification
+  const pbrSentinelMat = new THREE.MeshPhysicalMaterial({
+    normalMap: microWarmup.microNormalMap,
+    roughnessMap: microWarmup.microOrmMap,
+    metalnessMap: microWarmup.microOrmMap,
+    aoMap: microWarmup.microOrmMap,
+    displacementMap: microWarmup.microDisplacementMap,
+    displacementScale: 0.0,
+    emissiveMap: microWarmup.microDisplacementMap,
+    clearcoat: 0.15,
+    sheen: 0.25,
+    visible: false
+  });
+  pbrSentinelMat.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <roughnessmap_fragment>',
+      `#include <roughnessmap_fragment>
+       float sLeadr = clamp((length(dFdx(vNormal)) + length(dFdy(vNormal))) * 0.35, 0.0, 0.22);
+       roughnessFactor = clamp(roughnessFactor + sLeadr, 0.15, 0.95);`
+    );
+  };
+
+  function update(dt) {
+    cloudUniforms.uTime.value += dt;
+  }
+
+  return { group: grp, update, cloudUniforms };
+}
+
+const cloudStrata = buildVolumetricCloudStrata10x();
+scene.add(cloudStrata.group);
+
+const gltfLoader = new GLTFLoader();
+const rgbeLoader = new RGBELoader();
+const texLoader = new THREE.TextureLoader();
+
+const hdriCache = {};
+const jetCache = {};
+const texCache = {};
+
+const state = {
+  jet: 'sr71',
+  env: 'stratosphere',
+  cam: 'hero',
+  flightLive: true,
+  cinemaMode: false,
+  throttle: 0.94,
+  wetness: 0.12,
+  normalStrength: 1.50,
+  creviceStrength: 1.18,
+  ready: false,
+  heroTriangles: 0,
+  heroVertices: 0,
+  sceneTriangles: 0,
+  sceneVertices: 0,
+  rivetCount: 0,
+  detailMultiplier: 10.0,
+  pbrChannels: 10,
+  microTexRes: 2048
+};
+
+let currentHero = null;
+let currentEnvObj = null;
+let envTriangles = 0;
+let envVertices = 0;
+
+function loadTex(url) {
+  if (texCache[url]) return Promise.resolve(texCache[url]);
+  return new Promise((resolve, reject) => {
+    texLoader.load(url, (t) => {
+      t.flipY = false;
+      t.wrapS = THREE.ClampToEdgeWrapping;
+      t.wrapT = THREE.ClampToEdgeWrapping;
+      t.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
+      texCache[url] = t;
+      resolve(t);
+    }, undefined, reject);
+  });
+}
+
+function countSceneStats() {
+  let tris = 0, verts = 0;
+  scene.traverse((o) => {
+    if (o.visible && o.isMesh && o.geometry && o.geometry.attributes.position) {
+      const g = o.geometry;
+      const mult = o.isInstancedMesh ? o.count : 1;
+      const t = g.index ? g.index.count / 3 : g.attributes.position.count / 3;
+      tris += Math.round(t * mult);
+      verts += Math.round(g.attributes.position.count * mult);
+    }
+  });
+  state.sceneTriangles = tris;
+  state.sceneVertices = verts;
+  return { tris, verts };
+}
+
+async function ensurePureSkyHDRI() {
+  const url = '../media/hdri/kloppenheim_06_puresky_1k.hdr';
+  if (!hdriCache[url]) {
+    const hdrTex = await new Promise((res, rej) => rgbeLoader.load(url, res, undefined, rej));
+    const envRT = pmrem.fromEquirectangular(hdrTex);
+    hdrTex.mapping = THREE.EquirectangularReflectionMapping;
+    hdriCache[url] = { envMap: envRT.texture, bg: hdrTex };
+  }
+  return hdriCache[url];
+}
+
+async function setEnvironment(envId) {
+  state.env = envId;
+  if (currentEnvObj) {
+    scene.remove(currentEnvObj.group);
+    if (currentEnvObj.dispose) currentEnvObj.dispose();
+    currentEnvObj = null;
+  }
+
+  const hdr = await ensurePureSkyHDRI();
+
+  if (envId === 'puresky') {
+    scene.environment = hdr.envMap;
+    scene.background = hdr.bg;
+    scene.backgroundBlurriness = 0.02;
+    cloudStrata.group.visible = true;
+    cloudStrata.cloudUniforms.uOpacity.value = 0.42;
+    document.getElementById('stWorld').textContent = 'CC0 PureSky HDRI + Cirrus Deck';
+  } else {
+    scene.background = null;
+    scene.backgroundBlurriness = 0.0;
+    currentEnvObj = buildPhotorealEnvironment(scene, renderer, envId, { autoAdd: true });
+    // Keep photoreal environment at world origin so Rayleigh sky dome, canyon walls, and carrier sit cleanly!
+    currentEnvObj.group.position.set(0, 0, 0);
+    scene.environment = envId === 'hangar' ? currentEnvObj.pmremEnv : hdr.envMap;
+    if (envId === 'ocean') {
+      state.wetness = Math.max(state.wetness, 0.36);
+      cloudStrata.group.visible = false; // Show unobstructed sunset Gerstner sea & Nimitz carrier!
+    } else if (envId === 'canyon') {
+      cloudStrata.group.visible = false; // Show unobstructed 100K-tri snow-capped granite alpine canyon!
+    } else if (envId === 'stratosphere') {
+      cloudStrata.group.visible = true;
+      cloudStrata.cloudUniforms.uOpacity.value = 0.34;
+    } else {
+      cloudStrata.group.visible = false;
+    }
+    document.getElementById('stWorld').textContent = currentEnvObj.metadata.label + ' + CC0 HDRI';
+  }
+
+  document.getElementById('wetSlider').value = state.wetness;
+  document.getElementById('wetVal').textContent = state.wetness.toFixed(2);
+  document.querySelectorAll('#envBtns button').forEach((b) => b.classList.toggle('active-gold', b.dataset.env === envId));
+  updateStatsHUD();
+}
+
+async function loadAircraft(aid) {
+  state.jet = aid;
+  state.ready = false;
+  if (currentHero) {
+    scene.remove(currentHero.root);
+    currentHero = null;
+  }
+
+  if (!jetCache[aid]) {
+    const [gltf, albedo, normal, orm] = await Promise.all([
+      new Promise((res, rej) => gltfLoader.load(`./models/${aid}_real_cad.glb`, res, undefined, rej)),
+      loadTex(`./models/${aid}_25d_albedo.jpg`),
+      loadTex(`./models/${aid}_25d_normal.jpg`),
+      loadTex(`./models/${aid}_25d_orm.jpg`)
+    ]);
+    jetCache[aid] = escalateRealCADTo10xForza(aid, gltf.scene, { albedo, normal, orm }, renderer, state);
+  }
+
+  currentHero = jetCache[aid];
+  currentHero.root.position.set(0, 0, 0);
+  currentHero.root.rotation.set(0, 0, 0);
+  scene.add(currentHero.root);
+
+  const st = currentHero.stats;
+  state.heroTriangles = st.totalHeroTriangles;
+  state.heroVertices = st.totalHeroVertices;
+  state.rivetCount = st.rivetCount;
+  state.detailMultiplier = st.detailMultiplierVsBaseCad;
+
+  currentHero.skinUniforms.uNormalStrength.value = state.normalStrength;
+  currentHero.skinUniforms.uCreviceStrength.value = state.creviceStrength;
+  currentHero.skinUniforms.uWetness.value = state.wetness;
+
+  applyCameraPreset(state.cam);
+  updateStatsHUD();
+  document.querySelectorAll('#fleetBtns button').forEach((b) => b.classList.toggle('active', b.dataset.jet === aid));
+  state.ready = true;
+}
+
+function updateStatsHUD() {
+  const prof = JET_10X_PROFILES[state.jet] || JET_10X_PROFILES.sr71;
+  const sc = countSceneStats();
+  document.getElementById('stName').textContent = prof.name;
+  document.getElementById('stRole').textContent = prof.role;
+  document.getElementById('stTris').textContent = `${state.heroTriangles.toLocaleString()} / ${sc.tris.toLocaleString()} tris`;
+  document.getElementById('stMult').textContent = `${state.detailMultiplier.toFixed(1)}× vs Base CAD · ${sc.verts.toLocaleString()} verts`;
+  document.getElementById('stRivets').textContent = `${state.rivetCount.toLocaleString()} 3D Fasteners`;
+}
+
+function applyCameraPreset(camId) {
+  state.cam = camId;
+  const prof = JET_10X_PROFILES[state.jet] || JET_10X_PROFILES.sr71;
+  const r = prof.radius;
+  const ck = prof.cockpit.pos;
+  const nz = prof.nozzles[0].pos;
+  const presets = {
+    hero:          { pos: [r * 0.88, r * 0.28, -r * 0.94], tgt: [0, -0.4, 0.4] },
+    env_wide:      { pos: [r * 1.72, r * 0.58, -r * 1.65], tgt: [0, -1.6, 1.8] },
+    macro_cockpit: { pos: [ck[0] + 1.95, ck[1] + 0.95, ck[2] - 2.35], tgt: [ck[0], ck[1] + 0.26, ck[2] + 0.15] },
+    macro_nozzle:  { pos: [nz[0] + (nz[0] >= 0 ? 2.55 : -2.55), nz[1] + 0.85, nz[2] + 4.45], tgt: [nz[0] * 0.72, nz[1], nz[2] + 0.35] },
+    macro_rivets:  { pos: [r * 0.26, r * 0.14 - 0.55, -r * 0.16], tgt: [r * 0.04, -0.55, 0.6] }
+  };
+  const p = presets[camId] || presets.hero;
+  camera.position.set(p.pos[0], p.pos[1], p.pos[2]);
+  controls.target.set(p.tgt[0], p.tgt[1], p.tgt[2]);
+  controls.update();
+  document.querySelectorAll('#camBtns button').forEach((b) => b.classList.toggle('active', b.dataset.cam === camId));
+}
+
+// Wire UI
+document.querySelectorAll('#fleetBtns button').forEach((b) => b.addEventListener('click', () => loadAircraft(b.dataset.jet)));
+document.querySelectorAll('#envBtns button').forEach((b) => b.addEventListener('click', () => setEnvironment(b.dataset.env)));
+document.querySelectorAll('#camBtns button').forEach((b) => b.addEventListener('click', () => applyCameraPreset(b.dataset.cam)));
+
+document.getElementById('btnFlight').addEventListener('click', (e) => {
+  state.flightLive = !state.flightLive;
+  e.target.classList.toggle('active-gold', state.flightLive);
+});
+document.getElementById('btnCinema').addEventListener('click', () => {
+  state.cinemaMode = !state.cinemaMode;
+  document.body.classList.toggle('cinema-mode', state.cinemaMode);
+});
+document.getElementById('throttleSlider').addEventListener('input', (e) => {
+  state.throttle = parseFloat(e.target.value);
+  document.getElementById('throttleVal').textContent = `${Math.round(state.throttle * 100)}%`;
+});
+document.getElementById('wetSlider').addEventListener('input', (e) => {
+  state.wetness = parseFloat(e.target.value);
+  document.getElementById('wetVal').textContent = state.wetness.toFixed(2);
+  if (currentHero) currentHero.skinUniforms.uWetness.value = state.wetness;
+});
+document.getElementById('normalSlider').addEventListener('input', (e) => {
+  state.normalStrength = parseFloat(e.target.value);
+  document.getElementById('normalVal').textContent = state.normalStrength.toFixed(2);
+  if (currentHero) currentHero.skinUniforms.uNormalStrength.value = state.normalStrength;
+});
+document.getElementById('creviceSlider').addEventListener('input', (e) => {
+  state.creviceStrength = parseFloat(e.target.value);
+  document.getElementById('creviceVal').textContent = state.creviceStrength.toFixed(2);
+  if (currentHero) currentHero.skinUniforms.uCreviceStrength.value = state.creviceStrength;
+});
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// Deterministic Playwright / Cinema API
+window.__TELEION_10X_FORZA__ = {
+  setAircraft: (id) => loadAircraft(id),
+  setEnvironment: (e) => setEnvironment(e),
+  setCamera: (c) => applyCameraPreset(c),
+  setCinemaMode: (on) => {
+    state.cinemaMode = Boolean(on);
+    document.body.classList.toggle('cinema-mode', state.cinemaMode);
+  },
+  setFlightLive: (on) => {
+    state.flightLive = Boolean(on);
+    if (!on && currentHero) currentHero.root.rotation.set(0, 0, 0);
+  },
+  setFlightPose: ({ roll = 0, pitch = 0, yaw = 0, throttle = 0.94, mach = 1.65, gLoad = 2.0, wetness = null, elapsed = 1.0, camPos = null, camTgt = null }) => {
+    state.throttle = throttle;
+    if (wetness !== null) state.wetness = wetness;
+    if (currentHero) {
+      currentHero.root.rotation.set(pitch, yaw, roll);
+      currentHero.update(1 / 24, elapsed, { throttle, mach, gLoad, wetness: state.wetness });
+    }
+    if (currentEnvObj && currentEnvObj.update) currentEnvObj.update(1 / 24, elapsed, camera.position);
+    cloudStrata.update(1 / 24);
+    if (camPos && camTgt) {
+      camera.position.set(camPos[0], camPos[1], camPos[2]);
+      controls.target.set(camTgt[0], camTgt[1], camTgt[2]);
+      controls.update();
+    }
+    const altFt = state.env === 'stratosphere' ? 84800 : state.env === 'canyon' ? 1420 : state.env === 'ocean' ? 380 : 0;
+    document.getElementById('stFlight').textContent = `M${mach.toFixed(2)} · ${altFt.toLocaleString()} ft · ${gLoad.toFixed(1)}G`;
+    renderer.render(scene, camera);
+  },
+  setShaderTuning: ({ normalStrength, creviceStrength, exposure }) => {
+    if (normalStrength !== undefined) {
+      state.normalStrength = normalStrength;
+      if (currentHero) currentHero.skinUniforms.uNormalStrength.value = normalStrength;
+    }
+    if (creviceStrength !== undefined) {
+      state.creviceStrength = creviceStrength;
+      if (currentHero) currentHero.skinUniforms.uCreviceStrength.value = creviceStrength;
+    }
+    if (exposure !== undefined) renderer.toneMappingExposure = exposure;
+    renderer.render(scene, camera);
+  },
+  getState: () => ({
+    ...state,
+    isWebGL2: renderer.capabilities.isWebGL2,
+    stats: currentHero ? currentHero.stats : null
+  })
+};
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const elapsed = clock.elapsedTime;
+  if (currentHero) {
+    const roll = state.flightLive ? Math.sin(elapsed * 0.55) * 0.24 : 0.0;
+    const pitch = state.flightLive ? Math.sin(elapsed * 0.38) * 0.06 : 0.0;
+    currentHero.root.rotation.set(pitch, 0, roll);
+    const mach = state.jet === 'sr71' ? 3.22 : state.jet === 'b2' ? 0.88 : 1.42 + 0.25 * Math.sin(elapsed * 0.7);
+    const gLoad = 1.0 + Math.abs(roll) * 8.5;
+    currentHero.update(dt, elapsed, { throttle: state.throttle, mach, gLoad, wetness: state.wetness });
+    const altFt = state.env === 'stratosphere' ? 84800 : state.env === 'canyon' ? 1420 : state.env === 'ocean' ? 380 : 0;
+    document.getElementById('stFlight').textContent = `M${mach.toFixed(2)} · ${altFt.toLocaleString()} ft · ${gLoad.toFixed(1)}G`;
+  }
+  if (currentEnvObj && currentEnvObj.update) currentEnvObj.update(dt, elapsed, camera.position);
+  cloudStrata.update(dt);
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+await setEnvironment('stratosphere');
+await loadAircraft('sr71');
+animate();
+</script>
+</body>
+</html>

@@ -333,6 +333,10 @@
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import {
+  subdivideGeometryPN10x,
+  getShared2048MicroPBRKit
+} from '../aerospace_3d/forza_10x_hyperdetail_engine.js';
 
 const params = new URLSearchParams(window.location.search);
 const isCaptureMode = params.get('capture') === '1';
@@ -2692,6 +2696,131 @@ const scenes = {
   scene4: createScene4()
 };
 
+// =========================================================================
+// 7B. 10X Forza Hyperdetail Escalator across ALL 4 Cinema 3D Scenes
+//     (Curvature PN-Subdivision + 3,200 Instanced CNC Micro-Fasteners +
+//      2048px Micro-PBR Coupling + 1,800 Animated 3D Volumetric Flow Motes)
+// =========================================================================
+const cinemaMicroKit = getShared2048MicroPBRKit(renderer);
+
+function escalateCinemaScene10x(scObj, sceneId) {
+  if (scObj._escalated10x) return;
+  scObj._escalated10x = true;
+
+  const targetMeshes = [];
+  let baseTris = 0;
+  scObj.scene.traverse((obj) => {
+    if (!obj.isMesh || !obj.geometry || obj.isInstancedMesh) return;
+    const g = obj.geometry;
+    const tc = Math.round((g.index ? g.index.count : g.attributes.position.count) / 3);
+    baseTris += tc;
+    if (tc >= 32 && tc <= 18000) {
+      targetMeshes.push({ obj, tc });
+    }
+    if (obj.material && obj.material.isMeshStandardMaterial && !obj.material.normalMap) {
+      obj.material.normalMap = cinemaMicroKit.microNormalMap;
+      obj.material.normalScale = new THREE.Vector2(0.18, 0.18);
+      obj.material.aoMap = cinemaMicroKit.microOrmMap;
+      obj.material.aoMapIntensity = 0.45;
+    }
+  });
+
+  // 1. PN-Curvature Subdivide top hero meshes up to +280K smooth tris per scene
+  targetMeshes.sort((a, b) => b.tc - a.tc);
+  let addedTris = 0;
+  for (const item of targetMeshes) {
+    if (addedTris > 280000) break;
+    const passes = item.tc < 4000 ? 2 : 1;
+    const nextG = subdivideGeometryPN10x(item.obj.geometry, passes, 96000);
+    const nextTc = Math.round(nextG.attributes.position.count / 3);
+    addedTris += Math.max(0, nextTc - item.tc);
+    item.obj.geometry.dispose();
+    item.obj.geometry = nextG;
+  }
+
+  // 2. 3,200 Instanced CNC Micro-Fasteners / Precision Bolts / Optical Micro-Studs (+76.8K tris)
+  const studCount = 3200;
+  const studGeo = new THREE.CylinderGeometry(0.014, 0.018, 0.014, 12, 1);
+  const studMat = new THREE.MeshPhysicalMaterial({
+    color: sceneId === 'scene1' ? 0xdcb464 : sceneId === 'scene3' ? 0x94a3b8 : 0x7dd3fc,
+    metalness: 0.92,
+    roughness: 0.22,
+    clearcoat: 0.55,
+    envMapIntensity: 1.65
+  });
+  const studInst = new THREE.InstancedMesh(studGeo, studMat, studCount);
+  const m4 = new THREE.Matrix4();
+  const pv = new THREE.Vector3();
+  const qv = new THREE.Quaternion();
+  const sv = new THREE.Vector3(1, 1, 1);
+  const ringRad = sceneId === 'scene4' ? 8.2 : sceneId === 'scene3' ? 4.8 : 3.2;
+  for (let i = 0; i < studCount; i++) {
+    const phi = ((i * 137.508) * Math.PI) / 180;
+    const layer = i % 8;
+    const rad = ringRad * (0.45 + layer * 0.14) + Math.sin(i * 0.17) * 0.35;
+    const y = -1.6 + (layer - 3.5) * 0.58 + Math.cos(i * 0.23) * 0.22;
+    pv.set(Math.cos(phi) * rad, y, Math.sin(phi) * rad);
+    qv.setFromEuler(new THREE.Euler(i * 0.07, phi, i * 0.05));
+    const s = 0.65 + (i % 5) * 0.22;
+    sv.set(s, s, s);
+    m4.compose(pv, qv, sv);
+    studInst.setMatrixAt(i, m4);
+  }
+  studInst.instanceMatrix.needsUpdate = true;
+  scObj.scene.add(studInst);
+
+  // 3. 1,800 Subtle Ultra-Fine 3D Volumetric Atmospheric / Wind-Tunnel Micro-Filaments
+  const moteCount = 1800;
+  const moteGeo = sceneId === 'scene3'
+    ? new THREE.CylinderGeometry(0.0028, 0.0028, 0.24, 6)
+    : new THREE.IcosahedronGeometry(0.014, 1);
+  if (sceneId === 'scene3') moteGeo.rotateX(Math.PI / 2);
+  const moteMat = new THREE.MeshBasicMaterial({
+    color: sceneId === 'scene3' ? 0x7dd3fc : sceneId === 'scene1' ? 0xfde68a : 0xbae6fd,
+    transparent: true,
+    opacity: sceneId === 'scene3' ? 0.14 : 0.16,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  const moteInst = new THREE.InstancedMesh(moteGeo, moteMat, moteCount);
+  const moteBase = [];
+  for (let i = 0; i < moteCount; i++) {
+    const a = (i * 2.39996) % (Math.PI * 2);
+    const r = (sceneId === 'scene3' ? 2.4 : 2.1) + ((i * 0.37) % 1.0) * (ringRad * 1.9);
+    const y = (((i * 0.71) % 1.0) - 0.5) * 5.8;
+    const z = (((i * 0.19) % 1.0) - 0.5) * 14.0;
+    moteBase.push({ a, r, y, z, spd: 0.6 + (i % 7) * 0.28 });
+  }
+  scObj.scene.add(moteInst);
+
+  const origUpdate = scObj.update;
+  scObj.activeParts += 2;
+  scObj.meta.tech = `${scObj.meta.tech} · 10X HYPERDETAIL`;
+  scObj.update = (tSec, cam, ctrl, useCam) => {
+    origUpdate(tSec, cam, ctrl, useCam);
+    studInst.rotation.y = tSec * (sceneId === 'scene4' ? 0.12 : 0.06);
+    for (let i = 0; i < moteCount; i++) {
+      const b = moteBase[i];
+      if (sceneId === 'scene3') {
+        const z = ((b.z + tSec * 6.5 * b.spd + 7.0) % 14.0) - 7.0;
+        const lift = Math.exp(-z * z * 0.16) * 0.85;
+        // Arch laminar airflow cleanly ABOVE & BEHIND the hypercar body (zero clutter across foreground!)
+        const xOff = Math.sin(b.a) * (1.2 + b.r * 0.28);
+        const yOff = 1.25 + Math.abs(b.y) * 0.52 + lift;
+        pv.set(xOff, yOff, z);
+      } else {
+        const ang = b.a + tSec * 0.18 * b.spd;
+        pv.set(Math.cos(ang) * b.r, b.y + Math.sin(tSec * 1.1 + i) * 0.16, Math.sin(ang) * b.r);
+      }
+      qv.identity();
+      sv.set(1, 1, 1);
+      m4.compose(pv, qv, sv);
+      moteInst.setMatrixAt(i, m4);
+    }
+    moteInst.instanceMatrix.needsUpdate = true;
+  };
+}
+
 const state = {
   sceneId: 'scene1',
   tSec: 0.0,
@@ -2754,6 +2883,7 @@ function setCinemaScene(sceneId) {
   if (!scenes[sceneId]) return false;
   state.sceneId = sceneId;
   const scObj = scenes[sceneId];
+  escalateCinemaScene10x(scObj, sceneId);
   renderer.toneMappingExposure = scObj.exposure;
   expSlider.value = String(scObj.exposure);
   expVal.textContent = scObj.exposure.toFixed(2);
@@ -2831,6 +2961,7 @@ window.renderCinemaFrame = function renderCinemaFrame(sceneId, tSec) {
     });
   }
   const scObj = scenes[state.sceneId];
+  escalateCinemaScene10x(scObj, state.sceneId);
   renderer.toneMappingExposure = scObj.exposure;
   state.tSec = clampedT;
   resizeViewport();
